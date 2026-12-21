@@ -113,7 +113,7 @@ const T=[
  {id:"mb",page:"mini-bloomberg/",n:1,name:"Mini Bloomberg",tag:"Market terminal",job:"See the whole market at a glance.",
   detail:"A 3D market map, US yield curve, world sessions and Bursa Malaysia, driven by typed commands like show me banks or tour. Live prices from free public sources, demo data when a source is down.",
   cmd:"npx github:naimkatiman/mini-bloomberg",note:"Needs Node.js 20 or newer.",
-  links:[["Code","https://github.com/naimkatiman/mini-bloomberg"],["Try it in your browser","https://naimkatiman.github.io/mini-bloomberg/"]],step:"Look",stepd:"Spot what moved and why."},
+  links:[["Code","https://github.com/naimkatiman/mini-bloomberg"],["Try it in your browser","https://naimkatiman.github.io/mini-bloomberg/","/mini-bloomberg/"]],step:"Look",stepd:"Spot what moved and why."},
  {id:"mhf",page:"mini-hedge-fund/",n:2,name:"Mini Hedge Fund",tag:"Paper-trading fund",job:"Find out whether a simple strategy beats buy-and-hold on today's prices.",
   detail:"Trend and mean-reversion strategies trade $10,000 of paper money on live Bitcoin, Ether, Solana and gold prices, with fees and slippage always charged. Replays from 6 days to 1.5 years give an answer in seconds.",
   cmd:"git clone https://github.com/naimkatiman/mini-hedge-fund\ncd mini-hedge-fund && python3 fund.py",note:"Needs Python 3.10 or newer, nothing else. On Windows type py instead of python3.",
@@ -139,8 +139,10 @@ document.getElementById("cards").innerHTML=T.map(t=>`
  <p class="detail">${esc(t.detail)}</p>
  <div class="cmd"><pre>${esc(t.cmd)}</pre>${t.soon?"":`<button type="button" data-cmd="${esc(t.cmd)}" aria-label="Copy the ${esc(t.name)} command">Copy</button>`}</div>
  <p class="note">${esc(t.note)}</p>
- ${t.links.length?`<div class="links"><a href="${t.page}">How it works</a>${t.links.map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("")}</div>`:""}
+ ${t.links.length?`<div class="links"><a href="${t.page}">How it works</a>${t.links.map(([l,u,probe])=>`<a href="${esc(u)}" target="_blank" rel="noopener"${probe?` data-probe="${esc(probe)}" hidden`:""}>${esc(l)}</a>`).join("")}</div>`:""}
 </article>`).join("");
+/* a demo that waits on a repo setting shows its link only once it answers */
+for(const a of document.querySelectorAll("a[data-probe]"))fetch(a.dataset.probe,{method:"HEAD",cache:"no-store"}).then(r=>{if(r.ok)a.hidden=false}).catch(()=>{});
 document.getElementById("steps").innerHTML=T.map(t=>`<li><a href="#${t.id}"><b>${esc(t.step)}</b></a><span>${esc(t.name)}${t.soon?" (soon)":""}. ${esc(t.stepd)}</span></li>`).join("");
 document.getElementById("cards").addEventListener("click",async e=>{
  const b=e.target.closest("button[data-cmd]");if(!b)return;
