@@ -42,6 +42,7 @@ h3{margin:0 0 6px;font-size:19px;line-height:1.25}
 .facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:0;list-style:none;font-size:14.5px;color:var(--soft)}
 .facts li::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mag);margin-right:7px;vertical-align:1px}
 figure{margin:0}
+.sep{margin:0 .45em}
 figcaption{font-size:14.5px;color:var(--soft);margin-top:10px;max-width:75ch}
 .shot{display:block;width:100%;height:auto;border:2px solid var(--ink);background:#0b1419;box-shadow:8px 8px 0 var(--ink)}
 @media(max-width:860px){.hero .grid{grid-template-columns:minmax(0,1fr)}.shot{box-shadow:5px 5px 0 var(--ink)}}
@@ -56,7 +57,7 @@ figcaption{font-size:14.5px;color:var(--soft);margin-top:10px;max-width:75ch}
 /* start */
 .start{border-block:2px solid var(--ink)}
 .cmd{display:flex;align-items:stretch;background:var(--code);color:var(--codeink);max-width:900px}
-.cmd pre{margin:0;padding:14px 16px;flex:1;font:15px/1.55 "Overpass Mono",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmd pre{margin:0;padding:14px 16px;flex:1;font:15px/1.55 "Overpass Mono",ui-monospace,monospace;white-space:pre;overflow-x:auto}
 .cmd button{flex:none;min-width:76px;min-height:48px;border:0;border-left:1px solid #ffffff33;background:transparent;color:var(--codeink);font:600 15px Overpass,sans-serif;cursor:pointer}
 .cmd button:hover{background:#ffffff1a}
 .note{color:var(--soft);margin:12px 0 0;font-size:15px}

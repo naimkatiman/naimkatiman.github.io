@@ -102,7 +102,7 @@ function page(t) {
 <header class="hero band">
  <div class="wrap grid">
   <div class="legend">
-   <p class="tag"><span class="pin">${t.n}</span>${esc(t.name)} · ${esc(t.tag)}</p>
+   <p class="tag"><span class="pin">${t.n}</span><span>${esc(t.name)}<span class="sep" aria-hidden="true">·</span>${esc(t.tag)}</span></p>
    <h1>${esc(t.headline)}</h1>
    <p class="lede">${esc(t.lede)}</p>
    <div class="actions">${actions}</div>
@@ -156,7 +156,7 @@ ${proof(t)}
 <footer class="band">
  <div class="wrap">
   <p>Research and education software. Results are modeled on public prices, not broker fills, and nothing here is financial advice.</p>
-  <p>Built by <a href="${GH}">Naim Katiman</a> in Kuala Lumpur · <a href="${code}">${esc(t.name)} on GitHub</a> · <a href="${code}/issues">Report a problem</a></p>
+  <p>Built by <a href="${GH}">Naim Katiman</a> in Kuala Lumpur<span class="sep" aria-hidden="true">·</span><a href="${code}">${esc(t.name)} on GitHub</a><span class="sep" aria-hidden="true">·</span><a href="${code}/issues">Report a problem</a></p>
  </div>
 </footer>
 <script src="../assets/tool.js" defer></script>
