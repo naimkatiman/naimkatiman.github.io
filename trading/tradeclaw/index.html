@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TradeClaw: audit a Telegram signal channel before you pay for it</title>
+<meta name="description" content="Replay every call in a Telegram signal channel export and compare the results as posted with what a follower filling 60 seconds later gets, after costs. Flags missing stops, edits and deleted posts. Nothing uploaded.">
+<link rel="canonical" href="https://naimkatiman.github.io/trading/tradeclaw/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Open source trading lab">
+<meta property="og:title" content="TradeClaw: audit a Telegram signal channel before you pay for it">
+<meta property="og:description" content="Replay every call in a Telegram signal channel export and compare the results as posted with what a follower filling 60 seconds later gets, after costs. Flags missing stops, edits and deleted posts. Nothing uploaded.">
+<meta property="og:url" content="https://naimkatiman.github.io/trading/tradeclaw/">
+<meta property="og:image" content="https://naimkatiman.github.io/trading/tradeclaw/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/tool.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"TradeClaw","description":"Replay every call in a Telegram signal channel export and compare the results as posted with what a follower filling 60 seconds later gets, after costs. Flags missing stops, edits and deleted posts. Nothing uploaded.","url":"https://naimkatiman.github.io/trading/tradeclaw/","applicationCategory":"FinanceApplication","operatingSystem":"Windows, macOS, Linux","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Naim Katiman","url":"https://github.com/naimkatiman"},"sameAs":["https://github.com/naimkatiman/tradeclaw"]}</script>
+</head>
+<body>
+<a class="skip" href="#start">Skip to the start command</a>
+<nav class="route" aria-label="The five tools">
+ <div class="wrap">
+  <a class="home" href="../">Open source trading lab</a>
+  <ol><li><a href="../mini-bloomberg/"><span class="pin">1</span><span class="lbl">Mini Bloomberg</span></a></li><li><a href="../mini-hedge-fund/"><span class="pin">2</span><span class="lbl">Mini Hedge Fund</span></a></li><li><a href="../tradingrail/"><span class="pin">3</span><span class="lbl">TradingRail</span></a></li><li><a href="../holygrail/"><span class="pin">4</span><span class="lbl">Holy Grail</span></a></li><li><a href="../tradeclaw/" aria-current="page"><span class="pin">5</span><span class="lbl">TradeClaw</span></a></li></ol>
+ </div>
+</nav>
+
+<header class="hero band">
+ <div class="wrap grid">
+  <div class="legend">
+   <p class="tag"><span class="pin">5</span>TradeClaw · Signal channel auditor</p>
+   <h1>Audit a Telegram signal channel before you pay for it.</h1>
+   <p class="lede">Export a channel, run one command, and see what its calls look like as posted against what a follower filling 60 seconds later actually got, after costs. It flags missing stops, late entries, edited calls and deleted posts. Your file never leaves your machine.</p>
+   <div class="actions"><a class="btn primary" href="https://tradeclaw.win/track-record">See TradeClaw&#39;s own track record</a><a class="btn" href="https://github.com/naimkatiman/tradeclaw">View the code on GitHub</a></div>
+   <ul class="facts"><li>Free and MIT licensed</li><li>No API key or account</li><li>Runs on your machine</li></ul>
+  </div>
+  <div class="media"><figure><div class="term"><div class="term-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span>node tradeclaw/packages/signal-audit/bin/audit.mjs --demo</span></div><pre>TradeClaw signal audit: Demo Gold Signals (synthetic)
+153 calls found in 284 messages, 2026-01-05 to 2026-03-19
+
+                               As posted   As a follower
+  Win rate (target first)            70%             70%
+  Avg result, after costs         +0.38R           0.00R
+  1%-risk account                   +59%              0%
+
+Red flags
+  - 18% of calls had no stop loss
+  - a follower&#39;s entry was more than 0.25R worse than
+    the posted entry on 61% of calls
+  - 12 calls were edited after posting
+  - 19 message ids are missing, which usually means deleted posts
+  - 64 &quot;target hit&quot; updates against 45 measured losses</pre></div><figcaption>The built-in demo: an invented channel on generated prices. The calls look profitable as posted and earn nothing for the people copying them.</figcaption></figure></div>
+ </div>
+</header>
+
+<main>
+<section class="band start" id="start" aria-labelledby="start-h">
+ <div class="wrap">
+  <h2 id="start-h">Start it with one command</h2>
+  <div class="cmd"><pre><code>git clone --depth 1 https://github.com/naimkatiman/tradeclaw
+node tradeclaw/packages/signal-audit/bin/audit.mjs --demo</code></pre><button type="button" data-copy="git clone --depth 1 https://github.com/naimkatiman/tradeclaw
+node tradeclaw/packages/signal-audit/bin/audit.mjs --demo" aria-label="Copy the TradeClaw start command">Copy</button></div>
+  <p class="note">Needs Node.js 18.17 or newer, no installs. Swap --demo for your channel&#39;s result.json export.</p>
+ </div>
+</section>
+
+<section class="band" aria-labelledby="get-h">
+ <div class="wrap">
+  <h2 id="get-h">What you get</h2>
+  <ul class="feats"><li><h3>As posted against as a follower</h3><p>Every call is replayed twice: at the posted price and at what someone copying it 60 seconds later could get.</p></li><li><h3>Reads real channel formats</h3><p>Multi-line calls with emoji, entry zones, several targets and Malay calls such as Gold beli sekarang. Chatter and promos are skipped.</p></li><li><h3>Shareable report</h3><p>Each run writes report.html, audit.json with every number, and a badge you can post.</p></li><li><h3>Nothing uploaded</h3><p>Only a symbol and a time window go out, to fetch candles from Binance or Yahoo Finance. No keys, no dependencies.</p></li></ul>
+  
+ </div>
+</section>
+
+<section class="band" aria-labelledby="proof-h"><div class="wrap"><h2 id="proof-h">It holds its own signals to the same standard</h2><figure><img class="shot" src="ledger.webp" width="1280" height="800" alt="The tradeclaw.win homepage: one dot per resolved signal after modeled costs, most of them below zero" loading="lazy"><figcaption>TradeClaw also runs its own signal engine and publishes every result. Its average modeled trade lost after costs, and the ledger shows that openly.</figcaption></figure></div></section>
+
+<section class="band limits" aria-labelledby="lim-h">
+ <div class="wrap">
+  <h2 id="lim-h">What it does not do</h2>
+  <ul><li>Prices come from free public sources, not your broker&#39;s feed.</li><li>The demo channel is invented. Run it on a real export for a real answer.</li><li>Research and education, not financial advice.</li></ul>
+ </div>
+</section>
+
+<section class="band next" aria-labelledby="next-h">
+ <div class="wrap">
+  <h2 id="next-h">Next on the route</h2>
+  <a class="nextcard" href="../mini-bloomberg/"><span class="pin">1</span><span><b>Mini Bloomberg</b><span>See the whole market at a glance.</span></span></a>
+  <p><a href="../">See all five tools on one page</a></p>
+ </div>
+</section>
+</main>
+
+<footer class="band">
+ <div class="wrap">
+  <p>Research and education software. Results are modeled on public prices, not broker fills, and nothing here is financial advice.</p>
+  <p>Built by <a href="https://github.com/naimkatiman">Naim Katiman</a> in Kuala Lumpur · <a href="https://github.com/naimkatiman/tradeclaw">TradeClaw on GitHub</a> · <a href="https://github.com/naimkatiman/tradeclaw/issues">Report a problem</a></p>
+ </div>
+</footer>
+<script src="../assets/tool.js" defer></script>
+</body>
+</html>

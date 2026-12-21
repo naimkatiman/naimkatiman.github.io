@@ -1,0 +1,46 @@
+name: Page checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tool pages are built and every local link resolves
+        run: node trading/_src/build.mjs --check
+  screenshots:
+    # Renders each tool page at desktop and phone width so a reviewer can look at them.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Take screenshots
+        run: |
+          python3 -m http.server 8000 >/dev/null 2>&1 &
+          sleep 2
+          mkdir -p /tmp/shots
+          for p in "" mini-bloomberg mini-hedge-fund tradingrail holygrail tradeclaw; do
+            n=${p:-index}
+            google-chrome --headless=new --no-sandbox --hide-scrollbars --virtual-time-budget=8000 \
+              --window-size=1440,4600 --screenshot=/tmp/shots/$n-desktop.png "http://127.0.0.1:8000/trading/$p${p:+/}"
+            google-chrome --headless=new --no-sandbox --hide-scrollbars --virtual-time-budget=8000 \
+              --window-size=390,7400 --screenshot=/tmp/shots/$n-phone.png "http://127.0.0.1:8000/trading/$p${p:+/}"
+          done
+          ls -la /tmp/shots
+      - name: Publish screenshots to the ci-shots branch
+        run: |
+          cd /tmp/shots
+          git init -q -b ci-shots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "Screenshots for ${{ github.event.pull_request.head.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-shots

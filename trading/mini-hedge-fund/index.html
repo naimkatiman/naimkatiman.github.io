@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Hedge Fund: does a simple strategy beat buy-and-hold?</title>
+<meta name="description" content="Two simple strategies trade $10,000 of paper money on live Bitcoin, Ether, Solana and gold prices, against buy-and-hold, with fees and slippage charged. One Python command, no keys, no installs.">
+<link rel="canonical" href="https://naimkatiman.github.io/trading/mini-hedge-fund/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Open source trading lab">
+<meta property="og:title" content="Mini Hedge Fund: does a simple strategy beat buy-and-hold?">
+<meta property="og:description" content="Two simple strategies trade $10,000 of paper money on live Bitcoin, Ether, Solana and gold prices, against buy-and-hold, with fees and slippage charged. One Python command, no keys, no installs.">
+<meta property="og:url" content="https://naimkatiman.github.io/trading/mini-hedge-fund/">
+<meta property="og:image" content="https://naimkatiman.github.io/trading/mini-hedge-fund/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/tool.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mini Hedge Fund","description":"Two simple strategies trade $10,000 of paper money on live Bitcoin, Ether, Solana and gold prices, against buy-and-hold, with fees and slippage charged. One Python command, no keys, no installs.","url":"https://naimkatiman.github.io/trading/mini-hedge-fund/","applicationCategory":"FinanceApplication","operatingSystem":"Windows, macOS, Linux","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Naim Katiman","url":"https://github.com/naimkatiman"},"sameAs":["https://github.com/naimkatiman/mini-hedge-fund"]}</script>
+</head>
+<body>
+<a class="skip" href="#start">Skip to the start command</a>
+<nav class="route" aria-label="The five tools">
+ <div class="wrap">
+  <a class="home" href="../">Open source trading lab</a>
+  <ol><li><a href="../mini-bloomberg/"><span class="pin">1</span><span class="lbl">Mini Bloomberg</span></a></li><li><a href="../mini-hedge-fund/" aria-current="page"><span class="pin">2</span><span class="lbl">Mini Hedge Fund</span></a></li><li><a href="../tradingrail/"><span class="pin">3</span><span class="lbl">TradingRail</span></a></li><li><a href="../holygrail/"><span class="pin">4</span><span class="lbl">Holy Grail</span></a></li><li><a href="../tradeclaw/"><span class="pin">5</span><span class="lbl">TradeClaw</span></a></li></ol>
+ </div>
+</nav>
+
+<header class="hero band">
+ <div class="wrap grid">
+  <div class="legend">
+   <p class="tag"><span class="pin">2</span>Mini Hedge Fund · Paper-trading fund</p>
+   <h1>Find out if a simple strategy beats buy-and-hold.</h1>
+   <p class="lede">Two simple strategies trade $10,000 of paper money on live Bitcoin, Ether, Solana and gold prices, side by side with just buying and holding. One command, no account, no API key, nothing to install.</p>
+   <div class="actions"><a class="btn primary" href="/mini-hedge-fund/" data-probe hidden>See the public track record</a><a class="btn" href="https://github.com/naimkatiman/mini-hedge-fund">View the code on GitHub</a></div>
+   <ul class="facts"><li>Free and MIT licensed</li><li>No API key or account</li><li>Runs on your machine</li></ul>
+  </div>
+  <div class="media"><figure><img class="shot" src="dashboard.webp" width="1440" height="900" alt="Mini Hedge Fund dashboard: the fund is 5.71 percent behind buy-and-hold, with a 3D bar for each and a line chart of the gap" fetchpriority="high"><figcaption>The dashboard leads with one number: how far ahead of or behind buy-and-hold the fund is. Here it is behind, and it says so.</figcaption></figure></div>
+ </div>
+</header>
+
+<main>
+<section class="band start" id="start" aria-labelledby="start-h">
+ <div class="wrap">
+  <h2 id="start-h">Start it with one command</h2>
+  <div class="cmd"><pre><code>git clone https://github.com/naimkatiman/mini-hedge-fund
+cd mini-hedge-fund &amp;&amp; python3 fund.py</code></pre><button type="button" data-copy="git clone https://github.com/naimkatiman/mini-hedge-fund
+cd mini-hedge-fund &amp;&amp; python3 fund.py" aria-label="Copy the Mini Hedge Fund start command">Copy</button></div>
+  <p class="note">Needs Python 3.10 or newer, nothing else. On Windows type py instead of python3. No internet? Add --demo.</p>
+ </div>
+</section>
+
+<section class="band" aria-labelledby="get-h">
+ <div class="wrap">
+  <h2 id="get-h">What you get</h2>
+  <ul class="feats"><li><h3>An answer in 10 seconds</h3><p>A 7-day replay on real 15-minute prices straight away, so you see a result before the live fund has made a trade.</p></li><li><h3>Does it hold up?</h3><p>The same code on hourly, 4-hour and daily candles, up to 1.5 years, each against buy-and-hold, with a plain verdict.</p></li><li><h3>A live forward test</h3><p>The paper fund keeps trading on prices it has never seen and survives restarts. That is the real test of any backtest.</p></li><li><h3>Costs always charged</h3><p>Fees and slippage on every trade. A feed outage shows as an outage, never as made-up prices.</p></li></ul>
+  
+ </div>
+</section>
+
+<section class="band" aria-labelledby="proof-h"><div class="wrap"><h2 id="proof-h">One short test tells you almost nothing</h2><figure><img class="shot" src="long-replay.svg" width="1200" height="630" alt="Both strategies against buy-and-hold over 6 days, 3 weeks, 3 months and 1.5 years on real Kraken prices" loading="lazy"><figcaption>The same rules replayed over four periods on real Kraken prices, 21 Dec 2026. A strategy that wins one period and loses the rest is probably luck. Run python3 fund.py --long-replay for today&#39;s table.</figcaption></figure></div></section>
+
+<section class="band limits" aria-labelledby="lim-h">
+ <div class="wrap">
+  <h2 id="lim-h">What it does not do</h2>
+  <ul><li>Paper money only. It never connects to a broker or exchange account.</li><li>Results use public prices with modeled fees and slippage, not real fills.</li><li>Two simple strategies, not a recommendation to trade them.</li></ul>
+ </div>
+</section>
+
+<section class="band next" aria-labelledby="next-h">
+ <div class="wrap">
+  <h2 id="next-h">Next on the route</h2>
+  <a class="nextcard" href="../tradingrail/"><span class="pin">3</span><span><b>TradingRail</b><span>Check whether a signal feed still makes money after costs.</span></span></a>
+  <p><a href="../">See all five tools on one page</a></p>
+ </div>
+</section>
+</main>
+
+<footer class="band">
+ <div class="wrap">
+  <p>Research and education software. Results are modeled on public prices, not broker fills, and nothing here is financial advice.</p>
+  <p>Built by <a href="https://github.com/naimkatiman">Naim Katiman</a> in Kuala Lumpur · <a href="https://github.com/naimkatiman/mini-hedge-fund">Mini Hedge Fund on GitHub</a> · <a href="https://github.com/naimkatiman/mini-hedge-fund/issues">Report a problem</a></p>
+ </div>
+</footer>
+<script src="../assets/tool.js" defer></script>
+</body>
+</html>
