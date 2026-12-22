@@ -1,0 +1,70 @@
+// The landing page. Without WebGL it is a plain list of five tools; with it, the same five panels sit over the island.
+import { SITE, GH } from "./tools.mjs";
+
+const STOP = {
+  "mini-bloomberg": ["look", "See what moved.", "Look"],
+  "mini-hedge-fund": ["test", "Beat just holding, or don't.", "Test"],
+  tradingrail: ["cost", "See what costs take.", "Cost"],
+  holygrail: ["replay", "Replay the call at its real time.", "Replay"],
+  tradeclaw: ["audit", "Check the channel before you pay.", "Audit"],
+};
+
+export function home(TOOLS, esc) {
+  const url = `${SITE}/trading/`;
+  const title = "Open source trading lab";
+  const desc = "Five free trading tools on one island you can turn, ride and touch: a market terminal, a paper-trading fund, a cost checker, a signal replay workbench and a signal channel auditor.";
+  const stop = (t) => {
+    const [id, line] = STOP[t.slug];
+    const open = t.open ? `<a href="${esc(t.open.href)}">Open in browser</a>` : "";
+    return `<li class="stop" id="${id}"><article aria-labelledby="${id}-h">
+ <div class="who"><span class="pin" aria-hidden="true">${t.n}</span><h2 id="${id}-h">${esc(t.name)}</h2></div>
+ <p class="line">${esc(line)}</p>
+ <div class="cmd"><pre tabindex="0" aria-label="Start command"><code>${esc(t.cmd)}</code></pre><button type="button" data-copy="${esc(t.cmd)}" aria-label="Copy the ${esc(t.name)} start command">Copy</button></div>
+ <p class="need">${esc(t.cmdNote.split(". ")[0].replace(/\.$/, ""))}</p>
+ <p class="links">${open}<a href="${t.slug}/">How it works</a><a href="${GH}/${t.repo}">Code</a></p>
+ <div class="steps"><button type="button" data-step="-1" aria-label="Previous station">Back</button><button type="button" data-back>Map</button><button type="button" data-step="1" aria-label="Next station">Next</button></div>
+</article></li>`;
+  };
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${title}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${url}og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1f8fb6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23d6127e'/%3E%3Cpath d='M7 21l6-8 5 5 7-9' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&family=Overpass+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app/app.css">
+<script type="module" src="app/app.js"></script>
+</head>
+<body>
+<main class="stage">
+ <canvas id="world" aria-hidden="true"></canvas>
+ <header class="title"><h1>The real number</h1><p>Five free tools that show what a trade is worth after everything is taken out.</p></header>
+ <div class="pins" aria-hidden="true">${TOOLS.map((t) => `<button type="button" class="pinlabel" tabindex="-1"><span class="pin">${t.n}</span><b>${esc(t.name)}</b></button>`).join("")}</div>
+ <ol class="stops">
+${TOOLS.map(stop).join("\n")}
+ </ol>
+ <nav class="dock" aria-label="Stations">${TOOLS.map((t) => `<button type="button" aria-pressed="false" aria-controls="${STOP[t.slug][0]}"><span class="pin" aria-hidden="true">${t.n}</span><span>${STOP[t.slug][2]}</span></button>`).join("")}</nav>
+</main>
+<footer>
+ <p>Free, open source, MIT licensed. No account, no API key. Built by <a href="${GH}">Naim Katiman</a> in Kuala Lumpur.</p>
+ <p>Research and education software. Results are modeled on public prices, not broker fills, and nothing here is financial advice.</p>
+</footer>
+<script src="assets/tool.js" defer></script>
+</body>
+</html>
+`;
+}

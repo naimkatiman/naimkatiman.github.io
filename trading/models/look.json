@@ -1,0 +1,272 @@
+{
+ "id": "look",
+ "parts": {
+  "tower_00": {
+   "pivot": [
+    -1.08,
+    0.82,
+    1.31
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.35,
+   "max": 1.5,
+   "rest": 1,
+   "height": 0.72,
+   "note": "market hall; node origin is already at the pivot, set node.scale.y"
+  },
+  "tower_01": {
+   "pivot": [
+    -0.5,
+    0.82,
+    1.31
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.35,
+   "max": 1.5,
+   "rest": 1,
+   "height": 0.92,
+   "note": "ziggurat; node origin is already at the pivot, set node.scale.y"
+  },
+  "tower_02": {
+   "pivot": [
+    0.08,
+    0.82,
+    1.31
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.35,
+   "max": 1.5,
+   "rest": 1,
+   "height": 0.83,
+   "note": "domed drum; node origin is already at the pivot, set node.scale.y"
+  },
+  "tower_03": {
+   "pivot": [
+    -1.66,
+    0.82,
+    0.67
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.35,
+   "max": 1.5,
+   "rest": 1,
+   "height": 1.28,
+   "note": "fin slab; node origin is already at the pivot, set node.scale.y"
+  },
+  "tower_04": {
+   "pivot": [
+    -1.08,
+    0.82,
+    0.67
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.35,
+   "max": 1.5,
+   "rest": 1,
+   "height": 1.25,
+   "note": "twisting stack; node origin is already at the pivot, set node.scale.y"
+  },
+  "tower_05": {
+   "pivot": [
+    -0.5,
+    0.82,
+    0.67
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.35,
+   "max": 1.5,
+   "rest": 1,
+   "height": 1.15,
+   "note": "twin slabs with bridge; node origin is already at the pivot, set node.scale.y"
+  },
+  "tower_06": {
+   "pivot": [
+    0.08,
+    0.82,
+    0.67
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.35,
+   "max": 1.5,
+   "rest": 1,
+   "height": 1.39,
+   "note": "hexagon; node origin is already at the pivot, set node.scale.y"
+  },
+  "tower_07": {
+   "pivot": [
+    0.66,
+    0.82,
+    0.67
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.35,
+   "max": 1.5,
+   "rest": 1,
+   "height": 1.24,
+   "note": "clock tower; node origin is already at the pivot, set node.scale.y"
+  },
+  "tower_08": {
+   "pivot": [
+    -1.66,
+    0.82,
+    0.03
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.35,
+   "max": 1.5,
+   "rest": 1,
+   "height": 1.43,
+   "note": "timber stave tower; node origin is already at the pivot, set node.scale.y"
+  },
+  "tower_09": {
+   "pivot": [
+    -1.08,
+    0.82,
+    0.03
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.35,
+   "max": 1.5,
+   "rest": 1,
+   "height": 1.92,
+   "note": "grand setback with spire; node origin is already at the pivot, set node.scale.y"
+  },
+  "tower_10": {
+   "pivot": [
+    -0.5,
+    0.82,
+    0.03
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.35,
+   "max": 1.5,
+   "rest": 1,
+   "height": 2.12,
+   "note": "the giant, chamfered glass; node origin is already at the pivot, set node.scale.y"
+  },
+  "tower_11": {
+   "pivot": [
+    0.08,
+    0.82,
+    0.03
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.35,
+   "max": 1.5,
+   "rest": 1,
+   "height": 1.62,
+   "note": "tiered eaves; node origin is already at the pivot, set node.scale.y"
+  },
+  "tower_12": {
+   "pivot": [
+    0.66,
+    0.82,
+    0.03
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.35,
+   "max": 1.5,
+   "rest": 1,
+   "height": 1.34,
+   "note": "wedge; node origin is already at the pivot, set node.scale.y"
+  },
+  "tower_13": {
+   "pivot": [
+    -1.08,
+    0.82,
+    -0.61
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.35,
+   "max": 1.5,
+   "rest": 1,
+   "height": 1.72,
+   "note": "bullet; node origin is already at the pivot, set node.scale.y"
+  },
+  "tower_14": {
+   "pivot": [
+    -0.5,
+    0.82,
+    -0.61
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.35,
+   "max": 1.5,
+   "rest": 1,
+   "height": 1.86,
+   "note": "cross with lantern; node origin is already at the pivot, set node.scale.y"
+  },
+  "tower_15": {
+   "pivot": [
+    0.08,
+    0.82,
+    -0.61
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.35,
+   "max": 1.5,
+   "rest": 1,
+   "height": 1.48,
+   "note": "water-tank tower; node origin is already at the pivot, set node.scale.y"
+  },
+  "telescope": {
+   "pivot": [
+    1.27,
+    2.98,
+    -1.27
+   ],
+   "axis": "y",
+   "kind": "rotate",
+   "min": -1.2,
+   "max": 1.2,
+   "rest": 0,
+   "note": "radians, set node.rotation.y; at rest the lens looks over the city toward (-0.743, z +0.669), pitched 11 degrees down"
+  }
+ },
+ "anchors": {
+  "label": [
+   0,
+   4.45,
+   0
+  ],
+  "cargo": [
+   0.8,
+   0.56,
+   2.14
+  ],
+  "city": [
+   -0.5,
+   0.82,
+   0.35
+  ],
+  "lens": [
+   0.757,
+   3.12,
+   -0.808
+  ],
+  "viewer": [
+   -0.43,
+   0.38,
+   2.2
+  ]
+ },
+ "tris": 10872,
+ "bytes": 347388,
+ "notes": "Towers run front row to back row, left to right: 00-02, 03-07, 08-12, 13-15. Normals are int8 (KHR_mesh_quantization, read natively by GLTFLoader); convert them to float before mergeGeometries with float-normal models. Triangles never visible from above ground were removed, so the meshes are not watertight; the .sculta source is."
+}
