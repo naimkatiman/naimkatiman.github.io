@@ -5,8 +5,8 @@ import { RISE_GLSL } from "./rise.js";
 const C = (s) => new THREE.Color(s);
 const mixIn = (stops, k, out) => { const x = k * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(x)); return out.copy(stops[i]).lerp(stops[i + 1], x - i); };
 const NIGHT_TO_DAY = {
-  far: ["#0a1d33", "#5b4a78", "#1f8fb6"], deep: ["#0a1d33", "#5b4a78", "#1f8fb6"], mid: ["#12365a", "#a65f7d", "#3fb4c9"], shallow: ["#1f5a78", "#f0a07e", "#8fe0dc"], line: ["#8fc4e6", "#ffe3bf", "#f4fffb"],
-  sky: ["#6f92d8", "#ffb9a0", "#eaf7ff"], soil: ["#1b2748", "#8a4f5c", "#c9a274"], sun: ["#a9c6ff", "#ff9a55", "#fff0cf"],
+  far: ["#0a1d33", "#5b4a78", "#1f8fb6"], deep: ["#0a1d33", "#5b4a78", "#1f8fb6"], mid: ["#12365a", "#a65f7d", "#3fb4c9"], shallow: ["#1f5a78", "#f0a07e", "#8fe0dc"], haze: ["#16304f", "#c08a92", "#93d0da"], line: ["#8fc4e6", "#ffe3bf", "#f4fffb"],
+  sky: ["#6f92d8", "#ffb9a0", "#c4e4ff"], soil: ["#1b2748", "#8a4f5c", "#a9925f"], sun: ["#a9c6ff", "#ff9a55", "#ffdca6"],
 };
 for (const k in NIGHT_TO_DAY) NIGHT_TO_DAY[k] = NIGHT_TO_DAY[k].map(C);
 
@@ -32,14 +32,14 @@ export function makeDaylight({ scene, sun, hemi, water, lamps, lampMaterials, be
   const c = C("#fff"), root = document.documentElement;
   function apply() {
     const T = NIGHT_TO_DAY;
-    mixIn(T.far, k, scene.background); scene.fog.color.copy(scene.background);
+    mixIn(T.far, k, scene.background); mixIn(T.haze, k, scene.fog.color);
     mixIn(T.far, k, water.uFar.value); mixIn(T.deep, k, water.uDeep.value); mixIn(T.mid, k, water.uMid.value); mixIn(T.shallow, k, water.uShallow.value); mixIn(T.line, k, water.uLine.value);
     mixIn(T.sky, k, hemi.color); mixIn(T.soil, k, hemi.groundColor); mixIn(T.sun, k, sun.color);
-    hemi.intensity = 0.78 + 0.77 * k;
+    hemi.intensity = 0.78 + 0.47 * k;
     const day = k > 0.46, h = day ? (k - 0.46) / 0.54 : 1 - k / 0.46; // height of whichever body is up
-    const el = (day ? 9 + 38 * h : 9 + 40 * h) * (Math.PI / 180), az = day ? -1.45 + 0.54 * h : 1.25 - 0.45 * h;
+    const el = (day ? 9 + 29 * h : 9 + 40 * h) * (Math.PI / 180), az = day ? -1.45 + 0.54 * h : 1.25 - 0.45 * h;
     sun.position.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el) * 0.95).multiplyScalar(48);
-    sun.intensity = Math.min(1, h * 3.2) * (day ? 2.7 : 1.05);
+    sun.intensity = Math.min(1, h * 3.2) * (day ? 4.5 : 1.05);
     const dark = 1 - THREE.MathUtils.smoothstep(k, 0.35, 0.72);
     uniforms.uGlow.value = dark;
     lampMaterials.forEach((m, i) => m.emissive.copy(base[i]).multiplyScalar(0.55 + 1.5 * dark));

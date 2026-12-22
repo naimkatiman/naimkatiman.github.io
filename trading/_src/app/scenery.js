@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { SIZE, STATIONS, STEP, ground, height, noise, railDistance } from "./field.js";
 import { pieces } from "./models.js";
 import { lightTrees } from "./woods.js";
+import { tufts, under } from "./ground.js";
 
 function rng(seed) {
   return () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -46,7 +47,10 @@ export function buildScenery(all) {
     }
   }
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
-  const light = lightTrees(), bark = new THREE.MeshLambertMaterial({ color: "#7a4a2a" }), leaf = new THREE.MeshLambertMaterial({ color: "#ffffff" });
+  const light = lightTrees(), bark = new THREE.MeshLambertMaterial({ color: "#7a4a2a" }), leaf = under(new THREE.MeshLambertMaterial({ color: "#ffffff" }), {
+    vertex: "{float w=uTime*.9+instanceMatrix[3].x*.6+instanceMatrix[3].z*.4; transformed.x+=(sin(w)+.35*sin(w*2.7))*.022*position.y;}\n",
+    fragment: "diffuseColor.rgb*=mix(vec3(.58,.62,.8),vec3(1.1,1.07,.98),smoothstep(.35,1.25,vY));", // a crown is dark underneath
+  });
   const near = ([x, , z]) => STATIONS.some((s) => Math.hypot(s.x - x, s.z - z) < 6.4);
   const GREENS = ["#3f9b52", "#57ad4c", "#2f8a55", "#86bb47", "#4aa35d"], PINES = ["#1e6f57", "#27805a", "#1a6350", "#34885a"];
   const leafColor = (k, x, z) => {
@@ -78,8 +82,9 @@ export function buildScenery(all) {
     group.add(g);
     return g;
   };
+  group.add(tufts());
   const boats = [[-21, 12.9, 1.1, 0.5], [6.2, 15, 1.25, 2.3], [28.5, 11, 1, 1.2], [-31, -4, 0.95, 5], [6, 2.6, 0.85, 3.9]].map(([x, z, s, a]) => one("sailboat", x, 0, z, s, a));
   const lighthouse = one("lighthouse", 27.4, ground(27.4, -4.6), -4.6, 1.25, 0.4);
   const pier = one("pier", -27.2, 0, 10.6, 1.1, 0.7);
-  return { group, boats, one, lighthouse, pier, houses: ["house_a", "house_b", "house_c"].flatMap((k) => spots[k] || []) };
+  return { group, spots, boats, one, lighthouse, pier, houses: ["house_a", "house_b", "house_c"].flatMap((k) => spots[k] || []) };
 }
