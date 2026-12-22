@@ -95,7 +95,7 @@ export function makeLife({ scene, scenery, sound, still, caught }) {
   function blow(x, z, k) { if (still.matches) return; air.uPoke.value[gust++ % 4].set(x, z, air.uTime.value, k); busy = Math.max(busy, 1.6); }
 
   return {
-    dens, open,
+    dens, open, burst, guest: () => make(forms[1]),
     get moving() { return busy > 0; },
     // the barrel under the pointer, or -1
     at(ray, wide = 1) { return dens.findIndex((d) => ray.distanceToPoint(v.copy(d.g.position).setY(d.g.position.y + 0.45)) < 0.52 * wide); },

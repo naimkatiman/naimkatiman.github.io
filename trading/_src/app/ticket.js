@@ -19,9 +19,9 @@ export function real(got) {
 }
 export const usd = (n) => (n < 0 ? "-$" : "$") + Math.abs(n);
 
-export function makeTicket({ ids, panels, dock, plays, go, opened, shoot, sound, still }) {
+export function makeTicket({ ids, panels, dock, plays, go, opened, punched, shoot, sound, still }) {
   const $ = (s) => document.querySelector(s), root = document.documentElement;
-  const tab = $(".ticket"), count = tab.querySelector("b"), slip = $(".slip"), rows = [...slip.querySelectorAll("li")], take = slip.querySelector("[data-take]"), save = slip.querySelector("[data-save]");
+  const tab = $(".ticket"), word = tab.querySelector("span"), next = $(".next"), count = tab.querySelector("b"), slip = $(".slip"), rows = [...slip.querySelectorAll("li")], take = slip.querySelector("[data-take]"), save = slip.querySelector("[data-save]");
   const phone = matchMedia("(pointer: coarse) and (max-width: 899px)");
   const got = {}, seen = {}, fees = new Set(), feeText = slip.querySelector(".fees");
   try { for (const id of JSON.parse(sessionStorage.getItem(FEES) || "[]")) if (ids.includes(id)) fees.add(id); } catch (_) { /* odd or missing: none found yet */ }
@@ -37,6 +37,7 @@ export function makeTicket({ ids, panels, dock, plays, go, opened, shoot, sound,
     const n = ids.filter((id) => got[id]).length;
     root.classList.toggle("has-ticket", n > 0);
     tab.classList.toggle("full", full());
+    word.textContent = full() ? "Result" : "Ticket";
     count.textContent = `${n}/${ids.length}`;
     tab.setAttribute("aria-label", `Your ticket, ${n} of ${ids.length} stations used`);
     ids.forEach((id, i) => {
@@ -51,6 +52,12 @@ export function makeTicket({ ids, panels, dock, plays, go, opened, shoot, sound,
     line.querySelector("b").textContent = usd(sum.left);
     line.classList.toggle("lost", sum.left <= 0);
     line.querySelector(".how").textContent = got.cost || got.replay ? `$100${got.cost ? ` less ${usd(sum.costs)} costs` : ""}${got.replay ? ` less ${usd(sum.late)} late` : ""}` : "Nothing taken out yet";
+    // one clear next step: the tool that measures whatever took the most
+    if (full()) {
+      const [i, say] = sum.costs <= 0 && sum.late <= 0 ? [4, "Check a real channel"] : sum.costs >= sum.late ? [2, "Check your own costs"] : [3, "Replay your own calls"];
+      next.href = panels[i].querySelector(".try").href; next.textContent = say;
+    }
+    slip.classList.toggle("whole", full());
     const text = commands();
     if (phone.matches) { delete take.dataset.copy; take.dataset.send = text; take.textContent = "Send to my computer"; }
     else { delete take.dataset.send; take.dataset.copy = text; take.textContent = "Copy commands"; }
@@ -61,6 +68,7 @@ export function makeTicket({ ids, panels, dock, plays, go, opened, shoot, sound,
     try { sessionStorage.setItem(KEY, JSON.stringify(got)); } catch (_) { /* then it lasts as long as the page */ }
     paint();
     if (!first) return;
+    punched?.(ids.indexOf(id));
     sound.tick(0.9);
     if (still.matches) return;
     dock[ids.indexOf(id)].querySelector(".pin").animate([{ transform: "scale(1.7)" }, { transform: "scale(.8)", offset: 0.55 }, { transform: "none" }], { duration: 420, easing: "ease-out" });
@@ -70,11 +78,14 @@ export function makeTicket({ ids, panels, dock, plays, go, opened, shoot, sound,
     go(-1);
     on = true;
     paint();
-    slip.inert = false;
-    root.classList.add("slipping");
     tab.setAttribute("aria-expanded", "true");
-    slip.querySelector("[data-tear]").focus({ preventScroll: true });
-    opened(true, full());
+    // a full ticket is counted out on the water first; the slip follows
+    opened(true, full(), () => {
+      if (!on) return;
+      slip.inert = false;
+      root.classList.add("slipping");
+      slip.querySelector("[data-tear]").focus({ preventScroll: true });
+    });
   }
   function close(focus) {
     if (!on) return;
@@ -128,6 +139,7 @@ export function makeTicket({ ids, panels, dock, plays, go, opened, shoot, sound,
     get open() { return on; },
     fees,
     fee(i) { fees.add(ids[i]); try { sessionStorage.setItem(FEES, JSON.stringify([...fees])); } catch (_) { /* lasts as long as the page */ } paint(); return fees.size; },
+    get sum() { return real(got); },
     get left() { return real(got).left; },
     close,
     // a result counts once it has stood still for a moment, so a slider in motion does not print

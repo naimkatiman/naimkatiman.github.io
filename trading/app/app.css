@@ -236,6 +236,21 @@ footer{background:var(--ink);color:#e8f1ee;padding:28px max(20px,5vw);font-size:
 .slip .fees{font-size:15px;font-weight:700;line-height:1.25;border-top:2px dashed #13242e2b;padding-top:12px}
 .slip .fees.all{color:#0f7a72}
 
+/* the end: the number stands in the sea and is counted down */
+.count,.next{display:none}
+.live.ending .count{display:block;position:absolute;left:0;right:0;top:max(64px,11vh);text-align:center;color:#fff;font-size:clamp(26px,4vw,52px);font-weight:900;letter-spacing:-.03em;line-height:1;pointer-events:none}
+.count.new{animation:fee .35s cubic-bezier(.3,1.6,.5,1)}
+.live.ending .pins,.live.ending .title,.live.ending .tag,.live.ending .hint{visibility:hidden;opacity:0}
+.live.ending.slipping .count{display:none}
+.real b,.slip li.done p b{flex:none}
+@media(max-width:380px){.real{gap:10px}.live .real b{font-size:36px}.live .slip li.done b{font-size:21px}.slip li .what{font-size:13px;line-height:1.1}}
+.whole .next{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:12px;background:var(--mag);color:#fff;font-weight:800;font-size:18px;text-decoration:none}
+.whole .do [data-take]{background:#13242e14;color:var(--ink)}
+.live .dock .ticket.full:not([aria-expanded=true]){animation:call 3.2s 1s 3}
+@keyframes call{0%,18%,100%{transform:none}4%{transform:translateY(-9px) rotate(-4deg)}9%{transform:translateY(0) rotate(3deg)}13%{transform:translateY(-4px)}}
+@media(max-width:899px){.whole>div{gap:4px}.whole .fees,.whole .eg{display:none}.whole .next{min-height:48px}}
+@media(prefers-reduced-motion:reduce){.count.new,.live .dock .ticket.full:not([aria-expanded=true]){animation:none}}
+
 /* a finished picture of the island from the first moment; the real one takes its place where it stands */
 .first{display:none}
 :is(.live,.soon) .first{display:block;position:absolute;inset:0;overflow:hidden;overflow:clip}

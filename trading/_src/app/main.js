@@ -17,6 +17,7 @@ import { makeBooth } from "./booth.js";
 import { air, dressLand, under as clouded } from "./ground.js";
 import { FEES, barrelSpot, makeLife } from "./life.js";
 import { makeTicket } from "./ticket.js";
+import { PLACE, makeFinale } from "./finale.js";
 import { PLAYS } from "./play/index.js";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -116,7 +117,7 @@ async function start() {
   let ride = false, drove = false, wheelAt = -1e9;
   let at = -1, tramAt = START, tramTo = START, speed = 0, live = true, shadowDirty = 3, t = 0;
   const pins = $$(".pinlabel"), stopsUi = $$(".stop"), dock = $$(".dock button[aria-controls]:not(.ticket)");
-  let slip = null, dusk = false, booth = null, covered = false;
+  let slip, finale = null, dusk = false, booth = null, covered = false;
   const want = { x: 0, y: 0, z: 0, r: 60, a: 0, p: 0.8, sx: 0, sy: 0 }, now = { ...want }, drag = { a: 0, p: 0 };
   let W = 0, H = 0, sharp = Math.min(Math.max(devicePixelRatio, 1.25), 1.5), beat = 0;
 
@@ -128,6 +129,12 @@ async function start() {
       // sit behind the tram and a little to its right; the track always runs from left to right, so the angle never wraps
       curve.getPointAt(tramAt, pos); curve.getTangentAt(tramAt, tan);
       Object.assign(want, { x: pos.x + tan.x * (tall ? 0.4 : 1.6), y: RAIL_Y + 1.1, z: pos.z + tan.z * (tall ? 0.4 : 1.6), r: tall ? 21 : 14, a: (tall ? 0.8 : 0.6) * Math.atan2(-tan.x, -tan.z), p: 1.1, sx: 0, sy: 0.02 });
+      return;
+    }
+    if (at < 0 && finale?.on) {
+      // low over the water, the number in front and the island behind it; once the slip is out, the number moves over
+      const out = document.documentElement.classList.contains("slipping"), fit = Math.max(1, finale.wide / 9.4);
+      Object.assign(want, { x: PLACE.x, y: 2.6, z: PLACE.z, a: tall ? -0.1 : -0.16, p: 1.27 }, tall ? { r: (out ? 62 : 48) * fit, sx: 0, sy: out ? -0.3 : -0.03 } : { r: (out ? 34 : 25) * Math.max(1, 1.5 / (W / H)) * Math.max(1, fit * 0.86), sx: out ? 0.17 : 0, sy: 0.03 });
       return;
     }
     if (at < 0) Object.assign(want, tall ? { x: 0, y: 0, z: 0.6, r: Math.max(124, 58 / (W / H)), a: -1.3, p: 0.62, sx: 0.015, sy: -0.075 + (33 + (844 - H) * 0.14) / H } : { x: 0, y: 0, z: 0.4, r: Math.max(72, 116 / (W / H)), a: 0, p: 0.9, sx: 0, sy: 0.055 }, slip?.open && (tall ? { r: Math.max(96, 46 / (W / H)), sy: -0.24 } : { r: Math.max(92, 148 / (W / H)), sx: 0.15, sy: 0.02 }));
@@ -372,17 +379,36 @@ async function start() {
   function shoot(g, w, h) {
     renderer.setPixelRatio(1); renderer.setSize(w, h, false);
     cam.clearViewOffset(); cam.aspect = w / h; cam.updateProjectionMatrix();
-    cam.position.set(0, Math.cos(0.9) * 74, 0.4 + Math.sin(0.9) * 74); cam.lookAt(0, 0, 0.4);
+    if (finale.on) { const r = 27 * Math.max(1, finale.wide / 10.5); cam.position.set(PLACE.x - Math.sin(0.16) * r, 2.2 + Math.cos(1.27) * r, PLACE.z + Math.cos(0.16) * r); cam.lookAt(PLACE.x, 2.9, PLACE.z); lens.focus.set(r, 0.3, 1.5); }
+    else { cam.position.set(0, Math.cos(0.9) * 74, 0.4 + Math.sin(0.9) * 74); cam.lookAt(0, 0, 0.4); lens.focus.set(74, 0.3, 1); }
     lens.render(scene);
     g.drawImage(canvas, 0, 0, w, h);
     size(); camera(0); lens.render(scene);
   }
+  const told_ = $(".count");
+  finale = makeFinale({
+    scene, sound, still, burst: life.burst, guest: life.guest,
+    wave: (x, z, k) => still.matches || ripple(x, z, k),
+    says(text, n) { if (told_.textContent === text) return; told_.textContent = text; told_.classList.remove("new"); void told_.offsetWidth; told_.classList.add("new"); },
+  });
+  // anybody in a hurry gets the result at once
+  addEventListener("pointerdown", (e) => { if (finale.counting && !e.target.closest(".ticket")) finale.skip(); }, true);
+  addEventListener("keydown", (e) => { if (finale.counting && [" ", "Enter"].includes(e.key)) { e.preventDefault(); finale.skip(); } }, true);
   slip = makeTicket({
     ids: STATIONS.map((s) => s.id), panels: stopsUi, dock, plays, go, shoot, sound, still,
-    opened(open, full) {
+    // the first result at a station is worth a handful of coins
+    punched(i) { if (still.matches || at !== i) return; life.burst(lab.set(STATIONS[i].x, RAIL_Y + 3, STATIONS[i].z + 0.8), 22, () => "#ffc53d", 5, 0.1, 0, 1.3); now.r *= 0.95; sound.coin(i); },
+    opened(open, full, show) {
       frame();
-      if (open && full) { if (!light.night) { dusk = true; setSky(true); } tramTo = tramAt > (START + END) / 2 ? START : END; sound.bell(); }
-      else if (!open && dusk) { dusk = false; setSky(false); }
+      const root = document.documentElement;
+      if (open && full) {
+        if (!light.night) { dusk = true; setSky(true); }
+        tramTo = tramAt > (START + END) / 2 ? START : END;
+        root.classList.add("ending");
+        finale.start(slip.sum, slip.fees.size, () => { show(); frame(); });
+        frame();
+      } else if (open) show();
+      else { root.classList.remove("ending"); finale.away(); if (dusk) { dusk = false; setSky(false); } }
     },
   });
   slip.fees.forEach((id) => life.find(STATIONS.findIndex((s) => s.id === id), true));
@@ -408,7 +434,7 @@ async function start() {
     scene.fog.near = now.r * 0.85; scene.fog.far = now.r * 1.7 + 36; // distance fades, however close you stand
     cam.setViewOffset(W, H, now.sx * W, -now.sy * H, W, H);
     lens.focus.set(now.r, near[0], near[1]);
-    for (const i of [0, 1]) near[i] = damp(near[i], (booth?.open ? [-0.5, -0.05] : at >= 0 ? [0.2, 0.75] : ride || Math.abs(drag.a) > 0.12 ? [0.3, 1] : [0.1, 0.36])[i], still.matches ? 1e3 : 2.6, dt);
+    for (const i of [0, 1]) near[i] = damp(near[i], (booth?.open ? [-0.5, -0.05] : finale?.on ? [0.3, 1.5] : at >= 0 ? [0.2, 0.75] : ride || Math.abs(drag.a) > 0.12 ? [0.3, 1] : [0.1, 0.36])[i], still.matches ? 1e3 : 2.6, dt);
   }
   function place(el, v) { v.project(cam); el.style.transform = `translate(${((v.x + 1) / 2) * W}px,${((1 - v.y) / 2) * H}px)`; }
   const coarse = matchMedia("(pointer: coarse)").matches, dockEl = $(".dock");
@@ -501,7 +527,8 @@ async function start() {
     if (light.tick(dt, motion ? t : 0.8)) shadowDirty = 2;
     { const s = at >= 0 ? STATIONS[at] : null; if (s) light.local.position.set(s.x + 1.2, RAIL_Y + 3.4, s.z + 3.2); else light.local.position.set(pos.x, RAIL_Y + 2.2, pos.z); }
     if (motion) life.tick(dt, t, at);
-    if (life.moving) shadowDirty = 2;
+    finale.tick(dt, t);
+    if (life.moving || finale.moving) shadowDirty = 2;
     camera(dt);
     labels();
     slip.tick(dt);
@@ -560,8 +587,8 @@ async function start() {
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("ready")));
   // night (or day) is made ready while nothing else happens, so the first dusk does not stutter
   const calmly = window.requestIdleCallback || ((f) => setTimeout(f, 200));
-  if (!window.__cold) setTimeout(() => calmly(() => { const l = light.local, v = l.visible; l.visible = !v; lens.warm(scene); l.visible = v; }), 4000);
+  if (!window.__cold) setTimeout(() => calmly(() => { const l = light.local, v = l.visible; l.visible = !v; lens.warm(scene); l.visible = v; calmly(() => finale.ready()); }), 4000);
 
   // measured by the release check
-  window.__lab = { lens, life, touch: (x, y) => touchWorld({ clientX: x, clientY: y, pointerType: "mouse" }), den: (i) => { const v = lab.copy(life.dens[i].g.position).setY(life.dens[i].g.position.y + 0.45).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, bare: (on) => { tram.root.visible = coins.mesh.visible = !on; shadowDirty = 3; }, sharpen: (n) => { sharp = n; seen = NaN; size(); }, view: () => ({ ...want }), sea: { depth, rings: () => water.uRing.value.filter((q) => q.w > 0 && t - q.z < 4).length, boat: (i) => { const p = fleet.at(i), v = p.clone().setY(0.8).project(cam); return { x: p.x, z: p.z, px: ((v.x + 1) / 2) * W, py: ((1 - v.y) / 2) * H }; }, px: (x, z) => { const v = lab.set(x, 0, z).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; } }, track: () => rail.children.map((o) => (o.visible ? [o.isInstancedMesh ? o.count : o.geometry.drawRange.count, +((o.isInstancedMesh ? o : o.geometry).boundingSphere?.radius ?? 0).toFixed(1)] : [0, 0])), sound, put: (k) => { tramTo = tramAt = k; }, ride: (k) => { depart(); drove = true; wheelAt = 1e9; tramTo = tramAt = k; __lab.settle(); }, tram: () => { const v = lab.copy(tram.root.position).setY(RAIL_Y + 1).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H, tramAt * length]; }, rail: (k) => { const v = curve.getPointAt(k, lab).setY(RAIL_Y + 0.4).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, stops, start: START, sky: (n) => { light.set(n, true); shadowDirty = 3; }, screen: (i, name) => { const v = lab.fromArray(spot(i, name)).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, go, step, info: () => ({ sharp, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, median: [...ms].sort((a, b) => a - b)[ms.length >> 1] }), rise: () => { rise.start(); document.documentElement.classList.remove("risen"); }, settle: () => { rise.finish(); tramAt = tramTo; frame(); Object.assign(now, want, { a: want.a + drag.a, p: want.p + drag.p }); } };
+  window.__lab = { lens, life, finale, touch: (x, y) => touchWorld({ clientX: x, clientY: y, pointerType: "mouse" }), den: (i) => { const v = lab.copy(life.dens[i].g.position).setY(life.dens[i].g.position.y + 0.45).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, bare: (on) => { tram.root.visible = coins.mesh.visible = !on; shadowDirty = 3; }, sharpen: (n) => { sharp = n; seen = NaN; size(); }, view: () => ({ ...want }), sea: { depth, rings: () => water.uRing.value.filter((q) => q.w > 0 && t - q.z < 4).length, boat: (i) => { const p = fleet.at(i), v = p.clone().setY(0.8).project(cam); return { x: p.x, z: p.z, px: ((v.x + 1) / 2) * W, py: ((1 - v.y) / 2) * H }; }, px: (x, z) => { const v = lab.set(x, 0, z).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; } }, track: () => rail.children.map((o) => (o.visible ? [o.isInstancedMesh ? o.count : o.geometry.drawRange.count, +((o.isInstancedMesh ? o : o.geometry).boundingSphere?.radius ?? 0).toFixed(1)] : [0, 0])), sound, put: (k) => { tramTo = tramAt = k; }, ride: (k) => { depart(); drove = true; wheelAt = 1e9; tramTo = tramAt = k; __lab.settle(); }, tram: () => { const v = lab.copy(tram.root.position).setY(RAIL_Y + 1).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H, tramAt * length]; }, rail: (k) => { const v = curve.getPointAt(k, lab).setY(RAIL_Y + 0.4).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, stops, start: START, sky: (n) => { light.set(n, true); shadowDirty = 3; }, screen: (i, name) => { const v = lab.fromArray(spot(i, name)).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, go, step, info: () => ({ sharp, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, median: [...ms].sort((a, b) => a - b)[ms.length >> 1] }), rise: () => { rise.start(); document.documentElement.classList.remove("risen"); }, settle: () => { rise.finish(); tramAt = tramTo; frame(); Object.assign(now, want, { a: want.a + drag.a, p: want.p + drag.p }); } };
 }

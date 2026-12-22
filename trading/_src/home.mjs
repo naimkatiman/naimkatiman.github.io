@@ -83,6 +83,7 @@ ${["props", "tram", ...Object.values(STOP).map((s) => s[0])].map((m) => `<link r
  <div class="tag" aria-hidden="true"><b>$100</b><span>as posted</span></div>
  <div class="hint" aria-hidden="true"></div>
  <div class="fee" role="status"></div>
+ <p class="count" aria-hidden="true"></p>
  <ol class="stops">
 ${TOOLS.map(stop).join("\n")}
  </ol>
@@ -91,6 +92,7 @@ ${TOOLS.map(stop).join("\n")}
  <ol>${TOOLS.map((t) => `<li><span class="pin" aria-hidden="true">${t.n}</span><p><b></b><span class="what"></span></p><button type="button" aria-label="Try ${esc(t.name)}">Try it</button><a href="${GH}/${t.repo}" aria-label="${esc(t.name)} code">Code</a></li>`).join("")}</ol>
  <p class="fees"></p>
  <p class="real"><b></b><span><strong>The real number</strong><span class="how"></span></span></p>
+ <a class="next" href="#"></a>
  <div class="do"><button type="button" data-take></button><button type="button" data-save>Save picture</button></div><p class="eg">Example numbers from this page.</p></div></section>
 </main>
 <dialog class="booth"><div class="room"><header><button type="button" data-leave><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M12.500 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Island</button><p><span class="pin" aria-hidden="true"></span><b data-name></b></p><a data-tab target="_blank" rel="noopener" aria-label="Open in its own tab"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M8 4H4v12h12v-4M11 3h6v6M17 3l-8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><button type="button" class="get" data-how>Get it</button></header><div class="hall"></div></div></dialog>
