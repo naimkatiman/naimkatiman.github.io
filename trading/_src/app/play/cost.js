@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { COIN, COUNT } from "../coins.js";
 import { rig } from "../stations.js";
+import { sound } from "../sound.js";
 export const MAX = { spread: 40, slippage: 35, delay: 45 };
 const KEYS = Object.keys(MAX);
 
@@ -10,6 +11,7 @@ export function costPlay({ m, panel, coins, changed }) {
   const keep = panel.querySelector("[data-keep]"), word = panel.querySelector("[data-word]");
   let touched = false;
   const usd = (n) => (n < 0 ? "-$" : "$") + Math.abs(n);
+  const notch = {}; // the ratchet clicks once per notch, whichever way the lever was moved
   const cost = (k) => Math.round(v[k] * MAX[k]);
   function update() {
     const total = KEYS.reduce((s, k) => s + cost(k), 0), left = 100 - total;
@@ -18,6 +20,7 @@ export function costPlay({ m, panel, coins, changed }) {
     for (const k of KEYS) { want[k] = Math.min(COUNT - used, Math.round(cost(k) / COIN)); used += want[k]; }
     if (left > 0 && used === COUNT) for (const k of [...KEYS].reverse()) if (want[k]) { want[k]--; break; }
     coins.share(want);
+    for (const k of KEYS) { const n = Math.round(v[k] * 14); if (n !== notch[k]) { if (touched && k in notch) sound.tick(v[k]); notch[k] = n; } }
     for (const k of KEYS) { outs[k].textContent = "$" + cost(k); inputs[k].value = cost(k); inputs[k].style.setProperty("--v", v[k]); }
     keep.textContent = usd(left);
     word.textContent = left > 0 ? "is what you keep." : left < 0 ? "A win that loses." : "Nothing left.";

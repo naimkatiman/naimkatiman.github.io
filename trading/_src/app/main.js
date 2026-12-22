@@ -7,6 +7,7 @@ import { model, pieces, props } from "./models.js";
 import { idle } from "./stations.js";
 import { lampGround, lampSpots, makeDaylight } from "./daylight.js";
 import { makeRise } from "./rise.js";
+import { sound } from "./sound.js";
 import { makeCoins } from "./coins.js";
 import { PLAYS } from "./play/index.js";
 
@@ -90,6 +91,8 @@ async function start() {
   const setSky = (n) => { light.set(n, still.matches); sky.setAttribute("aria-pressed", String(n)); shadowDirty = 3; };
   sky.setAttribute("aria-pressed", String(dark.matches));
   sky.addEventListener("click", () => setSky(!light.night));
+  const ear = $(".ear");
+  ear.addEventListener("click", () => ear.setAttribute("aria-pressed", String(sound.toggle())));
   dark.addEventListener("change", (e) => setSky(e.matches));
 
   // ---- state
@@ -294,7 +297,8 @@ async function start() {
       speed = still.matches ? 0 : damp(speed, goal, held ? 30 : ride ? 8 : 4, dt);
       tramAt = still.matches ? tramTo : tramAt + (speed * dt) / length;
       shadowDirty = 2;
-    } else speed = 0;
+    } else { if (speed && at >= 0) sound.bell(); speed = 0; }
+    sound.frame(dt, t, speed, 1 - light.k, at >= 0);
     // let go of the wheel near a station and the tram rolls in
     if (ride && t - wheelAt > 0.22) { const n = nearest(); if (gapTo(n) < 3) { tramTo = stops[n]; if (Math.abs(tramTo - tramAt) * length < 1.6) go(n); } }
     curve.getPointAt(tramAt, pos); curve.getTangentAt(tramAt, tan);
@@ -333,7 +337,7 @@ async function start() {
     step(dt);
     requestAnimationFrame(tick);
   }
-  const wake = () => { const on = !document.hidden && inView; if (on && !live) { live = true; last = 0; requestAnimationFrame(tick); } else if (!on) live = false; };
+  const wake = () => { const on = !document.hidden && inView; sound.sleep(!on); if (on && !live) { live = true; last = 0; requestAnimationFrame(tick); } else if (!on) live = false; };
   let inView = true;
   new IntersectionObserver(([e]) => { inView = e.isIntersecting; wake(); }).observe(stage);
   document.addEventListener("visibilitychange", wake);
@@ -351,5 +355,5 @@ async function start() {
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("ready")));
 
   // measured by the release check
-  window.__lab = { put: (k) => { tramTo = tramAt = k; }, ride: (k) => { depart(); drove = true; wheelAt = 1e9; tramTo = tramAt = k; __lab.settle(); }, tram: () => { const v = lab.copy(tram.root.position).setY(RAIL_Y + 1).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H, tramAt * length]; }, rail: (k) => { const v = curve.getPointAt(k, lab).setY(RAIL_Y + 0.4).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, stops, start: START, sky: (n) => { light.set(n, true); shadowDirty = 3; }, screen: (i, name) => { const v = lab.fromArray(spot(i, name)).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, go, step, info: () => ({ sharp, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, median: [...ms].sort((a, b) => a - b)[ms.length >> 1] }), rise: () => { rise.start(); document.documentElement.classList.remove("risen"); }, settle: () => { rise.finish(); tramAt = tramTo; frame(); Object.assign(now, want, { a: want.a + drag.a, p: want.p + drag.p }); } };
+  window.__lab = { sound, put: (k) => { tramTo = tramAt = k; }, ride: (k) => { depart(); drove = true; wheelAt = 1e9; tramTo = tramAt = k; __lab.settle(); }, tram: () => { const v = lab.copy(tram.root.position).setY(RAIL_Y + 1).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H, tramAt * length]; }, rail: (k) => { const v = curve.getPointAt(k, lab).setY(RAIL_Y + 0.4).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, stops, start: START, sky: (n) => { light.set(n, true); shadowDirty = 3; }, screen: (i, name) => { const v = lab.fromArray(spot(i, name)).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, go, step, info: () => ({ sharp, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, median: [...ms].sort((a, b) => a - b)[ms.length >> 1] }), rise: () => { rise.start(); document.documentElement.classList.remove("risen"); }, settle: () => { rise.finish(); tramAt = tramTo; frame(); Object.assign(now, want, { a: want.a + drag.a, p: want.p + drag.p }); } };
 }
