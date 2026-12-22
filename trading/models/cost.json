@@ -1,0 +1,116 @@
+{
+ "id": "cost",
+ "parts": {
+  "needle": {
+   "pivot": [
+    0.98,
+    2.98,
+    -0.11
+   ],
+   "axis": "z",
+   "kind": "rotate",
+   "min": -2.094,
+   "max": 2.094,
+   "rest": 0,
+   "note": "Radians. Modelled pointing straight up (mid scale). +2.094 = first tick, lower left (no cost); -2.094 = last tick, lower right (full scale). Magenta zone spans -1.047 to -2.094."
+  },
+  "lever_spread": {
+   "pivot": [
+    -1.02,
+    0.47,
+    1.42
+   ],
+   "axis": "x",
+   "kind": "rotate",
+   "min": -0.6,
+   "max": 0.6,
+   "rest": 0,
+   "note": "Magenta twin discs with a gap between them. Positive leans the lever toward the viewer (+z). Pays into the magenta bin."
+  },
+  "lever_slippage": {
+   "pivot": [
+    -0.4,
+    0.47,
+    1.42
+   ],
+   "axis": "x",
+   "kind": "rotate",
+   "min": -0.6,
+   "max": 0.6,
+   "rest": 0,
+   "note": "Brass drop. Positive leans the lever toward the viewer (+z). Pays into the brass bin."
+  },
+  "lever_delay": {
+   "pivot": [
+    0.22,
+    0.47,
+    1.42
+   ],
+   "axis": "x",
+   "kind": "rotate",
+   "min": -0.6,
+   "max": 0.6,
+   "rest": 0,
+   "note": "Paper stopwatch. Positive leans the lever toward the viewer (+z). Pays into the paper bin."
+  }
+ },
+ "anchors": {
+  "label": [
+   0.98,
+   4.4,
+   -0.31
+  ],
+  "cargo": [
+   0,
+   0.47,
+   2.2
+  ],
+  "dial": [
+   0.98,
+   2.98,
+   -0.08
+  ],
+  "hopper": [
+   1.42,
+   1.82,
+   0.12
+  ],
+  "bin_spread": [
+   1.02,
+   0.9,
+   1.08
+  ],
+  "bin_slippage": [
+   1.42,
+   0.9,
+   1.08
+  ],
+  "bin_delay": [
+   1.82,
+   0.9,
+   1.08
+  ],
+  "grip_spread": [
+   -1.02,
+   2.05,
+   1.42
+  ],
+  "grip_slippage": [
+   -0.4,
+   2.05,
+   1.42
+  ],
+  "grip_delay": [
+   0.22,
+   2.07,
+   1.42
+  ],
+  "lamp": [
+   2.02,
+   1.875,
+   0.42
+  ]
+ },
+ "tris": 9758,
+ "bytes": 348076
+}

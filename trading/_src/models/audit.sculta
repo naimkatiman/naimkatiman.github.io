@@ -1,0 +1,231 @@
+# audit: TradeClaw. A dockside inspection crane over a tray of twelve message tiles.
+# static_x__n and call_nn__m are layers: cook/work/audit/pack.mjs folds them into static_x / call_nn.
+# Refined pass: tapered pinned legs, jib nose, counterweight, swept claw. Z-up, front faces -Y, ground z=0. YC is the crane centre line; the boom runs past the right portal to the reject bin.
+smooth(40)
+D = 0.3
+YC = -0.1
+XT = -0.48
+XL = -2.05
+XR = 1.13
+XB = 1.74
+XC = -0.83
+CS = 1.2
+PX = 0.08
+PY = -1.2
+BX = -0.92
+BY = -1.2
+CZ = -0.086
+
+# ---------- helpers ----------
+def bx(x0,x1,y0,y1,z0,z1)=box(x1-x0,y1-y0,z1-z0,at=((x0+x1)/2,(y0+y1)/2,(z0+z1)/2))
+def quad(cx,cy,a,b)=[(cx-a,cy-b),(cx+a,cy-b),(cx+a,cy+b),(cx-a,cy+b)]
+def arc(cx,cy,r,a0)=[(cx+r*cos(a0+pi/6*i),cy+r*sin(a0+pi/6*i)) for i in range(4)]
+def bubble(a,b,c,h)=extrude2d([(a,-0.15),(b,-0.27),(c,-0.15)]+arc(0.2,-0.06,0.09,-pi/2)+arc(0.2,0.14,0.09,0)+arc(-0.2,0.14,0.09,pi/2)+arc(-0.2,-0.06,0.09,pi),0,h)
+def legy(s,z)=YC+s*(1.0-0.28*(z-0.5)/3.0)
+def cq(cx,cy,a,b,c)=[(cx-a+c,cy-b),(cx+a-c,cy-b),(cx+a,cy-b+c),(cx+a,cy+b-c),(cx+a-c,cy+b),(cx-a+c,cy+b),(cx-a,cy+b-c),(cx-a,cy-b+c)]
+def leg(x,s)=loft([(0.62,cq(x,legy(s,0.62),0.05,0.055,0.012)),(2.62,cq(x,legy(s,2.62),0.088,0.115,0.022)),(3.46,cq(x,legy(s,3.46),0.08,0.08,0.018))])
+def bar(x,y,z,l,w,a)=box(l,w,w,rot=(0,a,0),at=(x,y,z))
+def cb(x0,x1,y0,y1,z0,z1)=bx(x0+0.16,x1+0.16,y0-0.1,y1-0.1,z0,z1)
+def hexn(x,y,z,r)=cyl(r,0.024,segs=6,at=(x,y,z))
+def rod4(p,q,r)=tube([p,q],r=r*1.35,segs=6)
+def dg(i,y)=rod((-2.05+0.38*i,y,2.6+0.29*(i%2)),(-1.67+0.38*i,y,2.89-0.29*(i%2)),0.024)
+def rod(p,q,r)=tube([p,q],r=r,segs=6)
+
+# ---------- message tiles: every call has a side (arrow), two lines, its own width and its own tail ----------
+_up = [(0,0.095),(0.082,0.01),(0.033,0.01),(0.033,-0.08),(-0.033,-0.08),(-0.033,0.01),(-0.082,0.01)]
+def mark(d,w,l1,l2)=(extrude2d([(x*0.95,y*d*0.95) for (x,y) in _up],0.11,0.146) | move(0.07-0.2*w,0.04,0)) \
+  | add(bx(0.2-0.2*w,0.2-0.2*w+l1,0.075,0.118,0.11,0.143)) | add(bx(0.2-0.2*w,0.2-0.2*w+l2,-0.012,0.028,0.11,0.143)) | mat("ink",color=(0.05,0.09,0.12),roughness=0.6)
+def tl(w)=bubble(-0.17,-0.22,-0.04,0.125) | scale(w,1,1) | bevel(top_rim,0.012) | mat("paper",color=(0.93,0.91,0.82),roughness=0.9)
+def tr(w)=bubble(0.04,0.22,0.17,0.125) | scale(w,1,1) | bevel(top_rim,0.012) | mat("paper",color=(0.93,0.91,0.82),roughness=0.9)
+def put(m,i,j,a)=m | rot(0,0,a) | move(XT+(i-1.5)*0.7,YC+(1-j)*0.58+0.02,0.36) | pivot((0,0,0))
+call_00 = put(tl(1),0,0,1.5)
+call_00__m = put(mark(1,1,0.2,0.12),0,0,1.5)
+call_01 = put(tl(0.88),1,0,-2.2)
+call_01__m = put(mark(-1,0.88,0.12,0.16),1,0,-2.2)
+call_02 = put(tr(1),2,0,0.8)
+call_02__m = put(mark(1,1,0.2,0.09),2,0,0.8)
+call_03 = put(tl(0.94),3,0,-2)
+call_03__m = put(mark(1,0.94,0.16,0.18),3,0,-2)
+call_04 = put(tr(1),0,1,-1)
+call_04__m = put(mark(-1,1,0.14,0.2),0,1,-1)
+call_05 = put(tl(0.9),1,1,2.4)
+call_05__m = put(mark(1,0.9,0.18,0.08),1,1,2.4)
+call_06 = put(tl(1),2,1,0)
+call_06__m = put(mark(-1,1,0.2,0.15),2,1,0)
+call_07 = put(tr(0.92),3,1,1)
+call_07__m = put(mark(1,0.92,0.17,0.12),3,1,1)
+call_08 = put(tl(0.96),0,2,1)
+call_08__m = put(mark(1,0.96,0.1,0.18),0,2,1)
+call_09 = put(tr(1),1,2,-1.6)
+call_09__m = put(mark(1,1,0.2,0.14),1,2,-1.6)
+call_10 = put(tr(0.86),2,2,2)
+call_10__m = put(mark(-1,0.86,0.13,0.17),2,2,2)
+call_11 = put(tl(1),3,2,-0.6)
+call_11__m = put(mark(-1,1,0.2,0.1),3,2,-0.6)
+
+# ---------- claw ----------
+def prof(a,b,c)=[(-a+c,-b),(a-c,-b),(a,-b+c),(a,b-c),(a-c,b),(-a+c,b),(-a,b-c),(-a,-b+c)]
+_arch = bezier([(0.19,0,1.655),(0.54,0,1.785),(0.67,0,1.28),(0.51,0,1.1)],segs=10)
+_spine = bezier([(0.3,0,1.735),(0.62,0,1.725),(0.69,0,1.33),(0.56,0,1.14)],segs=8)
+_hook = bezier([(0.565,0,1.185),(0.47,0,1.02),(0.29,0,0.99),(0.27,0,0.782)],segs=6)
+def finger()=sweep(prof(0.092,0.07,0.024),_arch,scale_end=0.78) | add(cyl(0.1,0.16,segs=14,axis="y",at=(0.2,0,1.64))) | add(sweep(prof(0.03,0.028,0.01),_spine,scale_end=0.6)) | mat("magenta",color=(0.72,0.03,0.33),roughness=0.45)
+def nail()=sweep(prof(0.098,0.082,0.024),_hook,scale_end=0.16) | mat("steel",color=(0.55,0.62,0.68),metallic=0.8,roughness=0.35)
+def pin()=union([cyl(0.052,0.036,segs=10,axis="y",at=(0.2,k*0.163,1.64)) for k in [-1,1]]) | mat("brass",color=(0.8,0.58,0.24),metallic=0.85,roughness=0.3)
+def jaw(a)=finger() | add(nail()) | add(pin()) | rot(0,0,a) | scale(CS,CS,CS) | move(XC,YC,CZ) | smooth(48) | pivot((0,0,0))
+jaw_a = jaw(270)
+jaw_b = jaw(30)
+jaw_c = jaw(150)
+_ear = [(0.09,1.8),(0.09,1.62),(0.14,1.555),(0.2,1.535),(0.26,1.555),(0.3,1.61),(0.31,1.8)]
+def chk(k,a)=extrude2d(_ear,-0.02,0.02) | rot(90,0,0) | move(0,k*0.124,0) | rot(0,0,a)
+# hub: one turned casting (nose, column, flange, shoulder), three clevis pairs, a grooved sheave in a strap
+claw_hub = revolve([(0,1.47),(0.05,1.47),(0.085,1.5),(0.115,1.56),(0.115,1.74),(0.17,1.785),(0.29,1.79),(0.305,1.805),(0.305,1.845),(0.285,1.865),(0.19,1.885),(0.13,1.925),(0.11,1.96),(0,1.96)],segs=18) | mat("brass",color=(0.8,0.58,0.24),metallic=0.85,roughness=0.3) \
+  | add([bx(-0.075,0.075,s*0.092-0.017,s*0.092+0.017,1.86,2.15) for s in [-1,1]] | mat("ink",color=(0.05,0.09,0.12),roughness=0.6)) \
+  | add([chk(k,a) for (k,a) in [(-1,30),(1,30),(-1,150),(1,150),(-1,270),(1,270)]] | mat("ink",color=(0.05,0.09,0.12),roughness=0.6)) \
+  | add(revolve([(0,-0.066),(0.185,-0.066),(0.185,-0.045),(0.152,-0.015),(0.152,0.015),(0.185,0.045),(0.185,0.066),(0,0.066)],segs=14) | rot(90,0,0) | move(0,0,2.03) | mat("brass",color=(0.8,0.58,0.24),metallic=0.85,roughness=0.3)) \
+  | add(union([cyl(0.045,0.034,segs=6,axis="y",at=(0,k*0.122,2.03)) for k in [-1,1]]) | mat("steel",color=(0.55,0.62,0.68),metallic=0.8,roughness=0.35)) | scale(CS,CS,CS) | move(XC,YC,CZ) | smooth(62) | pivot((0,0,0))
+claw_hub__b = union([hexn(0.24*cos(pi/3*i),0.24*sin(pi/3*i),1.882,0.026) for i in range(6)]) | mat("steel",color=(0.55,0.62,0.68),metallic=0.8,roughness=0.35) | scale(CS,CS,CS) | move(XC,YC,CZ) | smooth(62) | pivot((0,0,0))
+
+# ---------- cable, trolley ----------
+cable = union([cyl(0.028,0.85,segs=6,at=(XC+s*0.19,YC,2.775)) for s in [-1,1]]) | mat("steel",color=(0.55,0.62,0.68),metallic=0.8,roughness=0.35) | pivot((0,0,0))
+_open = extrude2d(quad(XC,YC,0.32,0.4),3.03,3.13,holes=[quad(XC,YC,0.23,0.29)])
+trolley = _open | mat("magenta",color=(0.72,0.03,0.33),roughness=0.45) \
+  | add([loft([(3.131,quad(XC,YC+s*0.34,0.15,0.035)),(3.3,quad(XC,YC+s*0.34,0.06,0.035))]) for s in [-1,1]] | mat("ink",color=(0.05,0.09,0.12),roughness=0.6)) \
+  | add(revolve([(0,-0.303),(0.08,-0.303),(0.08,-0.26),(0.17,-0.26),(0.17,-0.21),(0.13,-0.21),(0.13,-0.13),(0.143,-0.115),(0.143,-0.06),(0.13,-0.045),(0.13,0.045),(0.143,0.06),(0.143,0.115),(0.13,0.13),(0.13,0.21),(0.17,0.21),(0.17,0.26),(0.08,0.26),(0.08,0.303),(0,0.303)],segs=14) | rot(90,0,0) | move(XC,YC,3.23) | mat("brass",color=(0.8,0.58,0.24),metallic=0.85,roughness=0.3)) \
+  | add(union([cyl(0.045,0.04,segs=6,axis="y",at=(XC,YC+k*0.396,3.23)) for k in [-1,1]]) | mat("steel",color=(0.55,0.62,0.68),metallic=0.8,roughness=0.35)) \
+  | add([cyl(0.075,0.05,segs=10,axis="y",at=(XC+s*0.21,YC+t*0.43,3.045)) for (s,t) in [(-1,-1),(1,-1),(-1,1),(1,1)]] | mat("steel",color=(0.55,0.62,0.68),metallic=0.8,roughness=0.35)) \
+  | add([cyl(0.065,0.17,segs=10,axis="y",at=(XC+0.24,YC+0.27,3.2)), bx(XC+0.18,XC+0.3,YC+0.2,YC+0.34,3.125,3.17)]+[bx(XC+s*0.345-0.03,XC+s*0.345+0.03,YC+t*0.3-0.035,YC+t*0.3+0.035,3.05,3.11) for (s,t) in [(-1,-1),(1,-1),(-1,1),(1,1)]] | mat("ink",color=(0.05,0.09,0.12),roughness=0.6)) | add(cyl(0.05,0.03,segs=10,axis="y",at=(XC+0.24,YC+0.37,3.2)) | mat("brass",color=(0.8,0.58,0.24),metallic=0.85,roughness=0.3)) \
+  | smooth(62) | pivot((0,0,0))
+
+# ---------- gantry (teal) ----------
+_legs = [leg(x,s) for (x,s) in [(XL,-1),(XL,1),(XR,-1),(XR,1)]]
+_chords = [bx(-2.5,2.42,YC+s*0.39-0.04,YC+s*0.39+0.04,2.89,2.97) for s in [-1,1]]+[bx(-2.2,1.36,YC+s*0.39-0.04,YC+s*0.39+0.04,2.56,2.63) for s in [-1,1]]
+_jib = [rod4((1.34,YC+s*0.39,2.595),(2.38,YC+s*0.39,2.85),0.035) for s in [-1,1]]
+_ends = [bx(x-0.04,x+0.04,YC-0.38,YC+0.38,2.89,2.95) for x in [-2.47,2.37]]+[bx(-2.2,-2.12,YC-0.38,YC+0.38,2.57,2.62)]
+_cross = [bx(x-0.085,x+0.085,YC-0.85,YC+0.85,3.45,3.58) for x in [XL,XR]]+[bx(x-0.11,x+0.11,YC+s*0.725-0.12,YC+s*0.725+0.12,3.4,3.45) for (x,s) in [(XL,-1),(XL,1),(XR,-1),(XR,1)]]
+_flg = [bx(x-0.112,x+0.112,legy(s,1.9)-0.135,legy(s,1.9)+0.135,1.87,1.93) for (x,s) in [(XL,-1),(XL,1),(XR,-1),(XR,1)]]
+_hang = [bx(x-0.05,x+0.05,YC+s*0.58-0.17,YC+s*0.58+0.17,2.52,2.58) for (x,s) in [(XL,-1),(XL,1),(XR,-1),(XR,1)]]
+_sill = [bx(x-0.07,x+0.07,YC-0.86,YC+0.86,0.53,0.6) for x in [XL,XR]]
+_mast = [rod((XR,YC+s*0.34,3.5),(XR,YC+s*0.02,4.07),0.04) for s in [-1,1]]
+_props = union([cb(1.3,2.0,0.645,1.295,1.27,1.33)]) \
+  | add([rod((BX-0.2,BY,0.43),(BX-0.08,BY,0.58),0.014), rod((BX-0.08,BY,0.58),(BX+0.12,BY,0.6),0.014), rod((BX+0.12,BY,0.64),(BX+0.2,BY,0.43),0.014), rod((BX-0.08,BY,0.58),(BX,BY,0.42),0.014), rod((BX,BY,0.42),(BX+0.12,BY,0.6),0.014)]) \
+  | add([loft([(1.36,quad(1.7,0.84,0.09,0.06)),(1.55,quad(1.7,0.84,0.1,0.065)),(1.68,quad(1.7,0.84,0.055,0.045))])]) | add([cyl(0.095,0.26,segs=12,at=(-0.45,1.2,0.43)), cyl(0.095,0.26,segs=12,at=(-0.22,1.26,0.43))]) \
+  | add(loft([(0.45,quad(PX,PY,0.075,0.05)),(0.56,quad(PX,PY,0.065,0.045)),(0.69,quad(PX,PY,0.085,0.05)),(0.72,quad(PX,PY,0.05,0.035))])) \
+  | add([rod((PX+0.09,PY,0.68),(PX+0.1,PY+0.08,0.55),0.022), rod((PX-0.09,PY,0.68),(PX-0.12,PY+0.02,0.5),0.022)]) \
+  | smooth(62)
+static_teal = union(_legs+_chords) | add(_props) | mat("teal",color=(0.1,0.42,0.47),roughness=0.55)
+static_teal__b = union(_cross+_hang+_ends+_sill+[bx(XL-0.04,XL+0.04,YC-0.72,YC+0.72,2.65,2.73)]) | mat("teal",color=(0.1,0.42,0.47),roughness=0.55)
+static_teal__c = union(_flg+_jib+_mast) | smooth(62) | mat("teal",color=(0.1,0.42,0.47),roughness=0.55)
+static_teal__d = union([dg(2*i,YC+k*0.39) for (i,k) in [(0,-1),(1,-1),(2,-1),(3,-1),(4,-1),(0,1),(1,1),(2,1),(3,1),(4,1)]]+[rod((1.68,YC+k*0.39,2.7),(1.92,YC+k*0.39,2.91),0.022) for k in [-1,1]]) | smooth(62) | mat("teal",color=(0.1,0.42,0.47),roughness=0.55)
+static_teal__e = union([dg(2*i+1,YC+k*0.39) for (i,k) in [(0,-1),(1,-1),(2,-1),(3,-1),(0,1),(1,1),(2,1),(3,1)]]+[rod((1.37,YC+k*0.39,2.89),(1.68,YC+k*0.39,2.68),0.022) for k in [-1,1]]+[rod((1.92,YC+k*0.39,2.9),(2.1,YC+k*0.39,2.78),0.02) for k in [-1,1]]) | smooth(62) | mat("teal",color=(0.1,0.42,0.47),roughness=0.55)
+static_teal__f = union([rod((XL,legy(k,1.95),1.95),(XL,YC+k*0.03,2.66),0.03) for k in [-1,1]]+[rod((x,YC+k*0.72,3.0),(x,YC+k*0.52,3.46),0.03) for (x,k) in [(XL,-1),(XL,1),(XR,-1),(XR,1)]]) | smooth(62) | mat("teal",color=(0.1,0.42,0.47),roughness=0.55)
+
+# ---------- quay, steps, cabin walls, rejected tiles (paper) ----------
+_quay = [(-2.0,-1.4),(1.75,-1.4),(2.2,-0.95),(2.2,1.1),(1.9,1.45),(-1.85,1.45),(-2.27,1.05),(-2.27,-1.1)]
+_cab = cb(1.32,1.98,0.66,1.28,1.27,2.07) | cut(cb(1.37,1.93,0.71,1.23,1.33,2.03)) \
+  | cut(cb(1.39,1.91,0.5,0.75,1.54,1.94)) | cut(cb(1.2,1.4,0.73,0.97,1.54,1.94)) | cut(cb(1.2,1.4,1.05,1.22,1.33,1.92)) | cut(cb(1.9,2.1,0.78,1.16,1.56,1.94))
+def sock(i)=cone(0.082-0.011*i,0.071-0.011*i,0.085,segs=8) | rot(0,-97,0) | move(XL-0.05-0.083*i,YC-0.52,3.955-0.0102*i)
+def junk(x,y,z,a,b,c)=bubble(-0.17,-0.22,-0.04,0.12) | scale(0.92,0.92,1) | rot(a,b,c) | move(x,y,z)
+static_paper = extrude2d(_quay,0.1,D) | bevel(top_rim,0.03) \
+  | cut([bx(1.24,2.4,y-0.008,y+0.008,0.285,0.4) for y in [-0.62,0.42]]) | cut([bx(1.5,1.514,-0.55,0.35,0.285,0.4)]) \
+  | add(extrude2d([(x*1.014,y*1.022) for (x,y) in _quay],0.05,0.12)) \
+  | add([bx(0.3,0.95,-1.58,-1.3,0,0.2) | bevel(top_rim,0.014), bx(0.27,0.98,-1.75,-1.3,0,0.1) | bevel(top_rim,0.014)]) \
+  | add(_cab) | add([box(0.11,0.015,0.09,rot=(-55,0,0),at=(PX+0.06,PY+0.1,0.57))]) \
+  | add([junk(1.74,-0.11,0.88,62,0,12), junk(1.76,0.09,0.93,72,0,-14)]) \
+  | add([bubble(-0.17,-0.22,-0.04,0.1) | bevel(top_rim,0.012) | scale(0.84,0.84,1) | rot(0,0,6) | move(0.66,-1.18,0.4)]) \
+  | add([bx(-2.49+0.095*i,-2.415+0.095*i,YC-0.33,YC+0.33,2.5,2.86) | bevel(vertical,0.02) for i in range(3)]) \
+  | mat("paper",color=(0.93,0.91,0.82),roughness=0.9)
+
+static_paper__b = union([sphere(0.05,segs=8,rings=6,at=(1.7,0.82,1.74)),sphere(0.05,segs=8,rings=6,at=(PX,PY,0.765))]) \
+  | add([sock(1),sock(3)]) \
+  | add([sphere(0.08,segs=8,rings=6) | scale(1.5,0.85,0.85) | rot(0,14,0) | move(XR,-0.52,3.65), sphere(0.052,segs=8,rings=5) | move(XR-0.09,-0.52,3.74), cone(0.045,0.01,0.12,segs=5) | rot(0,100,0) | move(XR+0.14,-0.52,3.62)]) \
+  | mat("paper",color=(0.93,0.91,0.82),roughness=0.9) | smooth(62)
+
+# ---------- ink ----------
+_bogie = [extrude2d([(-0.2,0.42),(0.2,0.42),(0.2,0.48),(0.09,0.58),(0.07,0.66),(-0.07,0.66),(-0.09,0.58),(-0.2,0.48)],-0.03,0.03) | rot(90,0,0) | rot(0,0,90) | move(x+t*0.085,YC+s*1.0,0) for (x,s,t) in [(XL,-1,-1),(XL,-1,1),(XL,1,-1),(XL,1,1),(XR,-1,-1),(XR,-1,1),(XR,1,-1),(XR,1,1)]]
+_bin = loft([(0.4,quad(XB,YC,0.25,0.24)),(1.0,quad(XB,YC,0.36,0.34))]) | cut(loft([(0.55,quad(XB,YC,0.24,0.23)),(1.1,quad(XB,YC,0.34,0.32))]))
+_roof = loft([(2.03,quad(1.81,0.87,0.405,0.4)),(2.09,quad(1.81,0.87,0.42,0.415)),(2.29,quad(1.81,0.87,0.21,0.1))])
+_string = [bar(0.45,y,0.73,1.36,0.05,-43) for y in [1.11,1.41]]
+_posts = [bx(0.06+0.29*i-0.014,0.06+0.29*i+0.014,y-0.014,y+0.014,0.4+0.27*i,0.82+0.27*i) for (i,y) in [(0,1.11),(1,1.11),(2,1.11),(3,1.11),(0,1.41),(1,1.41),(2,1.41),(3,1.41)]]
+_lx = XL-0.16
+_bollard = [revolve([(0,D-0.02),(0.075,D-0.02),(0.05,D+0.06),(0.05,D+0.13),(0.085,D+0.16),(0.07,D+0.21),(0,D+0.22)],segs=8) | move(x,-1.27,0) for x in [-1.45,-0.3]]
+_fender = [torus(0.085,0.035,segs=12,rings=6) | rot(90,0,0) | move(x,-1.48,0.17) for x in [-1.3,0.05,1.35]]
+_bike = [torus(0.12,0.014,segs=14,rings=4) | rot(90,0,0) | move(x,BY,D+0.13) for x in [BX-0.2,BX+0.2]]
+static_ink = bx(XT-1.4,XT+1.4,YC-0.9,YC+0.9,0.28,0.36) \
+  | add(_bogie) | add(_bin) | add([bx(XB-0.2+0.4*i-0.03,XB-0.2+0.4*i+0.03,YC-0.2,YC+0.2,0.36,0.42) for i in range(2)]) \
+  | add(_roof) | add(_string) | add(_bollard) \
+  | add([cb(1.625,1.665,0.64,0.7,1.52,1.96), cb(1.36,1.94,0.62,0.69,1.49,1.535), cb(1.3,1.34,0.83,0.865,1.54,1.94), cb(1.42,1.86,0.7,0.8,1.33,1.52), box(0.3,0.02,0.09,rot=(35,0,0),at=(1.96,0.655,1.56))]) \
+  | add([cyl(0.022,0.03,segs=6,axis="x",at=(1.7+k*0.05,0.82,1.74)) for k in [-1,1]]) | add([bx(1.72,1.9,0.81,0.93,2.27,2.33)]) \
+  | add([cyl(0.09,0.1,segs=8,at=(x,YC-0.39,2.51)) for x in [-1.62,0.1]]) \
+  | add([cyl(0.028,1.1,segs=8,at=(2.04,-0.85,0.84)), cyl(0.07,0.08,segs=10,at=(2.04,-0.85,0.33)), cone(0.12,0.03,0.09,segs=10,at=(2.04,-0.85,1.55))]) \
+  | add([bx(PX+s*0.036-0.028,PX+s*0.036+0.028,PY-0.035,PY+0.035,0.29,0.47) for s in [-1,1]]) | add([box(0.09,0.05,0.025,at=(BX+0.12,BY,0.65)), rod((BX-0.1,BY-0.1,0.64),(BX-0.1,BY+0.1,0.64),0.014), rod((BX-0.08,BY,0.56),(BX-0.1,BY,0.65),0.012)]) \
+  | add([bx(x-0.025,x+0.025,-1.24,-0.96,0.29,0.5) for x in [1.3,1.72]]) \
+  | add([cyl(0.045,0.03,segs=10,axis="y",at=(0.66+a*0.13,-1.18+b*0.13,0.345)) for (a,b) in [(-1,-1),(-1,1),(1,-1),(1,1)]]) \
+  | add([sphere(0.06,segs=8,rings=6) | scale(0.85,1.1,1.25) | move(1.66,-1.09,0.585), sphere(0.042,segs=8,rings=6) | move(1.655,-1.125,0.68), cone(0.016,0.002,0.035,segs=4,at=(1.632,-1.12,0.726)), cone(0.016,0.002,0.035,segs=4,at=(1.678,-1.12,0.726)), tube([(1.68,-1.03,0.54),(1.76,-1.04,0.535),(1.78,-1.12,0.54),(1.74,-1.17,0.56)],r=0.014,segs=6)]) \
+  | add(extrude2d([(x*1.004,y*1.006) for (x,y) in _quay],0,0.06)) \
+  | mat("ink",color=(0.05,0.09,0.12),roughness=0.6) | smooth(62)
+
+static_ink__c = union(_fender) | add(union(_bike)) | mat("ink",color=(0.05,0.09,0.12),roughness=0.6) | smooth(95)
+static_ink__b = union(_posts) | mat("ink",color=(0.05,0.09,0.12),roughness=0.6)
+
+# ---------- wood ----------
+_rim = extrude2d(quad(XT,YC,1.46,0.97),0.29,0.45,holes=[quad(XT,YC,1.385,0.895)]) | bevel(top_rim,0.012)
+_treads = [bx(0.94-0.12*(i+1)-0.02,0.94-0.12*i,1.12,1.4,1.28-0.109*(i+1)-0.035,1.28-0.109*(i+1)) for i in range(8)]
+def crate(x,y,z,s,a)=box(s,s,s) | inset(sides,0.035,depth=-0.018) | rot(0,0,a) | move(x,y,z+s/2)
+static_wood = _rim \
+  | add(tube([(-1.47,-1.31,0.42),(-1.55,-1.34,0.33),(-1.62,-1.31,0.32)],r=0.014,segs=5)) | add(_treads) | add([bx(1.4,2.2,0.48,1.26,1.2,1.28), bx(0.92,1.42,1.0,1.43,1.2,1.28)]) \
+  | add(box(0.17,0.025,0.56,rot=(0,0,205),at=(1.42,1.13,1.6))) \
+  | add([crate(-1.66,1.2,0.295,0.32,8), crate(-1.68,1.18,0.61,0.22,-14)]) \
+  | add([bx(1.22,1.8,-1.25+0.1*i,-1.17+0.1*i,0.49,0.525) for i in range(3)]) | add([bx(1.22,1.8,-0.965,-0.935,0.56+0.1*i,0.63+0.1*i) for i in range(2)]) \
+  | add([bx(-1.9+0.38*i,-1.85+0.38*i,-1.475,-1.4,0.02,0.265) for i in range(6)]+[bx(x,x+0.05,-1.475,-1.4,0.02,0.265) for x in [1.1,1.62]]) \
+  | add([bx(-2.345,-2.27,-0.9+0.42*i,-0.85+0.42*i,0.02,0.265) for i in range(5)]+[bx(2.2,2.275,-0.75+0.42*i,-0.7+0.42*i,0.02,0.265) for i in range(5)]) \
+  | add([bx(XT-1.05+0.7*i-0.011+0.35,XT-1.05+0.7*i+0.011+0.35,YC-0.89,YC+0.89,0.35,0.42) for i in range(3)]) \
+  | add([bx(-1.93,2.36,YC+0.46,YC+0.6,2.965,2.99)]) | add([bx(0.44,0.88,-1.29,-1.07,0.375,0.402)]) \
+  | mat("wood",color=(0.5,0.29,0.14),roughness=0.75)
+
+static_wood__c = union([torus(0.075,0.022,segs=10,rings=5) | move(-1.7,-1.22,D+z) for z in [0.018,0.056]]) | mat("wood",color=(0.5,0.29,0.14),roughness=0.75) | smooth(85)
+static_wood__b = union([bx(XT-1.38,XT+1.38,YC+0.29-0.58*j-0.011,YC+0.29-0.58*j+0.011,0.35,0.415) for j in range(2)]) | mat("wood",color=(0.5,0.29,0.14),roughness=0.75)
+
+# ---------- steel ----------
+_rails = [bx(x-0.03,x+0.03,-1.28,1.08,0.29,0.343) for x in [XL,XR]]
+_wheels = [cyl(0.075,0.23,segs=8,axis="x",at=(x,YC+s*1.0+t*0.1,0.42)) for (x,s,t) in [(XL,-1,-1),(XL,-1,1),(XL,1,-1),(XL,1,1),(XR,-1,-1),(XR,-1,1),(XR,1,-1),(XR,1,1)]]
+_stilts = [bx(x-0.03,x+0.03,y-0.03,y+0.03,0.29,1.21) for (x,y) in [(1.5,0.58),(2.1,0.58),(1.5,1.15),(2.1,1.15),(0.99,1.36)]]+[bx(x-0.06,x+0.06,y-0.05,y+0.05,0.29,0.33) for (x,y) in [(1.5,0.58),(2.1,0.58),(1.5,1.15),(2.1,1.12)]]
+_ladder = [rod((_lx,legy(-1,0.55)+s*0.085,0.55),(_lx,legy(-1,3.55)+s*0.085,3.55),0.017) for s in [-1,1]]
+_rungs = [rod((_lx,legy(-1,0.72+0.24*i)-0.085,0.72+0.24*i),(_lx,legy(-1,0.72+0.24*i)+0.085,0.72+0.24*i),0.011) for i in range(12)]+[bx(_lx,XL,legy(-1,z)-0.02,legy(-1,z)+0.02,z,z+0.03) for z in [0.95,2.1,3.2]]
+_cage = [tube([(_lx+0.13*cos(a)*1.0,legy(-1,z)+0.115*sin(a),z) for a in [pi/2,pi*0.72,pi,pi*1.28,pi*1.5]],r=0.012,segs=6) for z in [1.75,2.25,2.75,3.25]]
+_strap = [rod((_lx-0.13,legy(-1,1.75),1.75),(_lx-0.13,legy(-1,3.25),3.25),0.011)]
+_rail = [rod((x,YC+0.59,2.98),(x,YC+0.59,3.27),0.013) for x in [-1.9,-1.35,-0.8,-0.25,0.3,0.85,1.4,1.87,2.34]]
+_bars = [rod((-1.9,YC+0.59,z),(2.34,YC+0.59,z),0.014) for z in [3.27,3.13]]
+_stays = [rod((XR,YC+s*0.02,4.05),(2.36,YC+s*0.39,2.95),0.016) for s in [-1,1]]+[rod((XR,YC+s*0.02,4.05),(XL,YC+s*0.3,3.57),0.016) for s in [-1,1]]
+static_steel = union(_rails) | add(_wheels) | add(_stilts) | add([rod((XL,YC-0.52,3.56),(XL,YC-0.52,4.05),0.016), cyl(0.05,0.14,segs=10,at=(2.02,1.0,2.24))]) | add([rod((x,y,z),(x,y,z+0.035),0.02) for (x,y,z) in [(1.86,0.68,1.55),(2.0,0.68,1.56)]]) | add(_stays) \
+  | mat("steel",color=(0.55,0.62,0.68),metallic=0.8,roughness=0.35) | smooth(62)
+
+static_steel__b = union(_ladder+_strap+_bars) | mat("steel",color=(0.55,0.62,0.68),metallic=0.8,roughness=0.35) | smooth(62)
+static_steel__c = union(_rungs+_rail+_cage+[rod((1.5,0.58,0.4),(2.1,0.58,1.15),0.018), rod((2.1,1.15,0.4),(2.1,0.6,1.1),0.018)]) | mat("steel",color=(0.55,0.62,0.68),metallic=0.8,roughness=0.35) | smooth(62)
+
+# ---------- brass ----------
+static_brass = union([rod((0.04,y,0.82),(0.95,y,1.67),0.02) for y in [1.11,1.41]]) \
+  | add([rod((0.95,1.41,1.67),(1.4,1.41,1.67),0.02), rod((1.4,1.41,1.25),(1.4,1.41,1.67),0.016), rod((1.4,1.41,1.67),(1.4,1.2,1.67),0.02)]) \
+  | add([box(0.13,0.13,0.19,at=(XT+s*1.42,YC+t*0.93,0.375)) for (s,t) in [(-1,-1),(-1,1),(1,-1),(1,1)]]) \
+  | add([cyl(0.03,0.03,segs=6,axis="y",at=(x+k*0.045,YC-0.43,2.93)) for (x,k) in [(XL,1),(XL,-1),(XR,1),(XR,-1),(2.33,0)]]) \
+  | add([hexn(x+a*0.09,legy(s,1.9)+b*0.115,1.94,0.018) for (x,s,a,b) in [(XL,-1,-1,-1),(XL,-1,1,-1),(XL,-1,-1,1),(XL,-1,1,1),(XR,-1,-1,-1),(XR,-1,1,-1),(XR,-1,-1,1),(XR,-1,1,1),(XL,1,-1,-1),(XL,1,1,-1),(XR,1,-1,-1),(XR,1,1,-1)]]) \
+  | add([cyl(0.04,0.28,segs=8,axis="x",at=(x,YC+s*1.0,0.6)) for (x,s) in [(XL,-1),(XL,1),(XR,-1),(XR,1)]]) \
+  | add([rod((0.46,-1.24,0.39),(0.27,-1.24,0.66),0.012), rod((0.46,-1.12,0.39),(0.27,-1.12,0.66),0.012), rod((0.27,-1.25,0.66),(0.27,-1.11,0.66),0.014)]) \
+  | add([cyl(0.052,0.02,segs=10,at=(1.7,0.82,1.785)), loft([(0.6,quad(PX,PY,0.083,0.055)),(0.635,quad(PX,PY,0.085,0.056))])]) \
+  | add([sphere(0.03,segs=8,rings=5,at=(XL,YC-0.52,4.06)), cyl(0.028,0.05,segs=8,at=(1.42,-1.05,0.55))]) \
+  | add(cone(0.02,0.004,0.07,segs=5) | rot(0,-90,0) | move(XR-0.16,-0.52,3.74)) \
+  | add([cyl(0.07,0.015,segs=10,at=(PX,PY,0.782)), cone(0.056,0.03,0.045,segs=10,at=(PX,PY,0.81))]) \
+  | add([sphere(0.06,segs=10,rings=6,at=(XR,YC,4.08)), rod((1.62,1.0,2.1),(1.62,1.0,2.62),0.012)]) \
+  | mat("brass",color=(0.8,0.58,0.24),metallic=0.85,roughness=0.3) | smooth(62)
+
+# ---------- magenta ----------
+_x = [box(0.42,0.04,0.075,rot=(0,a,0)) for a in [45,-45]]
+static_magenta = extrude2d(quad(XB,YC,0.4,0.38),0.97,1.05,holes=[quad(XB,YC,0.325,0.305)]) \
+  | add(union(_x) | rot(9.5,0,0) | move(XB,YC-0.3,0.7)) \
+  | mat("magenta",color=(0.72,0.03,0.33),roughness=0.45)
+
+static_magenta__b = torus(0.1,0.032,segs=14,rings=6) | rot(90,0,0) | move(2.04,-0.9,0.82) | add([sock(0),sock(2),sock(4)]) | mat("magenta",color=(0.72,0.03,0.33),roughness=0.45) | smooth(75)
+
+# ---------- glass, lamp ----------
+static_glass = union([cb(1.94,1.965,0.78,1.16,1.55,1.95), cb(1.665,1.9,0.675,0.695,1.54,1.94)]) | mat("glass",color=(0.55,0.8,0.88),roughness=0.1)
+static_lamp = union([cyl(0.075,0.05,segs=8,at=(x,YC-0.39,2.45)) for x in [-1.62,0.1]]+[sphere(0.075,segs=10,rings=6,at=(2.04,-0.85,1.45)), cyl(0.03,0.08,segs=8,at=(XR,YC,4.15)), cb(1.4,1.9,1.205,1.225,1.42,1.98)]) \
+  | mat("lamp",color=(1.0,0.78,0.4),emissive=(1.0,0.78,0.4),roughness=0.5) | smooth(62)

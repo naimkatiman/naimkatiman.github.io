@@ -2,178 +2,85 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Open source trading lab</title>
-<meta name="claude:search" content="A landing page for five free, open source trading tools: a market terminal, a paper-trading fund, a cost checker for trading signals, a browser workbench for replaying signals and a Telegram signal channel auditor. Each card gives the tool's one job, its start command with a Copy button and a link to its code. It looks like a survey map with a magenta route joining the five tools. Also known as a project portfolio or developer tools hub.">
+<meta name="description" content="Five free trading tools on one island you can turn, ride and touch: a market terminal, a paper-trading fund, a cost checker, a signal replay workbench and a signal channel auditor.">
+<link rel="canonical" href="https://naimkatiman.github.io/trading/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Open source trading lab">
+<meta property="og:description" content="Five free trading tools on one island you can turn, ride and touch: a market terminal, a paper-trading fund, a cost checker, a signal replay workbench and a signal channel auditor.">
+<meta property="og:url" content="https://naimkatiman.github.io/trading/">
+<meta property="og:image" content="https://naimkatiman.github.io/trading/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1f8fb6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23d6127e'/%3E%3Cpath d='M7 21l6-8 5 5 7-9' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;
---sea:light-dark(#bfe3ee,#0d1c24);--land:light-dark(#fbfbf2,#132630);--ink:light-dark(#13242e,#e8f1ee);--soft:light-dark(#44606b,#9fb6bd);
---brown:light-dark(#a8551b,#d08a52);--mag:light-dark(#d6127e,#ff4fa6);--line:light-dark(#13242e22,#e8f1ee26);--code:light-dark(#13242e,#06131a);--codeink:#e8f1ee}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:24px}
-body{margin:0;background:var(--land);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
-a{color:inherit;text-decoration-color:var(--mag);text-underline-offset:3px}
-a:focus-visible,button:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
-.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1240px;margin:0 auto}
-header.hero{background:var(--sea);position:relative;padding:0;overflow:hidden}
-.hero .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);max-width:1240px;margin:0 auto;align-items:stretch}
-.legend{background:var(--land);border:2px solid var(--ink);margin:clamp(16px,3vw,40px);margin-right:0;padding:clamp(20px,3vw,36px);align-self:center;position:relative;z-index:2}
-h1{font-weight:800;font-size:clamp(32px,4.6vw,52px);line-height:1.05;margin:0 0 16px;letter-spacing:-.01em}
-.lede{font-size:17px;margin:0 0 20px;max-width:60ch}
-.facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0;padding:0;list-style:none;font-size:15px;color:var(--soft)}
-.facts li::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mag);margin-right:7px;vertical-align:1px}
-.by{margin:20px 0 0;font-size:15px;color:var(--soft)}
-.map{position:relative;min-height:440px}
-.map svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-svg text{font-family:Overpass,system-ui,sans-serif}
-h2{font-weight:800;font-size:clamp(26px,3.2vw,38px);line-height:1.1;margin:0 0 8px}
-.sub{color:var(--soft);margin:0 0 28px;max-width:70ch}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
-.card{background:var(--land);border:2px solid var(--ink);padding:22px;display:flex;flex-direction:column;gap:12px}
-.card.soon{border-style:dashed}
-.top{display:flex;align-items:center;gap:12px}
-.pin{flex:none;width:34px;height:34px;border-radius:50%;background:var(--mag);color:#fff;display:grid;place-items:center;font-weight:800}
-.soon .pin{background:transparent;color:var(--mag);border:2px dashed var(--mag)}
-h3{margin:0;font-size:22px;line-height:1.15}
-.tag{font-size:14px;color:var(--brown);font-weight:600}
-.job{font-size:18px;font-weight:600;margin:0;line-height:1.35}
-.detail{margin:0;color:var(--soft);font-size:15.5px}
-.cmd{display:flex;align-items:stretch;background:var(--code);color:var(--codeink);margin-top:auto}
-.cmd pre{margin:0;padding:12px 14px;flex:1;font:14px/1.5 "Overpass Mono",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-.cmd button{flex:none;min-width:64px;min-height:44px;border:0;border-left:1px solid #ffffff33;background:transparent;color:var(--codeink);font:600 14px Overpass,sans-serif;cursor:pointer}
-.cmd button:hover{background:#ffffff1a}
-.links{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;font-weight:600}
-.note{font-size:14px;color:var(--soft);margin:0}
-.route{background:var(--sea)}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0;margin:0;padding:0;list-style:none;border-top:4px solid var(--mag)}
-.steps li{padding:16px 16px 6px 0;position:relative}
-.steps li::before{content:"";position:absolute;top:-12px;left:0;width:20px;height:20px;border-radius:50%;background:var(--land);border:4px solid var(--mag)}
-.steps b{display:block;font-size:18px;margin-top:6px}
-.steps span{color:var(--soft);font-size:15px}
-footer{background:var(--ink);color:var(--land)}
-footer p{margin:0 0 8px;max-width:80ch;font-size:15px}
-footer a{text-decoration-color:var(--mag)}
-@media(max-width:820px){.hero .grid{grid-template-columns:minmax(0,1fr)}.legend{margin:16px;order:2}.map{min-height:300px;order:1}}
-@media(prefers-reduced-motion:no-preference){.dash{stroke-dasharray:10 12;animation:flow 6s linear infinite}@keyframes flow{to{stroke-dashoffset:-220}}}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&family=Overpass+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app/app.css">
+<script type="module" src="app/app.js"></script>
 </head>
 <body>
-
-<header class="hero">
-  <div class="grid">
-    <div class="legend">
-      <h1>Free trading tools that show you the real number</h1>
-      <p class="lede">Five open source projects, one route: look at the market, test an idea on paper, check it after real costs, replay the calls, and audit the channel selling them.</p>
-      <ul class="facts">
-        <li>One command to start</li>
-        <li>No API key or account</li>
-        <li>MIT licensed</li>
-      </ul>
-      <p class="by">Built by <a href="https://github.com/naimkatiman">Naim Katiman</a> in Kuala Lumpur.</p>
-    </div>
-    <div class="map" aria-hidden="true">
-      <svg id="map" viewBox="0 0 700 520" preserveAspectRatio="xMidYMid slice"></svg>
-    </div>
-  </div>
-</header>
-
-<main>
-<section class="band" id="tools">
-  <div class="wrap">
-    <h2>Pick the job you need done</h2>
-    <p class="sub">Each card leads with the one thing the tool does and the command that starts it. Copy, paste into a terminal, and you have an answer.</p>
-    <div class="cards" id="cards"></div>
-  </div>
-</section>
-
-<section class="band route">
-  <div class="wrap">
-    <h2>How they fit together</h2>
-    <p class="sub">Use one, or follow the route from a market view to a signal you can trust.</p>
-    <ol class="steps" id="steps"></ol>
-  </div>
-</section>
+<main class="stage">
+ <canvas id="world" aria-hidden="true"></canvas>
+ <header class="title"><h1>The real number</h1><p>Five free tools that show what a trade is worth after everything is taken out.</p></header>
+ <div class="pins" aria-hidden="true"><button type="button" class="pinlabel" tabindex="-1"><span class="pin">1</span><b>Mini Bloomberg</b></button><button type="button" class="pinlabel" tabindex="-1"><span class="pin">2</span><b>Mini Hedge Fund</b></button><button type="button" class="pinlabel" tabindex="-1"><span class="pin">3</span><b>TradingRail</b></button><button type="button" class="pinlabel" tabindex="-1"><span class="pin">4</span><b>Holy Grail</b></button><button type="button" class="pinlabel" tabindex="-1"><span class="pin">5</span><b>TradeClaw</b></button></div>
+ <ol class="stops">
+<li class="stop" id="look"><article aria-labelledby="look-h">
+ <div class="who"><span class="pin" aria-hidden="true">1</span><h2 id="look-h">Mini Bloomberg</h2></div>
+ <p class="line">See what moved.</p>
+ <div class="cmd"><pre tabindex="0" aria-label="Start command"><code>npx github:naimkatiman/mini-bloomberg</code></pre><button type="button" data-copy="npx github:naimkatiman/mini-bloomberg" aria-label="Copy the Mini Bloomberg start command">Copy</button></div>
+ <p class="need">Needs Node.js 20 or newer</p>
+ <p class="links"><a href="mini-bloomberg/">How it works</a><a href="https://github.com/naimkatiman/mini-bloomberg">Code</a></p>
+ <div class="steps"><button type="button" data-step="-1" aria-label="Previous station">Back</button><button type="button" data-back>Map</button><button type="button" data-step="1" aria-label="Next station">Next</button></div>
+</article></li>
+<li class="stop" id="test"><article aria-labelledby="test-h">
+ <div class="who"><span class="pin" aria-hidden="true">2</span><h2 id="test-h">Mini Hedge Fund</h2></div>
+ <p class="line">Beat just holding, or don&#39;t.</p>
+ <div class="cmd"><pre tabindex="0" aria-label="Start command"><code>git clone https://github.com/naimkatiman/mini-hedge-fund
+cd mini-hedge-fund &amp;&amp; python3 fund.py</code></pre><button type="button" data-copy="git clone https://github.com/naimkatiman/mini-hedge-fund
+cd mini-hedge-fund &amp;&amp; python3 fund.py" aria-label="Copy the Mini Hedge Fund start command">Copy</button></div>
+ <p class="need">Needs Python 3.10 or newer, nothing else</p>
+ <p class="links"><a href="mini-hedge-fund/">How it works</a><a href="https://github.com/naimkatiman/mini-hedge-fund">Code</a></p>
+ <div class="steps"><button type="button" data-step="-1" aria-label="Previous station">Back</button><button type="button" data-back>Map</button><button type="button" data-step="1" aria-label="Next station">Next</button></div>
+</article></li>
+<li class="stop" id="cost"><article aria-labelledby="cost-h">
+ <div class="who"><span class="pin" aria-hidden="true">3</span><h2 id="cost-h">TradingRail</h2></div>
+ <p class="line">See what costs take.</p>
+ <div class="cmd"><pre tabindex="0" aria-label="Start command"><code>npx -y github:naimkatiman/tradingrail audit --demo XAUUSD --format text</code></pre><button type="button" data-copy="npx -y github:naimkatiman/tradingrail audit --demo XAUUSD --format text" aria-label="Copy the TradingRail start command">Copy</button></div>
+ <p class="need">Needs Node.js 22 or newer</p>
+ <p class="links"><a href="https://tradingrail.com/">Open in browser</a><a href="tradingrail/">How it works</a><a href="https://github.com/naimkatiman/tradingrail">Code</a></p>
+ <div class="steps"><button type="button" data-step="-1" aria-label="Previous station">Back</button><button type="button" data-back>Map</button><button type="button" data-step="1" aria-label="Next station">Next</button></div>
+</article></li>
+<li class="stop" id="replay"><article aria-labelledby="replay-h">
+ <div class="who"><span class="pin" aria-hidden="true">4</span><h2 id="replay-h">Holy Grail</h2></div>
+ <p class="line">Replay the call at its real time.</p>
+ <div class="cmd"><pre tabindex="0" aria-label="Start command"><code>git clone https://github.com/naimkatiman/holygrail
+cd holygrail &amp;&amp; npm start</code></pre><button type="button" data-copy="git clone https://github.com/naimkatiman/holygrail
+cd holygrail &amp;&amp; npm start" aria-label="Copy the Holy Grail start command">Copy</button></div>
+ <p class="need">Needs Node.js 22.13 or newer, no package installs</p>
+ <p class="links"><a href="https://naimkatiman.github.io/holygrail/">Open in browser</a><a href="holygrail/">How it works</a><a href="https://github.com/naimkatiman/holygrail">Code</a></p>
+ <div class="steps"><button type="button" data-step="-1" aria-label="Previous station">Back</button><button type="button" data-back>Map</button><button type="button" data-step="1" aria-label="Next station">Next</button></div>
+</article></li>
+<li class="stop" id="audit"><article aria-labelledby="audit-h">
+ <div class="who"><span class="pin" aria-hidden="true">5</span><h2 id="audit-h">TradeClaw</h2></div>
+ <p class="line">Check the channel before you pay.</p>
+ <div class="cmd"><pre tabindex="0" aria-label="Start command"><code>git clone --depth 1 https://github.com/naimkatiman/tradeclaw
+node tradeclaw/packages/signal-audit/bin/audit.mjs --demo</code></pre><button type="button" data-copy="git clone --depth 1 https://github.com/naimkatiman/tradeclaw
+node tradeclaw/packages/signal-audit/bin/audit.mjs --demo" aria-label="Copy the TradeClaw start command">Copy</button></div>
+ <p class="need">Needs Node.js 18.17 or newer, no installs</p>
+ <p class="links"><a href="https://tradeclaw.win/track-record">Open in browser</a><a href="tradeclaw/">How it works</a><a href="https://github.com/naimkatiman/tradeclaw">Code</a></p>
+ <div class="steps"><button type="button" data-step="-1" aria-label="Previous station">Back</button><button type="button" data-back>Map</button><button type="button" data-step="1" aria-label="Next station">Next</button></div>
+</article></li>
+ </ol>
+ <nav class="dock" aria-label="Stations"><button type="button" aria-pressed="false" aria-controls="look"><span class="pin" aria-hidden="true">1</span><span>Look</span></button><button type="button" aria-pressed="false" aria-controls="test"><span class="pin" aria-hidden="true">2</span><span>Test</span></button><button type="button" aria-pressed="false" aria-controls="cost"><span class="pin" aria-hidden="true">3</span><span>Cost</span></button><button type="button" aria-pressed="false" aria-controls="replay"><span class="pin" aria-hidden="true">4</span><span>Replay</span></button><button type="button" aria-pressed="false" aria-controls="audit"><span class="pin" aria-hidden="true">5</span><span>Audit</span></button></nav>
 </main>
-
-<footer class="band">
-  <div class="wrap">
-    <p>These are research and education tools. Results are modeled on public prices with fees and slippage, not broker fills, and nothing here is financial advice.</p>
-    <p>Code and issues: <a href="https://github.com/naimkatiman">github.com/naimkatiman</a></p>
-  </div>
+<footer>
+ <p>Free, open source, MIT licensed. No account, no API key. Built by <a href="https://github.com/naimkatiman">Naim Katiman</a> in Kuala Lumpur.</p>
+ <p>Research and education software. Results are modeled on public prices, not broker fills, and nothing here is financial advice.</p>
 </footer>
-
-<script>
-{
-const T=[
- {id:"mb",page:"mini-bloomberg/",n:1,name:"Mini Bloomberg",tag:"Market terminal",job:"See the whole market at a glance.",
-  detail:"A 3D market map, US yield curve, world sessions and Bursa Malaysia, driven by typed commands like show me banks or tour. Live prices from free public sources, demo data when a source is down.",
-  cmd:"npx github:naimkatiman/mini-bloomberg",note:"Needs Node.js 20 or newer.",
-  links:[["Code","https://github.com/naimkatiman/mini-bloomberg"],["Try it in your browser","https://naimkatiman.github.io/mini-bloomberg/","/mini-bloomberg/"]],step:"Look",stepd:"Spot what moved and why."},
- {id:"mhf",page:"mini-hedge-fund/",n:2,name:"Mini Hedge Fund",tag:"Paper-trading fund",job:"Find out whether a simple strategy beats buy-and-hold on today's prices.",
-  detail:"Trend and mean-reversion strategies trade $10,000 of paper money on live Bitcoin, Ether, Solana and gold prices, with fees and slippage always charged. Replays from 6 days to 1.5 years give an answer in seconds.",
-  cmd:"git clone https://github.com/naimkatiman/mini-hedge-fund\ncd mini-hedge-fund && python3 fund.py",note:"Needs Python 3.10 or newer, nothing else. On Windows type py instead of python3.",
-  links:[["Code","https://github.com/naimkatiman/mini-hedge-fund"]],step:"Test",stepd:"Try the idea on paper money first."},
- {id:"tr",page:"tradingrail/",n:3,name:"TradingRail",tag:"Cost checker, CI gate and MCP server",job:"Check whether a signal feed still makes money after spread, slippage and delay.",
-  detail:"Replays signals, measures what your broker actually quoted, and fails a CI build when a strategy loses after costs. AI agents can call the same checks over MCP. Runs locally and places no orders.",
-  cmd:"npx -y github:naimkatiman/tradingrail audit --demo XAUUSD --format text",note:"Needs Node.js 22 or newer.",
-  links:[["Code","https://github.com/naimkatiman/tradingrail"],["tradingrail.com","https://tradingrail.com/"]],step:"Check costs",stepd:"See what spread and slippage take."},
- {id:"hg",page:"holygrail/",n:4,name:"Holy Grail",tag:"Browser workbench",job:"Replay published signals at the price you could actually act on.",
-  detail:"Five tools in one browser app: SignalProof, Strategy Lab, TraderDNA, CopyRisk and MarketReplay. Drop in candles and a signal CSV or Telegram export. No login, no broker connection, no orders.",
-  cmd:"git clone https://github.com/naimkatiman/holygrail\ncd holygrail && npm start",note:"Needs Node.js 22.13 or newer. Opens on port 4173.",
-  links:[["Code","https://github.com/naimkatiman/holygrail"],["Open it in your browser","https://naimkatiman.github.io/holygrail/"]],step:"Replay",stepd:"Inspect each call at its recorded time."},
- {id:"tc",page:"tradeclaw/",n:5,name:"TradeClaw",tag:"Signal channel auditor",job:"Audit a Telegram signal channel before you pay for it.",
-  detail:"Shows what the calls look like as posted against what a follower filling 60 seconds later gets, after costs. Flags missing stops, late entries, edited calls and deleted posts. Nothing is uploaded.",
-  cmd:"git clone https://github.com/naimkatiman/tradeclaw\nnode tradeclaw/packages/signal-audit/bin/audit.mjs --demo",note:"Needs Node.js. Swap --demo for your channel's export file.",
-  links:[["Code","https://github.com/naimkatiman/tradeclaw"],["tradeclaw.win","https://tradeclaw.win/"]],step:"Audit",stepd:"Hold the channel to the same standard."}
-];
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-document.getElementById("cards").innerHTML=T.map(t=>`
-<article class="card${t.soon?" soon":""}" id="${t.id}">
- <div class="top"><span class="pin">${t.n}</span><div><h3><a href="${t.page}">${esc(t.name)}</a></h3><div class="tag">${esc(t.tag)}</div></div></div>
- <p class="job">${esc(t.job)}</p>
- <p class="detail">${esc(t.detail)}</p>
- <div class="cmd"><pre>${esc(t.cmd)}</pre>${t.soon?"":`<button type="button" data-cmd="${esc(t.cmd)}" aria-label="Copy the ${esc(t.name)} command">Copy</button>`}</div>
- <p class="note">${esc(t.note)}</p>
- ${t.links.length?`<div class="links"><a href="${t.page}">How it works</a>${t.links.map(([l,u,probe])=>`<a href="${esc(u)}" target="_blank" rel="noopener"${probe?` data-probe="${esc(probe)}" hidden`:""}>${esc(l)}</a>`).join("")}</div>`:""}
-</article>`).join("");
-/* a demo that waits on a repo setting shows its link only once it answers */
-for(const a of document.querySelectorAll("a[data-probe]"))fetch(a.dataset.probe,{method:"HEAD",cache:"no-store"}).then(r=>{if(r.ok)a.hidden=false}).catch(()=>{});
-document.getElementById("steps").innerHTML=T.map(t=>`<li><a href="#${t.id}"><b>${esc(t.step)}</b></a><span>${esc(t.name)}${t.soon?" (soon)":""}. ${esc(t.stepd)}</span></li>`).join("");
-document.getElementById("cards").addEventListener("click",async e=>{
- const b=e.target.closest("button[data-cmd]");if(!b)return;
- try{await navigator.clipboard.writeText(b.dataset.cmd);b.textContent="Copied"}catch(_){b.textContent="Select it"}
- setTimeout(()=>{b.textContent="Copy"},1600);
-});
-/* survey-map picture */
-const S=document.getElementById("map");
-const P=[[110,380],[230,210],[380,320],[500,160],[610,300]];
-const contour=(cx,cy,rx,ry,k)=>Array.from({length:k},(_,i)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx*(1-i/k)}" ry="${ry*(1-i/k)}" fill="none" stroke="var(--brown)" stroke-opacity="${.25+.07*i}" stroke-width="1.2"/>`).join("");
-const path="M"+P.map(p=>p.join(" ")).join(" L");
-S.innerHTML=`
-<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sea)"/><stop offset="1" stop-color="var(--land)" stop-opacity=".35"/></linearGradient></defs>
-<rect width="700" height="520" fill="url(#sg)"/>
-${Array.from({length:9},(_,i)=>`<path d="M0 ${70+i*52} Q 175 ${50+i*52} 350 ${72+i*52} T 700 ${66+i*52}" fill="none" stroke="var(--ink)" stroke-opacity=".07"/>`).join("")}
-<path d="M40 470 C 30 330 120 250 200 150 C 270 70 420 60 520 90 C 640 125 690 230 680 330 C 670 430 560 500 420 498 C 300 496 150 520 40 470 Z" fill="var(--land)" stroke="var(--ink)" stroke-opacity=".5" stroke-width="2"/>
-<path d="M60 480 C 160 505 300 488 420 506 C 560 510 670 440 690 340" fill="none" stroke="var(--ink)" stroke-opacity=".12" stroke-width="8"/>
-${contour(250,230,150,100,6)}${contour(500,190,120,80,5)}${contour(420,380,140,70,4)}
-<path d="${path}" fill="none" stroke="var(--land)" stroke-width="12" stroke-linejoin="round"/>
-<path class="dash" d="${path}" fill="none" stroke="var(--mag)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-${P.map((p,i)=>{const t=T[i];const up=i%2;const ly=up?p[1]-34:p[1]+44;return `
-<g>
- <ellipse cx="${p[0]}" cy="${p[1]+18}" rx="18" ry="5" fill="var(--ink)" opacity=".18"/>
- <circle cx="${p[0]}" cy="${p[1]}" r="17" fill="${t.soon?"var(--land)":"var(--mag)"}" stroke="var(--mag)" stroke-width="3" ${t.soon?'stroke-dasharray="5 4"':""}/>
- <text x="${p[0]}" y="${p[1]+6}" text-anchor="middle" font-size="17" font-weight="800" fill="${t.soon?"var(--mag)":"#fff"}">${t.n}</text>
- <text x="${p[0]}" y="${ly}" text-anchor="middle" font-size="18" font-weight="800" fill="var(--ink)">${esc(t.name)}</text>
- <text x="${p[0]}" y="${ly+19}" text-anchor="middle" font-size="14" fill="var(--soft)">${esc(t.step)}</text>
-</g>`}).join("")}
-<g transform="translate(640 70)"><circle r="22" fill="var(--land)" stroke="var(--ink)" stroke-opacity=".5"/><path d="M0 -17 L5 0 L0 17 L-5 0 Z" fill="var(--ink)"/><text y="-28" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">N</text></g>`;
-for(const el of S.querySelectorAll("*"))for(const a of ["fill","stroke","stop-color"]){const v=el.getAttribute(a);if(v&&v.startsWith("var(")){el.style.setProperty(a,v);el.removeAttribute(a)}}
-}
-</script>
+<script src="assets/tool.js" defer></script>
 </body>
 </html>

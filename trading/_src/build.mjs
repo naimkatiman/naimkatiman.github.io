@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { TOOLS, SITE, GH } from "./tools.mjs";
+import { home } from "./home.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const check = process.argv.includes("--check");
@@ -166,6 +167,11 @@ ${proof(t)}
 }
 
 let bad = 0;
+{
+  const out = join(ROOT, "index.html"), html = home(TOOLS, esc);
+  if (!check) writeFileSync(out, html);
+  else if (!existsSync(out) || readFileSync(out, "utf8") !== html) (console.error("out of date: trading/index.html (run node trading/_src/build.mjs)"), bad++);
+}
 for (const t of TOOLS) {
   const out = join(ROOT, t.slug, "index.html");
   const html = page(t);

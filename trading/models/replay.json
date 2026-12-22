@@ -1,0 +1,446 @@
+{
+ "id": "replay",
+ "units": "rotate in radians, scale is a factor",
+ "parts": {
+  "arm": {
+   "pivot": [
+    -0.45,
+    0.96,
+    -0.1
+   ],
+   "axis": "y",
+   "kind": "rotate",
+   "min": -6.2832,
+   "max": 6.2832,
+   "rest": 0,
+   "note": "Radians. Rest points at candle_00 (front). rotation.y = -i*PI/12 stands the arch over candle i. The candles pass between its legs, so any angle is safe."
+  },
+  "crank": {
+   "pivot": [
+    0.35,
+    0.58,
+    2.24
+   ],
+   "axis": "z",
+   "kind": "rotate",
+   "min": -6.2832,
+   "max": 6.2832,
+   "rest": 0,
+   "note": "Faces the viewer, handle at the upper right at rest. One crank turn moves the arm 1/6 turn (8:48 teeth)."
+  },
+  "reel": {
+   "pivot": [
+    1.79,
+    2.4,
+    0.01
+   ],
+   "axis": "z",
+   "kind": "rotate",
+   "min": -6.2832,
+   "max": 6.2832,
+   "rest": 0,
+   "note": "Supply reel. Any speed."
+  },
+  "reel_takeup": {
+   "pivot": [
+    2.06,
+    1.62,
+    0.01
+   ],
+   "axis": "z",
+   "kind": "rotate",
+   "min": -6.2832,
+   "max": 6.2832,
+   "rest": 0,
+   "note": "Take-up reel, 0.59 of the supply radius: turn it 1.7x as fast, same direction."
+  },
+  "ring_gear": {
+   "pivot": [
+    -0.45,
+    0.8,
+    -0.1
+   ],
+   "axis": "y",
+   "kind": "rotate",
+   "min": -6.2832,
+   "max": 6.2832,
+   "rest": 0,
+   "note": "Toothed rim. Turn with the arm, same angle."
+  },
+  "gear_a": {
+   "pivot": [
+    -0.45,
+    0.88,
+    -0.1
+   ],
+   "axis": "y",
+   "kind": "rotate",
+   "min": -6.2832,
+   "max": 6.2832,
+   "rest": 0,
+   "note": "Centre gear, 22 teeth. Turn with the arm, same angle."
+  },
+  "gear_b": {
+   "pivot": [
+    0.35,
+    0.8,
+    1.79
+   ],
+   "axis": "y",
+   "kind": "rotate",
+   "min": -6.2832,
+   "max": 6.2832,
+   "rest": 0,
+   "note": "Pinion by the crank, 8 teeth. rotation.y = -6 x ring_gear."
+  },
+  "gear_c": {
+   "pivot": [
+    0.0685,
+    0.88,
+    0.263
+   ],
+   "axis": "y",
+   "kind": "rotate",
+   "min": -6.2832,
+   "max": 6.2832,
+   "rest": 0,
+   "note": "10-tooth gear with fly-ball governor. rotation.y = -2.2 x gear_a."
+  },
+  "candle_00": {
+   "pivot": [
+    -0.45,
+    0.8,
+    1.25
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.05,
+   "max": 1.05,
+   "rest": 1,
+   "note": "gain (teal), 0 deg clockwise from the front. Pivot on the deck. Above 1.05 the tallest would touch the arch."
+  },
+  "candle_01": {
+   "pivot": [
+    -0.7994,
+    0.8,
+    1.204
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.05,
+   "max": 1.05,
+   "rest": 1,
+   "note": "gain (teal), 15 deg clockwise from the front. Pivot on the deck. Above 1.05 the tallest would touch the arch."
+  },
+  "candle_02": {
+   "pivot": [
+    -1.125,
+    0.8,
+    1.0691
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.05,
+   "max": 1.05,
+   "rest": 1,
+   "note": "loss (magenta), 30 deg clockwise from the front. Pivot on the deck. Above 1.05 the tallest would touch the arch."
+  },
+  "candle_03": {
+   "pivot": [
+    -1.4046,
+    0.8,
+    0.8546
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.05,
+   "max": 1.05,
+   "rest": 1,
+   "note": "gain (teal), 45 deg clockwise from the front. Pivot on the deck. Above 1.05 the tallest would touch the arch."
+  },
+  "candle_04": {
+   "pivot": [
+    -1.6191,
+    0.8,
+    0.575
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.05,
+   "max": 1.05,
+   "rest": 1,
+   "note": "gain (teal), 60 deg clockwise from the front. Pivot on the deck. Above 1.05 the tallest would touch the arch."
+  },
+  "candle_05": {
+   "pivot": [
+    -1.754,
+    0.8,
+    0.2494
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.05,
+   "max": 1.05,
+   "rest": 1,
+   "note": "loss (magenta), 75 deg clockwise from the front. Pivot on the deck. Above 1.05 the tallest would touch the arch."
+  },
+  "candle_06": {
+   "pivot": [
+    -1.8,
+    0.8,
+    -0.1
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.05,
+   "max": 1.05,
+   "rest": 1,
+   "note": "gain (teal), 90 deg clockwise from the front. Pivot on the deck. Above 1.05 the tallest would touch the arch."
+  },
+  "candle_07": {
+   "pivot": [
+    -1.754,
+    0.8,
+    -0.4494
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.05,
+   "max": 1.05,
+   "rest": 1,
+   "note": "gain (teal), 105 deg clockwise from the front. Pivot on the deck. Above 1.05 the tallest would touch the arch."
+  },
+  "candle_08": {
+   "pivot": [
+    -1.6191,
+    0.8,
+    -0.775
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.05,
+   "max": 1.05,
+   "rest": 1,
+   "note": "loss (magenta), 120 deg clockwise from the front. Pivot on the deck. Above 1.05 the tallest would touch the arch."
+  },
+  "candle_09": {
+   "pivot": [
+    -1.4046,
+    0.8,
+    -1.0546
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.05,
+   "max": 1.05,
+   "rest": 1,
+   "note": "gain (teal), 135 deg clockwise from the front. Pivot on the deck. Above 1.05 the tallest would touch the arch."
+  },
+  "candle_10": {
+   "pivot": [
+    -1.125,
+    0.8,
+    -1.2691
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.05,
+   "max": 1.05,
+   "rest": 1,
+   "note": "gain (teal), 150 deg clockwise from the front. Pivot on the deck. Above 1.05 the tallest would touch the arch."
+  },
+  "candle_11": {
+   "pivot": [
+    -0.7994,
+    0.8,
+    -1.404
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.05,
+   "max": 1.05,
+   "rest": 1,
+   "note": "loss (magenta), 165 deg clockwise from the front. Pivot on the deck. Above 1.05 the tallest would touch the arch."
+  },
+  "candle_12": {
+   "pivot": [
+    -0.45,
+    0.8,
+    -1.45
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.05,
+   "max": 1.05,
+   "rest": 1,
+   "note": "gain (teal), 180 deg clockwise from the front. Pivot on the deck. Above 1.05 the tallest would touch the arch."
+  },
+  "candle_13": {
+   "pivot": [
+    -0.1006,
+    0.8,
+    -1.404
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.05,
+   "max": 1.05,
+   "rest": 1,
+   "note": "gain (teal), 195 deg clockwise from the front. Pivot on the deck. Above 1.05 the tallest would touch the arch."
+  },
+  "candle_14": {
+   "pivot": [
+    0.225,
+    0.8,
+    -1.2691
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.05,
+   "max": 1.05,
+   "rest": 1,
+   "note": "loss (magenta), 210 deg clockwise from the front. Pivot on the deck. Above 1.05 the tallest would touch the arch."
+  },
+  "candle_15": {
+   "pivot": [
+    0.5046,
+    0.8,
+    -1.0546
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.05,
+   "max": 1.05,
+   "rest": 1,
+   "note": "loss (magenta), 225 deg clockwise from the front. Pivot on the deck. Above 1.05 the tallest would touch the arch."
+  },
+  "candle_16": {
+   "pivot": [
+    0.7191,
+    0.8,
+    -0.775
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.05,
+   "max": 1.05,
+   "rest": 1,
+   "note": "gain (teal), 240 deg clockwise from the front. Pivot on the deck. Above 1.05 the tallest would touch the arch."
+  },
+  "candle_17": {
+   "pivot": [
+    0.854,
+    0.8,
+    -0.4494
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.05,
+   "max": 1.05,
+   "rest": 1,
+   "note": "loss (magenta), 255 deg clockwise from the front. Pivot on the deck. Above 1.05 the tallest would touch the arch."
+  },
+  "candle_18": {
+   "pivot": [
+    0.9,
+    0.8,
+    -0.1
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.05,
+   "max": 1.05,
+   "rest": 1,
+   "note": "loss (magenta), 270 deg clockwise from the front. Pivot on the deck. Above 1.05 the tallest would touch the arch."
+  },
+  "candle_19": {
+   "pivot": [
+    0.854,
+    0.8,
+    0.2494
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.05,
+   "max": 1.05,
+   "rest": 1,
+   "note": "gain (teal), 285 deg clockwise from the front. Pivot on the deck. Above 1.05 the tallest would touch the arch."
+  },
+  "candle_20": {
+   "pivot": [
+    0.7191,
+    0.8,
+    0.575
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.05,
+   "max": 1.05,
+   "rest": 1,
+   "note": "loss (magenta), 300 deg clockwise from the front. Pivot on the deck. Above 1.05 the tallest would touch the arch."
+  },
+  "candle_21": {
+   "pivot": [
+    0.5046,
+    0.8,
+    0.8546
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.05,
+   "max": 1.05,
+   "rest": 1,
+   "note": "loss (magenta), 315 deg clockwise from the front. Pivot on the deck. Above 1.05 the tallest would touch the arch."
+  },
+  "candle_22": {
+   "pivot": [
+    0.225,
+    0.8,
+    1.0691
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.05,
+   "max": 1.05,
+   "rest": 1,
+   "note": "gain (teal), 330 deg clockwise from the front. Pivot on the deck. Above 1.05 the tallest would touch the arch."
+  },
+  "candle_23": {
+   "pivot": [
+    -0.1006,
+    0.8,
+    1.204
+   ],
+   "axis": "y",
+   "kind": "scale",
+   "min": 0.05,
+   "max": 1.05,
+   "rest": 1,
+   "note": "loss (magenta), 345 deg clockwise from the front. Pivot on the deck. Above 1.05 the tallest would touch the arch."
+  }
+ },
+ "anchors": {
+  "label": [
+   0,
+   3.6,
+   0
+  ],
+  "cargo": [
+   -0.45,
+   1.6,
+   1.25
+  ],
+  "lens": [
+   1.33,
+   1.9,
+   -0.17
+  ],
+  "handle": [
+   0.605,
+   0.835,
+   2.42
+  ]
+ },
+ "tris": 12472,
+ "bytes": 349672
+}
