@@ -27,52 +27,54 @@
  <canvas id="world" aria-hidden="true"></canvas>
  <header class="title"><h1>The real number</h1><p>Five free tools that show what a trade is worth after everything is taken out.</p></header>
  <div class="pins" aria-hidden="true"><button type="button" class="pinlabel" tabindex="-1"><span class="pin">1</span><b>Mini Bloomberg</b></button><button type="button" class="pinlabel" tabindex="-1"><span class="pin">2</span><b>Mini Hedge Fund</b></button><button type="button" class="pinlabel" tabindex="-1"><span class="pin">3</span><b>TradingRail</b></button><button type="button" class="pinlabel" tabindex="-1"><span class="pin">4</span><b>Holy Grail</b></button><button type="button" class="pinlabel" tabindex="-1"><span class="pin">5</span><b>TradeClaw</b></button></div>
+ <div class="tag" aria-hidden="true"><b>$100</b><span>as posted</span></div>
+ <div class="hint" aria-hidden="true"></div>
  <ol class="stops">
 <li class="stop" id="look"><article aria-labelledby="look-h">
- <div class="who"><span class="pin" aria-hidden="true">1</span><h2 id="look-h">Mini Bloomberg</h2></div>
+ <div class="who"><span class="pin" aria-hidden="true">1</span><h2 id="look-h">Mini Bloomberg</h2><button type="button" class="x" data-back aria-label="Back to the map"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
  <p class="line">See what moved.</p>
+ 
  <div class="cmd"><pre tabindex="0" aria-label="Start command"><code>npx github:naimkatiman/mini-bloomberg</code></pre><button type="button" data-copy="npx github:naimkatiman/mini-bloomberg" aria-label="Copy the Mini Bloomberg start command">Copy</button></div>
  <p class="need">Needs Node.js 20 or newer</p>
  <p class="links"><a href="mini-bloomberg/">How it works</a><a href="https://github.com/naimkatiman/mini-bloomberg">Code</a></p>
- <div class="steps"><button type="button" data-step="-1" aria-label="Previous station">Back</button><button type="button" data-back>Map</button><button type="button" data-step="1" aria-label="Next station">Next</button></div>
 </article></li>
 <li class="stop" id="test"><article aria-labelledby="test-h">
- <div class="who"><span class="pin" aria-hidden="true">2</span><h2 id="test-h">Mini Hedge Fund</h2></div>
+ <div class="who"><span class="pin" aria-hidden="true">2</span><h2 id="test-h">Mini Hedge Fund</h2><button type="button" class="x" data-back aria-label="Back to the map"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
  <p class="line">Beat just holding, or don&#39;t.</p>
+ 
  <div class="cmd"><pre tabindex="0" aria-label="Start command"><code>git clone https://github.com/naimkatiman/mini-hedge-fund
 cd mini-hedge-fund &amp;&amp; python3 fund.py</code></pre><button type="button" data-copy="git clone https://github.com/naimkatiman/mini-hedge-fund
 cd mini-hedge-fund &amp;&amp; python3 fund.py" aria-label="Copy the Mini Hedge Fund start command">Copy</button></div>
  <p class="need">Needs Python 3.10 or newer, nothing else</p>
  <p class="links"><a href="mini-hedge-fund/">How it works</a><a href="https://github.com/naimkatiman/mini-hedge-fund">Code</a></p>
- <div class="steps"><button type="button" data-step="-1" aria-label="Previous station">Back</button><button type="button" data-back>Map</button><button type="button" data-step="1" aria-label="Next station">Next</button></div>
 </article></li>
-<li class="stop" id="cost"><article aria-labelledby="cost-h">
- <div class="who"><span class="pin" aria-hidden="true">3</span><h2 id="cost-h">TradingRail</h2></div>
+<li class="stop has-play" id="cost"><article aria-labelledby="cost-h">
+ <div class="who"><span class="pin" aria-hidden="true">3</span><h2 id="cost-h">TradingRail</h2><button type="button" class="x" data-back aria-label="Back to the map"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
  <p class="line">See what costs take.</p>
+ <div class="play"><p class="big"><b data-keep>$100</b> <span data-word>is what you keep.</span></p><label class="lever spread"><span>Spread</span><input type="range" min="0" max="40" value="0" data-cost="spread"><output data-out="spread">$0</output></label><label class="lever slippage"><span>Slippage</span><input type="range" min="0" max="35" value="0" data-cost="slippage"><output data-out="slippage">$0</output></label><label class="lever delay"><span>Delay</span><input type="range" min="0" max="45" value="0" data-cost="delay"><output data-out="delay">$0</output></label><p class="eg">Example: a call that made $100 as posted.</p></div>
  <div class="cmd"><pre tabindex="0" aria-label="Start command"><code>npx -y github:naimkatiman/tradingrail audit --demo XAUUSD --format text</code></pre><button type="button" data-copy="npx -y github:naimkatiman/tradingrail audit --demo XAUUSD --format text" aria-label="Copy the TradingRail start command">Copy</button></div>
  <p class="need">Needs Node.js 22 or newer</p>
  <p class="links"><a href="https://tradingrail.com/">Open in browser</a><a href="tradingrail/">How it works</a><a href="https://github.com/naimkatiman/tradingrail">Code</a></p>
- <div class="steps"><button type="button" data-step="-1" aria-label="Previous station">Back</button><button type="button" data-back>Map</button><button type="button" data-step="1" aria-label="Next station">Next</button></div>
 </article></li>
 <li class="stop" id="replay"><article aria-labelledby="replay-h">
- <div class="who"><span class="pin" aria-hidden="true">4</span><h2 id="replay-h">Holy Grail</h2></div>
+ <div class="who"><span class="pin" aria-hidden="true">4</span><h2 id="replay-h">Holy Grail</h2><button type="button" class="x" data-back aria-label="Back to the map"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
  <p class="line">Replay the call at its real time.</p>
+ 
  <div class="cmd"><pre tabindex="0" aria-label="Start command"><code>git clone https://github.com/naimkatiman/holygrail
 cd holygrail &amp;&amp; npm start</code></pre><button type="button" data-copy="git clone https://github.com/naimkatiman/holygrail
 cd holygrail &amp;&amp; npm start" aria-label="Copy the Holy Grail start command">Copy</button></div>
  <p class="need">Needs Node.js 22.13 or newer, no package installs</p>
  <p class="links"><a href="https://naimkatiman.github.io/holygrail/">Open in browser</a><a href="holygrail/">How it works</a><a href="https://github.com/naimkatiman/holygrail">Code</a></p>
- <div class="steps"><button type="button" data-step="-1" aria-label="Previous station">Back</button><button type="button" data-back>Map</button><button type="button" data-step="1" aria-label="Next station">Next</button></div>
 </article></li>
 <li class="stop" id="audit"><article aria-labelledby="audit-h">
- <div class="who"><span class="pin" aria-hidden="true">5</span><h2 id="audit-h">TradeClaw</h2></div>
+ <div class="who"><span class="pin" aria-hidden="true">5</span><h2 id="audit-h">TradeClaw</h2><button type="button" class="x" data-back aria-label="Back to the map"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
  <p class="line">Check the channel before you pay.</p>
+ 
  <div class="cmd"><pre tabindex="0" aria-label="Start command"><code>git clone --depth 1 https://github.com/naimkatiman/tradeclaw
 node tradeclaw/packages/signal-audit/bin/audit.mjs --demo</code></pre><button type="button" data-copy="git clone --depth 1 https://github.com/naimkatiman/tradeclaw
 node tradeclaw/packages/signal-audit/bin/audit.mjs --demo" aria-label="Copy the TradeClaw start command">Copy</button></div>
  <p class="need">Needs Node.js 18.17 or newer, no installs</p>
  <p class="links"><a href="https://tradeclaw.win/track-record">Open in browser</a><a href="tradeclaw/">How it works</a><a href="https://github.com/naimkatiman/tradeclaw">Code</a></p>
- <div class="steps"><button type="button" data-step="-1" aria-label="Previous station">Back</button><button type="button" data-back>Map</button><button type="button" data-step="1" aria-label="Next station">Next</button></div>
 </article></li>
  </ol>
  <nav class="dock" aria-label="Stations"><button type="button" aria-pressed="false" aria-controls="look"><span class="pin" aria-hidden="true">1</span><span>Look</span></button><button type="button" aria-pressed="false" aria-controls="test"><span class="pin" aria-hidden="true">2</span><span>Test</span></button><button type="button" aria-pressed="false" aria-controls="cost"><span class="pin" aria-hidden="true">3</span><span>Cost</span></button><button type="button" aria-pressed="false" aria-controls="replay"><span class="pin" aria-hidden="true">4</span><span>Replay</span></button><button type="button" aria-pressed="false" aria-controls="audit"><span class="pin" aria-hidden="true">5</span><span>Audit</span></button></nav>

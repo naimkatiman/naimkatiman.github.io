@@ -3,9 +3,9 @@
  "parts": {
   "tower_00": {
    "pivot": [
-    -1.08,
+    -1.05,
     0.82,
-    1.31
+    1.2125
    ],
    "axis": "y",
    "kind": "scale",
@@ -19,21 +19,21 @@
    "pivot": [
     -0.5,
     0.82,
-    1.31
+    1.2125
    ],
    "axis": "y",
    "kind": "scale",
    "min": 0.35,
    "max": 1.5,
    "rest": 1,
-   "height": 0.92,
+   "height": 0.95,
    "note": "ziggurat; node origin is already at the pivot, set node.scale.y"
   },
   "tower_02": {
    "pivot": [
-    0.08,
+    0.05,
     0.82,
-    1.31
+    1.2125
    ],
    "axis": "y",
    "kind": "scale",
@@ -45,9 +45,9 @@
   },
   "tower_03": {
    "pivot": [
-    -1.66,
+    -1.325,
     0.82,
-    0.67
+    0.6375
    ],
    "axis": "y",
    "kind": "scale",
@@ -59,9 +59,9 @@
   },
   "tower_04": {
    "pivot": [
-    -1.08,
+    -0.775,
     0.82,
-    0.67
+    0.6375
    ],
    "axis": "y",
    "kind": "scale",
@@ -73,9 +73,9 @@
   },
   "tower_05": {
    "pivot": [
-    -0.5,
+    -0.225,
     0.82,
-    0.67
+    0.6375
    ],
    "axis": "y",
    "kind": "scale",
@@ -87,37 +87,37 @@
   },
   "tower_06": {
    "pivot": [
-    0.08,
+    0.05,
     0.82,
-    0.67
+    0.0625
    ],
    "axis": "y",
    "kind": "scale",
    "min": 0.35,
    "max": 1.5,
    "rest": 1,
-   "height": 1.39,
-   "note": "hexagon; node origin is already at the pivot, set node.scale.y"
+   "height": 1.753,
+   "note": "hexagon under construction, crane on the roof; node origin is already at the pivot, set node.scale.y"
   },
   "tower_07": {
    "pivot": [
-    0.66,
+    0.6,
     0.82,
-    0.67
+    0.0625
    ],
    "axis": "y",
    "kind": "scale",
    "min": 0.35,
    "max": 1.5,
    "rest": 1,
-   "height": 1.24,
+   "height": 1.36,
    "note": "clock tower; node origin is already at the pivot, set node.scale.y"
   },
   "tower_08": {
    "pivot": [
-    -1.66,
+    -1.6,
     0.82,
-    0.03
+    0.0625
    ],
    "axis": "y",
    "kind": "scale",
@@ -129,9 +129,9 @@
   },
   "tower_09": {
    "pivot": [
-    -1.08,
+    -0.775,
     0.82,
-    0.03
+    -0.5125
    ],
    "axis": "y",
    "kind": "scale",
@@ -143,9 +143,9 @@
   },
   "tower_10": {
    "pivot": [
-    -0.5,
+    -1.05,
     0.82,
-    0.03
+    0.0625
    ],
    "axis": "y",
    "kind": "scale",
@@ -157,9 +157,9 @@
   },
   "tower_11": {
    "pivot": [
-    0.08,
+    -0.5,
     0.82,
-    0.03
+    0.0625
    ],
    "axis": "y",
    "kind": "scale",
@@ -171,23 +171,23 @@
   },
   "tower_12": {
    "pivot": [
-    0.66,
+    0.325,
     0.82,
-    0.03
+    0.6375
    ],
    "axis": "y",
    "kind": "scale",
    "min": 0.35,
    "max": 1.5,
    "rest": 1,
-   "height": 1.34,
+   "height": 1.21,
    "note": "wedge; node origin is already at the pivot, set node.scale.y"
   },
   "tower_13": {
    "pivot": [
-    -1.08,
+    -1.325,
     0.82,
-    -0.61
+    -0.5125
    ],
    "axis": "y",
    "kind": "scale",
@@ -199,9 +199,9 @@
   },
   "tower_14": {
    "pivot": [
-    -0.5,
+    -0.225,
     0.82,
-    -0.61
+    -0.5125
    ],
    "axis": "y",
    "kind": "scale",
@@ -213,9 +213,9 @@
   },
   "tower_15": {
    "pivot": [
-    0.08,
+    0.325,
     0.82,
-    -0.61
+    -0.5125
    ],
    "axis": "y",
    "kind": "scale",
@@ -261,12 +261,12 @@
    -0.808
   ],
   "viewer": [
-   -0.43,
+   -0.6,
    0.38,
-   2.2
+   2.16
   ]
  },
- "tris": 10872,
- "bytes": 347388,
- "notes": "Towers run front row to back row, left to right: 00-02, 03-07, 08-12, 13-15. Normals are int8 (KHR_mesh_quantization, read natively by GLTFLoader); convert them to float before mergeGeometries with float-normal models. Triangles never visible from above ground were removed, so the meshes are not watertight; the .sculta source is."
+ "tris": 13888,
+ "bytes": 348600,
+ "notes": "Rows are staggered like brickwork so the back shows between the front. Front to back, left to right: 00 01 02 / 03 04 05 12 / 08 10 11 06 07 / 13 09 14 15. Normals are int8 (KHR_mesh_quantization, read natively by GLTFLoader); convert them to float before mergeGeometries with float-normal models. Triangles never visible from above ground were removed, so the meshes are not watertight; the .sculta source is."
 }

@@ -9,6 +9,11 @@ const STOP = {
   tradeclaw: ["audit", "Check the channel before you pay.", "Audit"],
 };
 
+const lever = (k, label, max) => `<label class="lever ${k}"><span>${label}</span><input type="range" min="0" max="${max}" value="0" data-cost="${k}"><output data-out="${k}">$0</output></label>`;
+const PLAY = {
+  tradingrail: `<div class="play"><p class="big"><b data-keep>$100</b> <span data-word>is what you keep.</span></p>${lever("spread", "Spread", 40)}${lever("slippage", "Slippage", 35)}${lever("delay", "Delay", 45)}<p class="eg">Example: a call that made $100 as posted.</p></div>`,
+};
+
 export function home(TOOLS, esc) {
   const url = `${SITE}/trading/`;
   const title = "Open source trading lab";
@@ -16,13 +21,13 @@ export function home(TOOLS, esc) {
   const stop = (t) => {
     const [id, line] = STOP[t.slug];
     const open = t.open ? `<a href="${esc(t.open.href)}">Open in browser</a>` : "";
-    return `<li class="stop" id="${id}"><article aria-labelledby="${id}-h">
- <div class="who"><span class="pin" aria-hidden="true">${t.n}</span><h2 id="${id}-h">${esc(t.name)}</h2></div>
+    return `<li class="stop${PLAY[t.slug] ? " has-play" : ""}" id="${id}"><article aria-labelledby="${id}-h">
+ <div class="who"><span class="pin" aria-hidden="true">${t.n}</span><h2 id="${id}-h">${esc(t.name)}</h2><button type="button" class="x" data-back aria-label="Back to the map"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
  <p class="line">${esc(line)}</p>
+ ${PLAY[t.slug] || ""}
  <div class="cmd"><pre tabindex="0" aria-label="Start command"><code>${esc(t.cmd)}</code></pre><button type="button" data-copy="${esc(t.cmd)}" aria-label="Copy the ${esc(t.name)} start command">Copy</button></div>
  <p class="need">${esc(t.cmdNote.split(". ")[0].replace(/\.$/, ""))}</p>
  <p class="links">${open}<a href="${t.slug}/">How it works</a><a href="${GH}/${t.repo}">Code</a></p>
- <div class="steps"><button type="button" data-step="-1" aria-label="Previous station">Back</button><button type="button" data-back>Map</button><button type="button" data-step="1" aria-label="Next station">Next</button></div>
 </article></li>`;
   };
   return `<!DOCTYPE html>
@@ -54,6 +59,8 @@ export function home(TOOLS, esc) {
  <canvas id="world" aria-hidden="true"></canvas>
  <header class="title"><h1>The real number</h1><p>Five free tools that show what a trade is worth after everything is taken out.</p></header>
  <div class="pins" aria-hidden="true">${TOOLS.map((t) => `<button type="button" class="pinlabel" tabindex="-1"><span class="pin">${t.n}</span><b>${esc(t.name)}</b></button>`).join("")}</div>
+ <div class="tag" aria-hidden="true"><b>$100</b><span>as posted</span></div>
+ <div class="hint" aria-hidden="true"></div>
  <ol class="stops">
 ${TOOLS.map(stop).join("\n")}
  </ol>
