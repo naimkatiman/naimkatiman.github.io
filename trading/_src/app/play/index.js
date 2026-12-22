@@ -3,4 +3,5 @@ import { costPlay } from "./cost.js";
 import { lookPlay } from "./look.js";
 import { testPlay } from "./test.js";
 import { replayPlay } from "./replay.js";
-export const PLAYS = { cost: costPlay, look: lookPlay, test: testPlay, replay: replayPlay };
+import { auditPlay } from "./audit.js";
+export const PLAYS = { cost: costPlay, look: lookPlay, test: testPlay, replay: replayPlay, audit: auditPlay };
