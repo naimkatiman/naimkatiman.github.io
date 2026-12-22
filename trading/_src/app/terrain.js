@@ -1,10 +1,10 @@
-// Turns the height function into stacked, bevelled contour layers, and into the sea around them.
+// Turns the height function into stacked, bevelled contour layers.
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { SIZE, STEP, height } from "./field.js";
 
-const CELL = 0.32;
-const nx = Math.ceil((SIZE.x * 2) / CELL), nz = Math.ceil((SIZE.z * 2) / CELL);
+export const CELL = 0.32;
+export const nx = Math.ceil((SIZE.x * 2) / CELL), nz = Math.ceil((SIZE.z * 2) / CELL);
 
 export function sampleGrid() {
   const g = new Float32Array((nx + 1) * (nz + 1));
@@ -106,46 +106,4 @@ export function buildLand(g) {
   land.castShadow = land.receiveShadow = true;
   land.name = "land";
   return land;
-}
-
-// The sea is drawn the way old charts drew it: flat depth tints, with fine shore lines that drift outward.
-export function buildSea(g) {
-  const w = nx + 1, h = nz + 1, data = new Float32Array(w * h);
-  // distance to the coast, by a two-pass chamfer sweep
-  for (let i = 0; i < data.length; i++) data[i] = g[i] > 0 ? 0 : 1e3;
-  const rel = (i, j, a, b, c) => { const x = i + a, y = j + b; if (x >= 0 && y >= 0 && x < w && y < h) data[j * w + i] = Math.min(data[j * w + i], data[y * w + x] + c); };
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { rel(i, j, -1, 0, 1); rel(i, j, 0, -1, 1); rel(i, j, -1, -1, 1.414); rel(i, j, 1, -1, 1.414); }
-  for (let j = h - 1; j >= 0; j--) for (let i = w - 1; i >= 0; i--) { rel(i, j, 1, 0, 1); rel(i, j, 0, 1, 1); rel(i, j, 1, 1, 1.414); rel(i, j, -1, 1, 1.414); }
-  const half = new Uint16Array(w * h);
-  for (let i = 0; i < data.length; i++) half[i] = THREE.DataUtils.toHalfFloat(data[i] * CELL);
-  const tex = new THREE.DataTexture(half, w, h, THREE.RedFormat, THREE.HalfFloatType);
-  tex.magFilter = tex.minFilter = THREE.LinearFilter;
-  tex.needsUpdate = true;
-  const mat = new THREE.MeshLambertMaterial();
-  const u = { uCoast: { value: tex }, uTime: { value: 0 }, uShallow: { value: new THREE.Color("#8fe0dc") }, uMid: { value: new THREE.Color("#3fb4c9") }, uDeep: { value: new THREE.Color("#1f8fb6") }, uLine: { value: new THREE.Color("#f4fffb") }, uFar: { value: new THREE.Color("#1f8fb6") } };
-  mat.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vW;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;");
-    s.fragmentShader = s.fragmentShader
-      .replace("#include <common>", `#include <common>
-varying vec3 vW; uniform sampler2D uCoast; uniform float uTime; uniform vec3 uShallow,uMid,uDeep,uLine,uFar;
-float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-#define H(q) fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453)
-return mix(mix(H(i),H(i+vec2(1,0)),f.x),mix(H(i+vec2(0,1)),H(i+vec2(1,1)),f.x),f.y);}`)
-      .replace("#include <color_fragment>", `
-vec2 uv=(vW.xz+vec2(${SIZE.x.toFixed(1)},${SIZE.z.toFixed(1)}))/vec2(${(nx * CELL).toFixed(3)},${(nz * CELL).toFixed(3)});
-vec2 cl=clamp(uv,.0,1.);
-float d=texture2D(uCoast,cl).r+length((uv-cl)*vec2(${(nx * CELL).toFixed(1)},${(nz * CELL).toFixed(1)}));
-float wob=(n2(vW.xz*.55+uTime*.12)-.5)*.9; float e=d+wob;
-float aa=fwidth(e)*1.2+.004;
-vec3 c=mix(uShallow,uMid,smoothstep(1.15-aa,1.15+aa,e)); c=mix(c,mix(uMid,uDeep,.5),smoothstep(3.1-aa,3.1+aa,e)); c=mix(c,uDeep,smoothstep(6.2-aa,6.2+aa,e));
-float line=0.; for(int i=0;i<4;i++){float ph=fract(uTime*.055+float(i)*.25); float r=.12+ph*3.6; float wd=.05*(1.-ph)+.012; float brk=smoothstep(.34,.5,n2(vW.xz*.9+float(i)*7.3)); line=max(line,(1.-smoothstep(wd,wd+aa,abs(e-r)))*(1.-ph)*brk);}
-line=max(line,(1.-smoothstep(.1,.1+aa,d+wob*.12))*.95);
-float gl=smoothstep(.9,.915,n2(vec2(vW.x*.34+uTime*.16,vW.z*2.2)))*smoothstep(4.,9.,d)*(1.-smoothstep(14.,30.,d))*.3;
-c=mix(c,uLine,clamp(line*.9+gl,0.,1.)); diffuseColor.rgb=mix(c,uFar,smoothstep(16.,46.,d));`);
-  };
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(420, 420).rotateX(-Math.PI / 2), mat);
-  sea.receiveShadow = true;
-  sea.name = "sea";
-  return { sea, uniforms: u };
 }

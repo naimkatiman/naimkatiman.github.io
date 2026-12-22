@@ -61,6 +61,7 @@ export const sound = {
   bell() { if (on) for (const w of [0, 0.34]) for (const [k, g, l] of [[1, 0.2, 1.5], [2.76, 0.09, 0.8], [5.4, 0.04, 0.35]]) hit(784 * k, l, g, { when: w }); },
   coin(i) { if (on) { const f = 1900 + (i % 7) * 130; hit(f, 0.22, 0.09); hit(f * 1.51, 0.14, 0.05); } },
   tick(k = 0.5) { if (on) { puff(1500 + k * 1400, 3, 0.03, 0.75); hit(210 + k * 90, 0.035, 0.22, { to: 120 }); } },
+  plop(k = 1) { if (on) { hit(300, 0.16, 0.16 * k, { to: 760 }); puff(900, 1.2, 0.09, 0.12 * k); } },
   thud() { if (on) { hit(120, 0.22, 0.4, { to: 48 }); puff(300, 0.8, 0.12, 0.3); } },
   // for the release check: how loud it is right now, and whether audio exists at all
   level() { if (!ctx) return -1; const a = new Float32Array(meter.fftSize); meter.getFloatTimeDomainData(a); return Math.sqrt(a.reduce((s, x) => s + x * x, 0) / a.length); },
