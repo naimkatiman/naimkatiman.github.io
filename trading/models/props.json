@@ -21,7 +21,7 @@
    ],
    "rest": 0,
    "note": "instance at any transform",
-   "tris": 204
+   "tris": 205
   },
   "tree_round_a_leaf": {
    "pivot": [
@@ -32,18 +32,18 @@
    "axis": "y",
    "kind": "rotate",
    "min": [
-    -0.552,
-    0.544,
-    -0.552
+    -0.56,
+    0.523,
+    -0.564
    ],
    "max": [
-    0.569,
-    1.404,
-    0.5
+    0.568,
+    1.409,
+    0.505
    ],
    "rest": 0,
    "note": "instance at any transform",
-   "tris": 1356
+   "tris": 1034
   },
   "tree_round_b_trunk": {
    "pivot": [
@@ -65,7 +65,7 @@
    ],
    "rest": 0,
    "note": "instance at any transform",
-   "tris": 219
+   "tris": 220
   },
   "tree_round_b_leaf": {
    "pivot": [
@@ -76,18 +76,18 @@
    "axis": "y",
    "kind": "rotate",
    "min": [
-    -0.526,
-    0.592,
-    -0.37
+    -0.542,
+    0.591,
+    -0.36
    ],
    "max": [
-    0.567,
-    1.757,
-    0.277
+    0.579,
+    1.764,
+    0.298
    ],
    "rest": 0,
    "note": "instance at any transform",
-   "tris": 1252
+   "tris": 964
   },
   "tree_pine_a_trunk": {
    "pivot": [
@@ -230,18 +230,18 @@
    "axis": "y",
    "kind": "rotate",
    "min": [
-    -0.516,
+    -0.51,
     0,
-    -0.281
+    -0.312
    ],
    "max": [
-    0.399,
-    0.24,
-    0.253
+    0.393,
+    0.256,
+    0.236
    ],
    "rest": 0,
    "note": "instance at any transform",
-   "tris": 242
+   "tris": 187
   },
   "house_a_wall": {
    "pivot": [
@@ -263,7 +263,7 @@
    ],
    "rest": 0,
    "note": "instance at any transform",
-   "tris": 916
+   "tris": 671
   },
   "house_a_roof": {
    "pivot": [
@@ -274,18 +274,18 @@
    "axis": "y",
    "kind": "rotate",
    "min": [
-    -0.581,
+    -0.58,
     0.379,
-    -0.37
+    -0.394
    ],
    "max": [
-    0.581,
+    0.58,
     0.981,
     0.503
    ],
    "rest": 0,
    "note": "instance at any transform",
-   "tris": 1317
+   "tris": 876
   },
   "house_a_detail": {
    "pivot": [
@@ -307,7 +307,7 @@
    ],
    "rest": 0,
    "note": "instance at any transform",
-   "tris": 290
+   "tris": 289
   },
   "house_b_wall": {
    "pivot": [
@@ -329,7 +329,7 @@
    ],
    "rest": 0,
    "note": "instance at any transform",
-   "tris": 825
+   "tris": 505
   },
   "house_b_roof": {
    "pivot": [
@@ -340,18 +340,18 @@
    "axis": "y",
    "kind": "rotate",
    "min": [
-    -0.373,
+    -0.388,
     0.347,
     -0.39
    ],
    "max": [
-    0.367,
+    0.388,
     1.47,
     0.436
    ],
    "rest": 0,
    "note": "instance at any transform",
-   "tris": 634
+   "tris": 510
   },
   "house_b_detail": {
    "pivot": [
@@ -373,7 +373,7 @@
    ],
    "rest": 0,
    "note": "instance at any transform",
-   "tris": 750
+   "tris": 658
   },
   "house_c_wall": {
    "pivot": [
@@ -395,7 +395,7 @@
    ],
    "rest": 0,
    "note": "instance at any transform",
-   "tris": 382
+   "tris": 243
   },
   "house_c_roof": {
    "pivot": [
@@ -501,11 +501,11 @@
    "max": [
     0.623,
     1.245,
-    0.095
+    0.097
    ],
    "rest": 0,
    "note": "instance at any transform. waterline z=0, bow +X, rock about x or z",
-   "tris": 456
+   "tris": 420
   },
   "lighthouse_wall": {
    "pivot": [
@@ -518,7 +518,7 @@
    "min": [
     -0.4,
     0,
-    -0.4
+    -0.394
    ],
    "max": [
     0.59,
@@ -527,7 +527,7 @@
    ],
    "rest": 0,
    "note": "instance at any transform. lamp is its own part",
-   "tris": 719
+   "tris": 645
   },
   "lighthouse_band": {
    "pivot": [
@@ -540,16 +540,16 @@
    "min": [
     -0.278,
     0.58,
-    -0.278
+    -0.274
    ],
    "max": [
     0.278,
     1.46,
-    0.278
+    0.274
    ],
    "rest": 0,
    "note": "instance at any transform. lamp is its own part",
-   "tris": 160
+   "tris": 144
   },
   "lighthouse_lamp": {
    "pivot": [
@@ -584,7 +584,7 @@
    "min": [
     -0.3,
     0.1,
-    -0.283
+    -0.276
    ],
    "max": [
     0.64,
@@ -593,7 +593,7 @@
    ],
    "rest": 0,
    "note": "instance at any transform. lamp is its own part",
-   "tris": 970
+   "tris": 928
   },
   "lamp_post_post": {
    "pivot": [
@@ -703,7 +703,7 @@
    ],
    "rest": 0,
    "note": "instance at any transform. shore end at the origin, runs toward +Z, piles go below y=0",
-   "tris": 1315
+   "tris": 1278
   },
   "buoy": {
    "pivot": [
@@ -725,7 +725,7 @@
    ],
    "rest": 0,
    "note": "instance at any transform. waterline y=0, bob or rock",
-   "tris": 506
+   "tris": 460
   },
   "bridge_arch": {
    "pivot": [
@@ -747,7 +747,7 @@
    ],
    "rest": 0,
    "note": "instance at any transform. tiles along X at 2.0 pitch, opening runs along Z, trackbed at y=2.34",
-   "tris": 1260
+   "tris": 1168
   }
  },
  "anchors": {
@@ -796,7 +796,7 @@
   "min": [
    -1,
    -0.2,
-   -0.552
+   -0.564
   ],
   "max": [
    1,
@@ -804,6 +804,6 @@
    2.173
   ]
  },
- "tris": 17933,
- "bytes": 405672
+ "tris": 15565,
+ "bytes": 352924
 }

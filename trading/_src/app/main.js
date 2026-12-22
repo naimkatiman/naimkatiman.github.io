@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { RAIL_FRONT, RAIL_Y, STATIONS, curve, length, stops } from "./field.js";
+import { RAIL_Y, STATIONS, curve, ground, length, samples, stops } from "./field.js";
 import { buildLand, buildSea, sampleGrid } from "./terrain.js";
 import { buildRailway } from "./railway.js";
 import { buildScenery } from "./scenery.js";
@@ -89,13 +89,21 @@ async function start() {
   scene.add(coins.mesh);
 
   // ---- state
-  let at = -1, tramAt = 0.035, tramTo = 0.035, speed = 0, live = true, shadowDirty = 3, t = 0;
+  const START = 0.035, END = stops[4];
+  let ride = false, drove = false, wheelAt = -1e9;
+  let at = -1, tramAt = START, tramTo = START, speed = 0, live = true, shadowDirty = 3, t = 0;
   const pins = $$(".pinlabel"), stopsUi = $$(".stop"), dock = $$(".dock button");
   const want = { x: 0, y: 0, z: 0, r: 60, a: 0, p: 0.8, sx: 0, sy: 0 }, now = { ...want }, drag = { a: 0, p: 0 };
   let W = 0, H = 0, sharp = Math.min(Math.max(devicePixelRatio, 1.6), small ? 1.75 : 2), beat = 0;
 
   function frame() {
     const tall = W / H < 0.8, wide = W >= 900;
+    if (at < 0 && ride) {
+      // sit behind the tram and a little to its right; the track always runs from left to right, so the angle never wraps
+      curve.getPointAt(tramAt, pos); curve.getTangentAt(tramAt, tan);
+      Object.assign(want, { x: pos.x + tan.x * (tall ? 0.4 : 1.6), y: RAIL_Y + 1.1, z: pos.z + tan.z * (tall ? 0.4 : 1.6), r: tall ? 21 : 14, a: (tall ? 0.8 : 0.6) * Math.atan2(-tan.x, -tan.z), p: 1.1, sx: 0, sy: 0.02 });
+      return;
+    }
     if (at < 0) Object.assign(want, tall ? { x: 0, y: 0, z: 0.6, r: Math.max(124, 58 / (W / H)), a: -1.3, p: 0.62, sx: 0.015, sy: -0.055 } : { x: 0, y: 0, z: 0.4, r: Math.max(72, 116 / (W / H)), a: 0, p: 0.9, sx: 0, sy: 0.055 });
     else {
       const s = STATIONS[at];
@@ -122,7 +130,9 @@ async function start() {
   STATIONS.forEach((s, i) => { if (PLAYS[s.id]) plays[s.id] = PLAYS[s.id]({ m: st[i], panel: stopsUi[i], coins, changed: worth, spot: (name) => spot(i, name), scene }); });
   const play = () => (at >= 0 ? plays[STATIONS[at].id] : null);
 
+  function setRide(on) { ride = on; document.documentElement.classList.toggle("riding", on); }
   function go(i, push = true) {
+    setRide(false);
     at = i;
     drag.a = drag.p = 0;
     document.documentElement.classList.toggle("focused", i >= 0);
@@ -138,19 +148,67 @@ async function start() {
   $$("[data-back]").forEach((b) => b.addEventListener("click", () => { const f = at; go(-1); dock[f]?.focus(); }));
   addEventListener("keydown", (e) => {
     if (e.target.closest("input,textarea")) return;
-    if (e.key === "Escape" && at >= 0) go(-1);
+    if (e.key === "Escape" && (at >= 0 || ride)) go(-1);
     else if (e.key === "ArrowRight") go(Math.min(4, at + 1));
     else if (e.key === "ArrowLeft") go(Math.max(-1, at - 1));
   });
 
+  // ---- driving: the wheel moves the tram along the line, and the line ends where the page goes on
+  const nearest = () => { let b = 0; stops.forEach((s, i) => { if (Math.abs(s - tramTo) < Math.abs(stops[b] - tramTo)) b = i; }); return b; };
+  const gapTo = (i) => Math.abs(stops[i] - tramTo) * length;
+  function depart() { go(-1); setRide(true); frame(); }
+  stage.addEventListener("wheel", (e) => {
+    if (e.ctrlKey || scrollY > 2 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const d = Math.max(-240, Math.min(240, e.deltaY * (e.deltaMode ? 32 : 1)));
+    if (d > 0 && tramTo >= END - 1e-4) return;
+    if (d < 0 && at < 0 && !ride) return;
+    e.preventDefault();
+    if (d < 0 && tramTo <= START + 1e-4) { if (ride) go(-1); return; }
+    drove = true; wheelAt = t;
+    if (!ride) depart();
+    tramTo = Math.min(END, Math.max(START, tramTo + (d * 0.026) / length));
+  }, { passive: false });
+  $(".tomap").addEventListener("click", () => go(-1));
+
+  // the tram itself can be picked up and slid along the rails
+  const tramBox = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.6, 2.4), new THREE.MeshBasicMaterial({ visible: false }));
+  tramBox.position.y = 1.1;
+  tram.root.add(tramBox);
+  const rails = new THREE.Plane(new THREE.Vector3(0, 1, 0), -RAIL_Y - 0.4), under = new THREE.Vector3();
+  function railAt(e) {
+    aim(e);
+    if (!ray.ray.intersectPlane(rails, under)) return tramTo;
+    const n = samples.length - 1, c = Math.round(tramTo * n), w = Math.round((9 / length) * n); // stay on this stretch of line, never hop to the next bend
+    let best = c, d = 1e9;
+    for (let i = Math.max(0, c - w); i <= Math.min(n, c + w); i++) { const q = (samples[i].x - under.x) ** 2 + (samples[i].z - under.z) ** 2; if (q < d) (d = q), (best = i); }
+    return best / n;
+  }
+  function holdTram(e) {
+    const from = tramTo, off = tramTo - railAt(e), home = at;
+    let way = 0;
+    return {
+      move(dx, dy, ev) {
+        drove = true;
+        if (home >= 0) { way = dx; tramTo = Math.min(END, Math.max(START, from + (Math.tanh(dx / 140) * 1.8) / length)); }
+        else tramTo = Math.min(END, Math.max(START, railAt(ev) + off));
+      },
+      end(ev, moved) {
+        if (home >= 0) { const n = home + Math.sign(way); if (moved && Math.abs(way) > 60 && n >= 0 && n < 5) go(n); else tramTo = from; return; }
+        const n = nearest();
+        if (!moved) go(Math.max(0, stops.findIndex((s) => s > tramTo + 0.004)));
+        else if (gapTo(n) < 3.4) go(n);
+      },
+    };
+  }
+
   // ---- hands: drag to turn the island, tap a station to go there
   const ray = new THREE.Raycaster(), m2 = new THREE.Vector2();
   const aim = (e) => { const b = canvas.getBoundingClientRect(); m2.set(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2); ray.setFromCamera(m2, cam); };
-  const reach = (e) => { const p = play(); if (!p) return null; aim(e); return ray.intersectObjects(p.handles)[0]?.object ?? null; };
+  const reach = (e) => { const p = play(); aim(e); return (p && ray.intersectObjects(p.handles)[0]?.object) || (!ride && ray.intersectObject(tramBox, false).length ? tramBox : null); };
   const pick = (e) => { const b = canvas.getBoundingClientRect(); m2.set(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2); ray.setFromCamera(m2, cam); return ray.intersectObjects(hit)[0]?.object.userData.stop; };
   let grab = null, hover = -1;
   canvas.addEventListener("touchstart", (e) => { if (grab?.hand) e.preventDefault(); }, { passive: false });
-  canvas.addEventListener("pointerdown", (e) => { const o = reach(e); grab = { hand: o && play().grab(o, e), x: e.clientX, y: e.clientY, a: drag.a, p: drag.p, moved: false }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointerdown", (e) => { const o = reach(e); grab = { hand: o && (o === tramBox ? holdTram(e) : play().grab(o, e)), x: e.clientX, y: e.clientY, a: drag.a, p: drag.p, moved: false }; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener("pointermove", (e) => {
     if (!grab && reach(e)) { canvas.style.cursor = "grab"; return; }
     if (!grab) { hover = pick(e) ?? -1; canvas.style.cursor = hover >= 0 ? "pointer" : "grab"; return; }
@@ -169,21 +227,42 @@ async function start() {
 
   // ---- tick
   const pos = new THREE.Vector3(), tan = new THREE.Vector3(), eye = new THREE.Vector3(), lab = new THREE.Vector3();
+  let lift = 0;
   function camera(dt) {
+    if (ride) frame();
     const k = still.matches ? 1e3 : 2.6;
-    for (const f in now) now[f] = damp(now[f], f === "a" ? want.a + drag.a : f === "p" ? Math.min(1.32, want.p + drag.p) : want[f], grab ? 9 : k, dt);
+    for (const f in now) now[f] = damp(now[f], f === "a" ? want.a + drag.a : f === "p" ? Math.min(1.32, want.p + drag.p) : want[f], still.matches ? 1e3 : grab && !grab.hand ? 9 : ride && (f === "x" || f === "z") ? 7 : k, dt);
     eye.set(Math.sin(now.a) * Math.sin(now.p), Math.cos(now.p), Math.cos(now.a) * Math.sin(now.p)).multiplyScalar(now.r);
     cam.position.set(now.x, now.y, now.z).add(eye);
+    if (ride || lift > 0.01) {
+      // never fly through a hill: rise over whatever stands between the eye and the tram
+      let need = 0;
+      if (ride) for (const k of [1, 0.75, 0.5]) need = Math.max(need, (ground(now.x + eye.x * k, now.z + eye.z * k) + 1.6 - (now.y + eye.y * k)) / k);
+      lift = still.matches ? need : damp(lift, need, need > lift ? 6 : 2, dt);
+      cam.position.y += lift;
+    }
     cam.lookAt(now.x, now.y, now.z);
     cam.setViewOffset(W, H, now.sx * W, -now.sy * H, W, H);
   }
   function place(el, v) { v.project(cam); el.style.transform = `translate(${((v.x + 1) / 2) * W}px,${((1 - v.y) / 2) * H}px)`; }
+  const coarse = matchMedia("(pointer: coarse)").matches, dockEl = $(".dock");
+  // where the tram is, told on the dock as well
+  function onDock() {
+    let i = 0; while (i < 4 && tramAt > stops[i + 1]) i++;
+    const p = tramAt < stops[0] ? (tramAt - START) / (stops[0] - START) - 1 : i + (i < 4 ? (tramAt - stops[i]) / (stops[i + 1] - stops[i]) : 0);
+    dockEl.style.setProperty("--at", Math.max(-0.4, p).toFixed(3));
+  }
   function labels() {
+    onDock();
     tram.root.updateMatrixWorld();
     place(tag, coins.places.crate(16, lab).setY(lab.y + 0.42));
-    const p = play(), show = p && !p.touched && Math.abs(tramTo - tramAt) * length < 0.6;
+    const p = play(), show = at < 0 ? !drove && !ride : p && !p.touched && Math.abs(tramTo - tramAt) * length < 0.6;
     hint.classList.toggle("on", !!show);
-    if (show) { if (hint.dataset.text !== p.hintText) hint.dataset.text = p.hintText; place(hint, lab.fromArray(spot(at, p.hint)).setY(lab.y + 0.35)); }
+    if (show && at < 0) {
+      hint.dataset.text = coarse ? "Slide the tram" : "Scroll to ride";
+      lab.copy(tram.root.position).project(cam);
+      hint.style.transform = `translate(${Math.max(84, ((lab.x + 1) / 2) * W)}px,${((1 - lab.y) / 2) * H + 66}px)`;
+    } else if (show) { if (hint.dataset.text !== p.hintText) hint.dataset.text = p.hintText; place(hint, lab.fromArray(spot(at, p.hint)).setY(lab.y + 0.35)); }
     pins.forEach((b, i) => {
       const a = st[i].anchors.label;
       lab.set(STATIONS[i].x + a[0], RAIL_Y + a[1] + 0.5, STATIONS[i].z + a[2]).project(cam);
@@ -196,11 +275,13 @@ async function start() {
     if (motion) water.uTime.value = t;
     const gap = (tramTo - tramAt) * length;
     if (Math.abs(gap) > 0.004) {
-      const goal = Math.sign(gap) * Math.min(15, Math.abs(gap) * 1.7);
-      speed = still.matches ? 0 : damp(speed, goal, 4, dt);
+      const held = grab?.hand && at < 0, goal = Math.sign(gap) * Math.min(held ? 60 : 15, Math.abs(gap) * (held ? 14 : ride ? 3 : 1.7));
+      speed = still.matches ? 0 : damp(speed, goal, held ? 30 : ride ? 8 : 4, dt);
       tramAt = still.matches ? tramTo : tramAt + (speed * dt) / length;
       shadowDirty = 2;
     } else speed = 0;
+    // let go of the wheel near a station and the tram rolls in
+    if (ride && t - wheelAt > 0.22) { const n = nearest(); if (gapTo(n) < 3) { tramTo = stops[n]; if (Math.abs(tramTo - tramAt) * length < 1.6) go(n); } }
     curve.getPointAt(tramAt, pos); curve.getTangentAt(tramAt, tan);
     tram.root.position.set(pos.x, RAIL_Y + 0.17, pos.z);
     tram.root.rotation.y = Math.atan2(-tan.z, tan.x);
@@ -243,6 +324,8 @@ async function start() {
 
   const h = STATIONS.findIndex((s) => "#" + s.id === location.hash);
   document.documentElement.classList.add("live");
+  // the hash names a station, not a place to scroll to
+  if (h >= 0) { const top = () => scrollTo(0, 0); top(); requestAnimationFrame(top); if (document.readyState !== "complete") addEventListener("load", () => requestAnimationFrame(top), { once: true }); }
   go(h, false);
   Object.assign(now, want);
   if (h >= 0) tramAt = tramTo;
@@ -251,5 +334,5 @@ async function start() {
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("ready")));
 
   // measured by the release check
-  window.__lab = { sky: (n) => { light.set(n, true); shadowDirty = 3; }, screen: (i, name) => { const v = lab.fromArray(spot(i, name)).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, go, step, info: () => ({ sharp, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, median: [...ms].sort((a, b) => a - b)[ms.length >> 1] }), settle: () => { tramAt = tramTo; frame(); Object.assign(now, want, { a: want.a + drag.a, p: want.p + drag.p }); } };
+  window.__lab = { put: (k) => { tramTo = tramAt = k; }, ride: (k) => { depart(); drove = true; wheelAt = 1e9; tramTo = tramAt = k; __lab.settle(); }, tram: () => { const v = lab.copy(tram.root.position).setY(RAIL_Y + 1).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H, tramAt * length]; }, rail: (k) => { const v = curve.getPointAt(k, lab).setY(RAIL_Y + 0.4).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, stops, start: START, sky: (n) => { light.set(n, true); shadowDirty = 3; }, screen: (i, name) => { const v = lab.fromArray(spot(i, name)).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, go, step, info: () => ({ sharp, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, median: [...ms].sort((a, b) => a - b)[ms.length >> 1] }), settle: () => { tramAt = tramTo; frame(); Object.assign(now, want, { a: want.a + drag.a, p: want.p + drag.p }); } };
 }
