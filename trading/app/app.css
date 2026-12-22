@@ -162,6 +162,46 @@ footer{background:var(--ink);color:#e8f1ee;padding:28px max(20px,5vw);font-size:
 }
 @media(pointer:coarse) and (max-width:899px){.stop .cmd,.stop .need{display:none}.stop .send{display:block}}
 
+/* the machine first: a card holds one number, one sentence, one action */
+.tune,.get{display:none}
+.acts{display:flex;gap:8px}
+.try,.live .get{display:flex;align-items:center;justify-content:center;flex:1;min-height:50px;padding:2px 14px 0;border:0;border-radius:12px;background:var(--mag);color:#fff;font-weight:800;font-size:17px;text-decoration:none;white-space:nowrap}
+.live .try+.get{flex:0 0 88px;background:#13242e14;color:var(--ink)}
+.more{display:grid;gap:12px}
+.live .more{display:none}
+.live .got .more{display:grid}
+.live .stops{width:min(350px,38vw)}
+.live .stop article{padding:20px;gap:12px}
+.live .line{font-size:21px;font-weight:700;line-height:1.15;letter-spacing:-.01em}
+.live .tune{display:grid;place-items:center;width:44px;height:44px;margin:-8px 0 -8px auto;border:0;background:none;border-radius:50%;color:var(--soft)}
+.live .tune+.x{margin-left:-6px}
+.live .tune:hover{background:#13242e14}
+.live .tune[aria-pressed=true]{background:var(--ink);color:#fff}
+#look .fine{display:grid;gap:4px}#cost .fine{display:block}
+.live .levers{display:grid;gap:2px}
+.live:not(.tuned) .play:not(:has(.fine :focus-visible)) .fine{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.live:not(.tuned) .play:not(:has(.fine :focus-visible)) .levers{grid-template-columns:repeat(3,1fr);gap:8px}
+.live:not(.tuned) .play:not(:has(.fine :focus-visible)) .levers .lever{display:grid;grid-template-columns:1fr;gap:0;padding:8px 10px 5px;border-radius:10px;background:color-mix(in srgb,var(--c) 14%,#fffdf5);font-size:14px;line-height:1.15}
+.live:not(.tuned) .play:not(:has(.fine :focus-visible)) .levers output{text-align:left;font-size:22px;letter-spacing:-.03em}
+.real{display:flex;align-items:center;gap:14px;padding:14px 0 2px;border-top:4px solid var(--ink)}
+.real b{font-size:56px;font-weight:900;letter-spacing:-.05em;line-height:.9;color:#0f7a72;font-variant-numeric:tabular-nums;white-space:nowrap}
+.real.lost b{color:var(--mag)}
+.real strong,.real .how{display:block;line-height:1.2}
+.real strong{font-size:18px;font-weight:800}
+.real .how{font-size:14px;font-weight:600;color:var(--soft)}
+@media(min-width:900px){
+ .live .sky,.live .ear{background:#13242e80;width:52px;height:52px}
+ .live .ear{right:calc(max(16px,3vw) + 62px)}
+ .live .sky:hover,.live .ear:hover{background:#13242eb0}
+ .sky svg,.ear svg{width:28px;height:28px}
+}
+@media(max-width:899px){
+ .live .stops{width:auto}
+ .live .stop article{padding:14px 16px 16px;gap:9px}
+ .slip>div{gap:6px}.slip li{min-height:46px}
+ .real b{font-size:44px}.slip .eg{font-size:12.5px}
+}
+
 /* TradeClaw: the claw crane */
 #audit .defs{position:absolute;width:0;height:0}
 #audit .big{display:flex;align-items:center;gap:12px}

@@ -10,6 +10,10 @@ const STOP = {
   tradeclaw: ["audit", "Check the channel before you pay.", "Audit"],
 };
 
+// Stations whose sliders and grids repeat what the machine does. They stay folded until asked for, or until a keyboard gets to them.
+const FINE = new Set(["look", "cost", "replay", "audit"]);
+const TUNE = `<button type="button" class="tune" data-tune aria-pressed="false" aria-label="Show sliders and buttons"><svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h6.500M15.500 6H17M3 14h1.500M10.500 14H17"/><circle cx="12.500" cy="6" r="2.500"/><circle cx="7.500" cy="14" r="2.500"/></svg></button>`;
+
 // The hands-on part of each panel lives in panels/<station>.mjs, its behaviour in app/play/<station>.js.
 const PLAY = {};
 for (const [slug, [id]] of Object.entries(STOP)) {
@@ -25,15 +29,17 @@ export function home(TOOLS, esc) {
   const desc = "Five free trading tools on one island you can turn, ride and touch: a market terminal, a paper-trading fund, a cost checker, a signal replay workbench and a signal channel auditor.";
   const stop = (t) => {
     const [id, line] = STOP[t.slug];
-    const open = t.open ? `<a href="${esc(t.open.href)}">Open in browser</a>` : "";
     return `<li class="stop${PLAY[t.slug] ? " has-play" : ""}" id="${id}"><article aria-labelledby="${id}-h">
- <div class="who"><span class="pin" aria-hidden="true">${t.n}</span><h2 id="${id}-h">${esc(t.name)}</h2><button type="button" class="x" data-back aria-label="Back to the map">${CROSS}</button></div>
+ <div class="who"><span class="pin" aria-hidden="true">${t.n}</span><h2 id="${id}-h">${esc(t.name)}</h2>${FINE.has(id) ? TUNE : ""}<button type="button" class="x" data-back aria-label="Back to the map">${CROSS}</button></div>
  <p class="line">${esc(line)}</p>
  ${PLAY[t.slug] || ""}
+ <div class="acts">${t.open ? `<a class="try" href="${esc(t.open.href)}">Open in browser</a>` : ""}<button type="button" class="get" data-get aria-expanded="false" aria-controls="${id}-more" aria-label="Get ${esc(t.name)}">Get it</button></div>
+ <div class="more" id="${id}-more">
  <div class="cmd"><pre tabindex="0" aria-label="Start command"><code>${esc(t.cmd)}</code></pre><button type="button" data-copy="${esc(t.cmd)}" aria-label="Copy the ${esc(t.name)} start command">Copy</button></div>
  <button type="button" class="send" data-send="${esc(t.name + "\n" + t.cmd + "\n\n" + GH + "/" + t.repo)}">Send to my computer</button>
  <p class="need">${esc(t.cmdNote.split(". ")[0].replace(/\.$/, ""))}</p>
- <p class="links">${open}<a href="${t.slug}/">How it works</a><a href="${GH}/${t.repo}">Code</a></p>
+ <p class="links"><a href="${t.slug}/">How it works</a><a href="${GH}/${t.repo}">Code</a></p>
+ </div>
 </article></li>`;
   };
   return `<!DOCTYPE html>
@@ -76,6 +82,7 @@ ${TOOLS.map(stop).join("\n")}
  <nav class="dock" aria-label="Stations"><div class="line-grip" aria-hidden="true"></div>${TOOLS.map((t) => `<button type="button" aria-pressed="false" aria-controls="${STOP[t.slug][0]}"><span class="pin" aria-hidden="true">${t.n}</span><span>${STOP[t.slug][2]}</span></button>`).join("")}<button type="button" class="ticket" aria-expanded="false" aria-controls="slip"><span>Ticket</span><b>0/5</b></button></nav>
  <section class="slip" id="slip" aria-label="Your ticket" inert><div><header><h2>Your ticket</h2><button type="button" class="x" data-tear aria-label="Close the ticket">${CROSS}</button></header>
  <ol>${TOOLS.map((t) => `<li><span class="pin" aria-hidden="true">${t.n}</span><p><b></b><span class="what"></span></p><button type="button" aria-label="Try ${esc(t.name)}">Try it</button><a href="${GH}/${t.repo}" aria-label="${esc(t.name)} code">Code</a></li>`).join("")}</ol>
+ <p class="real"><b></b><span><strong>The real number</strong><span class="how"></span></span></p>
  <div class="do"><button type="button" data-take></button><button type="button" data-save>Save picture</button></div><p class="eg">Example numbers from this page.</p></div></section>
 </main>
 <footer>

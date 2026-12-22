@@ -10,6 +10,14 @@ const RESULT = {
 };
 const KEY = "lab-ticket";
 
+// One trade, one sum: a hundred dollars as posted, less the costs you set, less what your lateness lost.
+export function real(got) {
+  const num = (s) => +s.replace(/[^\d-]/g, "");
+  const costs = got.cost ? 100 - num(got.cost[0]) : 0, late = got.replay ? 100 - num(got.replay[0]) : 0;
+  return { costs, late, left: 100 - costs - late };
+}
+export const usd = (n) => (n < 0 ? "-$" : "$") + Math.abs(n);
+
 export function makeTicket({ ids, panels, dock, plays, go, opened, shoot, sound, still }) {
   const $ = (s) => document.querySelector(s), root = document.documentElement;
   const tab = $(".ticket"), count = tab.querySelector("b"), slip = $(".slip"), rows = [...slip.querySelectorAll("li")], take = slip.querySelector("[data-take]"), save = slip.querySelector("[data-save]");
@@ -35,6 +43,10 @@ export function makeTicket({ ids, panels, dock, plays, go, opened, shoot, sound,
       rows[i].querySelector("b").textContent = got[id] ? got[id][0] : panels[i].querySelector("h2").textContent;
       rows[i].querySelector("span.what").textContent = got[id] ? got[id][1] : "";
     });
+    const sum = real(got), line = slip.querySelector(".real");
+    line.querySelector("b").textContent = usd(sum.left);
+    line.classList.toggle("lost", sum.left <= 0);
+    line.querySelector(".how").textContent = got.cost || got.replay ? `$100${got.cost ? ` less ${usd(sum.costs)} costs` : ""}${got.replay ? ` less ${usd(sum.late)} late` : ""}` : "Nothing taken out yet";
     const text = commands();
     if (phone.matches) { delete take.dataset.copy; take.dataset.send = text; take.textContent = "Send to my computer"; }
     else { delete take.dataset.send; take.dataset.copy = text; take.textContent = "Copy commands"; }
@@ -85,6 +97,7 @@ export function makeTicket({ ids, panels, dock, plays, go, opened, shoot, sound,
     g.lineTo(w, h); g.lineTo(0, h); g.fill();
     g.textBaseline = "alphabetic";
     g.fillStyle = "#13242e"; g.font = "900 76px Overpass, sans-serif"; g.fillText("The real number", 64, top + 98);
+    const sum = real(got); g.textAlign = "right"; g.fillStyle = sum.left > 0 ? "#0f7a72" : "#d6127e"; g.fillText(usd(sum.left), w - 64, top + 98); g.textAlign = "left";
     ids.forEach((id, i) => {
       const y = top + 182 + i * 76, r = got[id];
       g.fillStyle = r ? "#0f7a72" : "#d9d6ca"; g.beginPath(); g.arc(88, y - 16, 25, 0, 7); g.fill();
@@ -108,6 +121,7 @@ export function makeTicket({ ids, panels, dock, plays, go, opened, shoot, sound,
 
   return {
     get open() { return on; },
+    get left() { return real(got).left; },
     close,
     // a result counts once it has stood still for a moment, so a slider in motion does not print
     tick(dt) {
