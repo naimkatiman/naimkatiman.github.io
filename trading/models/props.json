@@ -43,7 +43,7 @@
    ],
    "rest": 0,
    "note": "instance at any transform",
-   "tris": 1034
+   "tris": 1041
   },
   "tree_round_b_trunk": {
    "pivot": [
@@ -78,7 +78,7 @@
    "min": [
     -0.542,
     0.591,
-    -0.36
+    -0.349
    ],
    "max": [
     0.579,
@@ -87,7 +87,7 @@
    ],
    "rest": 0,
    "note": "instance at any transform",
-   "tris": 964
+   "tris": 965
   },
   "tree_pine_a_trunk": {
    "pivot": [
@@ -307,7 +307,7 @@
    ],
    "rest": 0,
    "note": "instance at any transform",
-   "tris": 289
+   "tris": 278
   },
   "house_b_wall": {
    "pivot": [
@@ -428,7 +428,7 @@
    "axis": "y",
    "kind": "rotate",
    "min": [
-    -0.739,
+    -0.729,
     -0.001,
     -0.423
    ],
@@ -501,11 +501,11 @@
    "max": [
     0.623,
     1.245,
-    0.097
+    0.093
    ],
    "rest": 0,
    "note": "instance at any transform. waterline z=0, bow +X, rock about x or z",
-   "tris": 420
+   "tris": 376
   },
   "lighthouse_wall": {
    "pivot": [
@@ -527,7 +527,7 @@
    ],
    "rest": 0,
    "note": "instance at any transform. lamp is its own part",
-   "tris": 645
+   "tris": 573
   },
   "lighthouse_band": {
    "pivot": [
@@ -593,7 +593,7 @@
    ],
    "rest": 0,
    "note": "instance at any transform. lamp is its own part",
-   "tris": 928
+   "tris": 920
   },
   "lamp_post_post": {
    "pivot": [
@@ -699,11 +699,11 @@
    "max": [
     0.525,
     0.507,
-    2.173
+    2.163
    ],
    "rest": 0,
    "note": "instance at any transform. shore end at the origin, runs toward +Z, piles go below y=0",
-   "tris": 1278
+   "tris": 1250
   },
   "buoy": {
    "pivot": [
@@ -801,9 +801,9 @@
   "max": [
    1,
    2.5,
-   2.173
+   2.163
   ]
  },
- "tris": 15565,
- "bytes": 352924
+ "tris": 15410,
+ "bytes": 350368
 }

@@ -76,9 +76,11 @@ footer{background:var(--ink);color:#e8f1ee;padding:28px max(20px,5vw);font-size:
 .live .dock{display:flex;position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--paper);border-radius:18px;padding:6px;box-shadow:0 10px 34px #0a2a3c38}
 .dock button{display:flex;align-items:center;gap:9px;border:0;background:none;min-height:48px;padding:0 18px 0 10px;border-radius:13px;font-weight:800;font-size:16px}
 .live.riding .tomap{display:block;position:absolute;left:max(20px,4vw);top:max(20px,3vh);min-height:48px;padding:0 24px;border:0;border-radius:14px;background:var(--paper);font-weight:800;font-size:17px}
+.line-grip{position:absolute;left:0;right:0;top:-34px;height:38px;cursor:grab;touch-action:none;z-index:1}
+.line-grip:active{cursor:grabbing}
 .live .dock::before,.live .dock::after{content:"";position:absolute;top:-5px;pointer-events:none}
 .live .dock::before{left:10%;right:10%;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--mag) calc(var(--at,0)*25%),#fffdf6 0)}
-.live .dock::after{width:18px;height:12px;border-radius:4px;background:var(--mag);border:2px solid #fff;margin:-4px 0 0 -9px;left:calc(10% + var(--at,0)*20%)}
+.live .dock::after{width:34px;height:22px;border-radius:7px;background:var(--mag);border:3px solid #fff;box-shadow:0 2px 8px #0a2a3c66;margin:-9px 0 0 -17px;left:calc(10% + var(--at,0)*20%)}
 .dock button:hover{background:#13242e10}
 .dock button[aria-pressed=true]{background:var(--ink);color:#fff}
 @media(max-width:899px){

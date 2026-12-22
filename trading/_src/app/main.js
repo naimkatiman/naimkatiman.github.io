@@ -201,6 +201,17 @@ async function start() {
     };
   }
 
+  // the small tram on the dock is a throttle: slide it and you ride along, which is how phones get the view from behind
+  const grip = $(".line-grip"), slide = (e) => {
+    const b = grip.getBoundingClientRect(), u = ((e.clientX - b.left) / b.width) * 5 - 0.5, i = Math.max(0, Math.min(3, Math.floor(u)));
+    tramTo = u <= 0 ? Math.max(START, stops[0] + (stops[0] - START) * u * 2) : Math.min(END, stops[i] + (stops[i + 1] - stops[i]) * (u - i));
+    drove = true; wheelAt = t + 1e6;
+    if (!ride) depart();
+  };
+  grip.addEventListener("pointerdown", (e) => { grip.setPointerCapture(e.pointerId); slide(e); });
+  grip.addEventListener("pointermove", (e) => { if (grip.hasPointerCapture(e.pointerId)) slide(e); });
+  for (const k of ["pointerup", "pointercancel"]) grip.addEventListener(k, () => { wheelAt = t; });
+
   // ---- hands: drag to turn the island, tap a station to go there
   const ray = new THREE.Raycaster(), m2 = new THREE.Vector2();
   const aim = (e) => { const b = canvas.getBoundingClientRect(); m2.set(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2); ray.setFromCamera(m2, cam); };
