@@ -1,6 +1,7 @@
 // One number runs the light: 1 is noon, 0 is night. In between the sun really sets and the moon rises on the other side.
 import * as THREE from "three";
 import { RAIL_Y, STATIONS } from "./field.js";
+import { RISE_GLSL } from "./rise.js";
 const C = (s) => new THREE.Color(s);
 const mixIn = (stops, k, out) => { const x = k * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(x)); return out.copy(stops[i]).lerp(stops[i + 1], x - i); };
 const NIGHT_TO_DAY = {
@@ -16,7 +17,7 @@ export function lampGround(material, uniforms) {
   material.onBeforeCompile = (s, r) => {
     before?.call(material, s, r);
     Object.assign(s.uniforms, uniforms);
-    if (!s.vertexShader.includes("vLamp")) s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vLamp;").replace("#include <project_vertex>", "#include <project_vertex>\nvec4 lp=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nlp=instanceMatrix*lp;\n#endif\nvLamp=(modelMatrix*lp).xyz;");
+    if (!s.vertexShader.includes("vLamp")) s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vLamp; uniform float uT;\n#ifndef USE_INSTANCING\nattribute float aLayer;\n#endif").replace("#include <begin_vertex>", "#include <begin_vertex>" + RISE_GLSL).replace("#include <project_vertex>", "#include <project_vertex>\nvec4 lp=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nlp=instanceMatrix*lp;\n#endif\nvLamp=(modelMatrix*lp).xyz;");
     s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vLamp; uniform vec4 uLamps[${LAMPS}]; uniform float uGlow;`)
       .replace("#include <opaque_fragment>", `if(uGlow>0.){float lit=0.; for(int i=0;i<${LAMPS};i++){float q=distance(vLamp,uLamps[i].xyz)/uLamps[i].w; lit+=max(0.,1.-q)*max(0.,1.-q);}\noutgoingLight+=(diffuseColor.rgb*vec3(1.5,.74,.3)+vec3(.17,.06,.012))*min(lit,1.1)*uGlow;}\n#include <opaque_fragment>`);
   };

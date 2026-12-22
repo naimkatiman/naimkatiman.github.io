@@ -6,6 +6,7 @@ import { buildScenery } from "./scenery.js";
 import { model, pieces, props } from "./models.js";
 import { idle } from "./stations.js";
 import { lampGround, lampSpots, makeDaylight } from "./daylight.js";
+import { makeRise } from "./rise.js";
 import { makeCoins } from "./coins.js";
 import { PLAYS } from "./play/index.js";
 
@@ -49,7 +50,8 @@ async function start() {
 
   const [all, tram, ...st] = await Promise.all([props(), model("tram"), ...STATIONS.map((s) => model(s.id))]);
   const flat = (k) => pieces(all, k)[0];
-  scene.add(buildRailway({ bridge_arch: flat("bridge_arch") }));
+  const rail = buildRailway({ bridge_arch: flat("bridge_arch") });
+  scene.add(rail);
   const scenery = buildScenery(all);
   scene.add(scenery.group);
   const hit = [];
@@ -77,16 +79,18 @@ async function start() {
   beam.rotation.z = -0.07;
   scene.add(beam);
   const light = makeDaylight({ scene, sun, hemi, water, lamps: lampSpots(st, scenery.lighthouse, scenery.houses), lampMaterials: [...lampMaterials], beam });
-  lampGround(land.material, light.uniforms);
-  scenery.group.traverse((o) => o.isInstancedMesh && !o.material.userData.lamp && ((o.material.userData.lamp = 1), lampGround(o.material, light.uniforms)));
+  const coins = makeCoins();
+  scene.add(coins.mesh);
+  const rise = makeRise({ rail, stations: st.map((m) => m.root), tram: tram.root, coins: coins.mesh, extras: [scenery.pier, scenery.lighthouse], shadow: sun.shadow });
+  const ground3 = { ...light.uniforms, ...rise.uniforms };
+  lampGround(land.material, ground3);
+  scenery.group.traverse((o) => o.isInstancedMesh && !o.material.userData.lamp && ((o.material.userData.lamp = 1), lampGround(o.material, ground3)));
   const dark = matchMedia("(prefers-color-scheme: dark)"), sky = $(".sky");
   light.set(dark.matches, true);
   const setSky = (n) => { light.set(n, still.matches); sky.setAttribute("aria-pressed", String(n)); shadowDirty = 3; };
   sky.setAttribute("aria-pressed", String(dark.matches));
   sky.addEventListener("click", () => setSky(!light.night));
   dark.addEventListener("change", (e) => setSky(e.matches));
-  const coins = makeCoins();
-  scene.add(coins.mesh);
 
   // ---- state
   const START = 0.035, END = stops[4];
@@ -294,9 +298,10 @@ async function start() {
     // let go of the wheel near a station and the tram rolls in
     if (ride && t - wheelAt > 0.22) { const n = nearest(); if (gapTo(n) < 3) { tramTo = stops[n]; if (Math.abs(tramTo - tramAt) * length < 1.6) go(n); } }
     curve.getPointAt(tramAt, pos); curve.getTangentAt(tramAt, tan);
-    tram.root.position.set(pos.x, RAIL_Y + 0.17, pos.z);
+    if (rise.tick(dt)) shadowDirty = 2;
+    tram.root.position.set(pos.x, RAIL_Y + 0.17 + rise.drop, pos.z);
     tram.root.rotation.y = Math.atan2(-tan.z, tan.x);
-    for (const k in tram.parts) if (k.startsWith("wheel")) tram.parts[k].rotation.z -= (speed * dt) / 0.16;
+    for (const k in tram.parts) if (k.startsWith("wheel")) tram.parts[k].rotation.z -= (speed * dt) / 0.15;
     if (motion) {
       scenery.boats.forEach((b, i) => { b.position.y = Math.sin(t * 1.1 + i * 2) * 0.05 - 0.03; b.rotation.z = Math.sin(t * 0.9 + i) * 0.05; });
       st.forEach((m, i) => { const p = plays[m.id]; if (p && (p.touched || i === at)) p.tick(dt, t); else idle[m.id]?.(m, t); });
@@ -340,10 +345,11 @@ async function start() {
   go(h, false);
   Object.assign(now, want);
   if (h >= 0) tramAt = tramTo;
-  else if (!still.matches) { now.r *= 1.35; now.p = 0.5; }
+  else if (!still.matches) { now.r *= 1.35; now.p = 0.5; rise.start(); for (const k of ["pointerdown", "wheel", "keydown"]) addEventListener(k, () => rise.finish(), { capture: true, passive: true }); }
+  if (!rise.on) document.documentElement.classList.add("risen");
   requestAnimationFrame(tick);
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("ready")));
 
   // measured by the release check
-  window.__lab = { put: (k) => { tramTo = tramAt = k; }, ride: (k) => { depart(); drove = true; wheelAt = 1e9; tramTo = tramAt = k; __lab.settle(); }, tram: () => { const v = lab.copy(tram.root.position).setY(RAIL_Y + 1).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H, tramAt * length]; }, rail: (k) => { const v = curve.getPointAt(k, lab).setY(RAIL_Y + 0.4).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, stops, start: START, sky: (n) => { light.set(n, true); shadowDirty = 3; }, screen: (i, name) => { const v = lab.fromArray(spot(i, name)).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, go, step, info: () => ({ sharp, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, median: [...ms].sort((a, b) => a - b)[ms.length >> 1] }), settle: () => { tramAt = tramTo; frame(); Object.assign(now, want, { a: want.a + drag.a, p: want.p + drag.p }); } };
+  window.__lab = { put: (k) => { tramTo = tramAt = k; }, ride: (k) => { depart(); drove = true; wheelAt = 1e9; tramTo = tramAt = k; __lab.settle(); }, tram: () => { const v = lab.copy(tram.root.position).setY(RAIL_Y + 1).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H, tramAt * length]; }, rail: (k) => { const v = curve.getPointAt(k, lab).setY(RAIL_Y + 0.4).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, stops, start: START, sky: (n) => { light.set(n, true); shadowDirty = 3; }, screen: (i, name) => { const v = lab.fromArray(spot(i, name)).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, go, step, info: () => ({ sharp, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, median: [...ms].sort((a, b) => a - b)[ms.length >> 1] }), rise: () => { rise.start(); document.documentElement.classList.remove("risen"); }, settle: () => { rise.finish(); tramAt = tramTo; frame(); Object.assign(now, want, { a: want.a + drag.a, p: want.p + drag.p }); } };
 }

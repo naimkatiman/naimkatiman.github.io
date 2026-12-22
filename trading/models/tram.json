@@ -125,6 +125,7 @@
    0
   ]
  },
+ "format": "normals are int8 (KHR_mesh_quantization, built into three GLTFLoader)",
  "bounds": {
   "min": [
    -1,

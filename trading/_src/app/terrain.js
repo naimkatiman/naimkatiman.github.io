@@ -98,6 +98,7 @@ export function buildLand(g) {
       const tint = new THREE.Color(TINTS[k]), edge = tint.clone().lerp(brown, 0.42), nor = geo.attributes.normal;
       for (let i = 0; i < n; i++) (nor.getY(i) > 0.9 ? tint : edge).toArray(col, i * 3);
       geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+      geo.setAttribute("aLayer", new THREE.BufferAttribute(new Float32Array(n).fill(k), 1));
       caps.push(geo);
     }
   }
