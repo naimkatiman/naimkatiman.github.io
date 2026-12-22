@@ -9,7 +9,7 @@ h1,h2,p,ol{margin:0;padding:0}
 ol{list-style:none}
 .pin{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--mag);color:#fff;font-weight:800;font-size:15px;line-height:1;padding-top:2px}
 .stage{position:relative}
-#world,.pins,.dock,.sky,.x,.tag,.hint,.play,.tomap{display:none}
+#world,.pins,.dock,.sky,.x,.tag,.hint,.play,.tomap,.ear{display:none}
 .title{color:#fff;padding:40px max(20px,5vw) 24px}
 .title h1{font-weight:900;font-size:clamp(40px,6.6vw,92px);line-height:.92;letter-spacing:-.035em}
 .title p{font-size:clamp(16px,1.5vw,20px);font-weight:600;max-width:24em;margin-top:14px;line-height:1.3}
@@ -29,6 +29,10 @@ footer{background:var(--ink);color:#e8f1ee;padding:28px max(20px,5vw);font-size:
 
 /* with the island running */
 .live .sky{display:grid;place-items:center;position:absolute;right:max(16px,3vw);top:max(20px,3vh);width:60px;height:60px;border:0;border-radius:50%;background:none;color:#fff}
+.live .ear{display:grid;place-items:center;position:absolute;right:calc(max(16px,3vw) + 66px);top:max(20px,3vh);width:60px;height:60px;border:0;border-radius:50%;background:none;color:#fff}
+.ear:hover{background:#ffffff26}
+.ear .waves,.ear .mute{transition:opacity .2s}
+.ear[aria-pressed=false] .waves,.ear[aria-pressed=true] .mute{opacity:0}
 .sky:hover{background:#ffffff26}
 .sky svg *{transition:transform .9s cubic-bezier(.3,1.3,.5,1),opacity .4s;transform-origin:24px 24px}
 .night .sky .rays{transform:rotate(70deg) scale(.4);opacity:0}
@@ -78,13 +82,13 @@ footer{background:var(--ink);color:#e8f1ee;padding:28px max(20px,5vw);font-size:
 .live.riding .tomap{display:block;position:absolute;left:max(20px,4vw);top:max(20px,3vh);min-height:48px;padding:0 24px;border:0;border-radius:14px;background:var(--paper);font-weight:800;font-size:17px}
 .line-grip{position:absolute;left:0;right:0;top:-34px;height:38px;cursor:grab;touch-action:none;z-index:1}
 .line-grip:active{cursor:grabbing}
-.live .dock::before,.live .dock::after{content:"";position:absolute;top:-5px;pointer-events:none}
+.live .dock::before,.live .dock::after{content:"";position:absolute;top:-14px;pointer-events:none}
 .live .dock::before{left:10%;right:10%;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--mag) calc(var(--at,0)*25%),#fffdf6 0)}
 .live .dock::after{width:34px;height:22px;border-radius:7px;background:var(--mag);border:3px solid #fff;box-shadow:0 2px 8px #0a2a3c66;margin:-9px 0 0 -17px;left:calc(10% + var(--at,0)*20%)}
 .dock button:hover{background:#13242e10}
 .dock button[aria-pressed=true]{background:var(--ink);color:#fff}
 @media(max-width:899px){
- .live .stops{inset:auto 12px 92px 12px;top:auto;width:auto;transform:none}
+ .live .stops{inset:auto 12px 116px 12px;top:auto;width:auto;transform:none}
  .live .stop{top:auto;bottom:0;transform:translateY(40px)}.live .stop.on{transform:none}
  .live .stop article{padding:16px;gap:10px}
  .live .line{font-size:24px}
@@ -101,7 +105,9 @@ footer{background:var(--ink);color:#e8f1ee;padding:28px max(20px,5vw);font-size:
  .pinlabel b{display:none}
  .live .title{padding:22px 20px 60px;background:linear-gradient(var(--sea) 35%,color-mix(in srgb,var(--sea) 80%,#0000) 62%,color-mix(in srgb,var(--sea) 0%,#0000))}
  .live .sky{top:auto;bottom:104px;right:14px;width:52px;height:52px;background:#13242e99}
+ .live .ear{top:auto;bottom:164px;right:14px;width:52px;height:52px;background:#13242e99}
  .live.focused .sky{bottom:auto;top:12px}
+ .live.focused .ear{bottom:auto;top:12px;right:74px}
  .live .title h1{font-size:clamp(38px,12.2vw,56px);white-space:nowrap}
  .live .title p{font-size:16px;margin-top:8px}
 }

@@ -1,5 +1,6 @@
 // The signal the tram carries: twenty coins of $5. A coin is always in one place, on the crate or in somebody's bin.
 import * as THREE from "three";
+import { sound } from "./sound.js";
 export const COIN = 5, COUNT = 20;
 export function makeCoins() {
   const g = new THREE.CylinderGeometry(0.125, 0.125, 0.046, 20);
@@ -27,7 +28,7 @@ export function makeCoins() {
       moving = false;
       list.forEach((c, i) => {
         if (still) c.k = 1;
-        if (c.k < 1) { moving = true; if (c.wait > 0) c.wait -= dt; else c.k = Math.min(1, c.k + dt / 0.55); }
+        if (c.k < 1) { moving = true; if (c.wait > 0) c.wait -= dt; else { c.k = Math.min(1, c.k + dt / 0.55); if (c.k === 1) sound.coin(c.slot); } }
         const to = places[c.at], from = places[c.from];
         if (!to) return;
         to(c.slot, b);
