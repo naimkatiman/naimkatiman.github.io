@@ -11,6 +11,7 @@ import { lampGround, lampSpots, makeDaylight } from "./daylight.js";
 import { makeRise } from "./rise.js";
 import { sound } from "./sound.js";
 import { makeCoins } from "./coins.js";
+import { makeLens } from "./lens.js";
 import { air, dressLand, under as clouded } from "./ground.js";
 import { makeTicket } from "./ticket.js";
 import { PLAYS } from "./play/index.js";
@@ -33,7 +34,7 @@ async function start() {
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
   renderer.toneMapping = THREE.NoToneMapping;
-  const far = new THREE.Color("#1f8fb6");
+  const lens = makeLens(renderer, cam), far = new THREE.Color("#1f8fb6");
   scene.background = far;
   scene.fog = new THREE.Fog(far, 95, 210);
   const hemi = new THREE.HemisphereLight("#eaf7ff", "#c9a274", 1.55);
@@ -51,6 +52,7 @@ async function start() {
 
   const grid = sampleGrid(), land = buildLand(grid), { sea, uniforms: water, depth, ripple } = buildSea(grid);
   sea.position.y = 0.02;
+  sea.renderOrder = 2;
   scene.add(land, sea);
 
   const [all, tram, ...st] = await Promise.all([props(), model("tram"), ...STATIONS.map((s) => model(s.id))]);
@@ -110,7 +112,7 @@ async function start() {
   const pins = $$(".pinlabel"), stopsUi = $$(".stop"), dock = $$(".dock button[aria-controls]:not(.ticket)");
   let slip = null, dusk = false;
   const want = { x: 0, y: 0, z: 0, r: 60, a: 0, p: 0.8, sx: 0, sy: 0 }, now = { ...want }, drag = { a: 0, p: 0 };
-  let W = 0, H = 0, sharp = Math.min(Math.max(devicePixelRatio, 1.6), small ? 1.75 : 2), beat = 0;
+  let W = 0, H = 0, sharp = Math.min(Math.max(devicePixelRatio, 1.25), 1.5), beat = 0;
 
   // on a phone the machine stands in the middle of whatever the card leaves free, folded or not
   const between = (card) => Math.min(-0.1, Math.max(-0.3, (H - 116 - card) / (2 * H) - 0.445));
@@ -356,9 +358,9 @@ async function start() {
     renderer.setPixelRatio(1); renderer.setSize(w, h, false);
     cam.clearViewOffset(); cam.aspect = w / h; cam.updateProjectionMatrix();
     cam.position.set(0, Math.cos(0.9) * 74, 0.4 + Math.sin(0.9) * 74); cam.lookAt(0, 0, 0.4);
-    renderer.render(scene, cam);
+    lens.render(scene);
     g.drawImage(canvas, 0, 0, w, h);
-    size(); camera(0); renderer.render(scene, cam);
+    size(); camera(0); lens.render(scene);
   }
   slip = makeTicket({
     ids: STATIONS.map((s) => s.id), panels: stopsUi, dock, plays, go, shoot, sound, still,
@@ -372,6 +374,7 @@ async function start() {
   // ---- tick
   const pos = new THREE.Vector3(), tan = new THREE.Vector3(), eye = new THREE.Vector3(), lab = new THREE.Vector3();
   let lift = 0;
+  const near = [0.1, 0.36]; // how far from the focus things stay sharp, and where they are fully soft, as shares of the distance
   function camera(dt) {
     if (ride) frame();
     const k = still.matches ? 1e3 : 2.6;
@@ -388,6 +391,8 @@ async function start() {
     cam.lookAt(now.x, now.y, now.z);
     scene.fog.near = now.r * 0.85; scene.fog.far = now.r * 1.7 + 36; // distance fades, however close you stand
     cam.setViewOffset(W, H, now.sx * W, -now.sy * H, W, H);
+    lens.focus.set(now.r, near[0], near[1]);
+    for (const i of [0, 1]) near[i] = damp(near[i], (at >= 0 ? [0.2, 0.75] : ride ? [0.3, 1] : [0.1, 0.36])[i], still.matches ? 1e3 : 2.6, dt);
   }
   function place(el, v) { v.project(cam); el.style.transform = `translate(${((v.x + 1) / 2) * W}px,${((1 - v.y) / 2) * H}px)`; }
   const coarse = matchMedia("(pointer: coarse)").matches, dockEl = $(".dock");
@@ -458,7 +463,7 @@ async function start() {
     coins.tick(dt, !motion);
     if (coins.moving || play()?.busy) shadowDirty = 2;
     if (shadowDirty > 0) { renderer.shadowMap.needsUpdate = true; shadowDirty--; }
-    renderer.render(scene, cam);
+    lens.render(scene);
   }
   let last = 0;
   const ms = [];
@@ -492,7 +497,10 @@ async function start() {
   if (!rise.on) document.documentElement.classList.add("risen");
   requestAnimationFrame(tick);
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("ready")));
+  // night (or day) is made ready while nothing else happens, so the first dusk does not stutter
+  const calmly = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+  if (!window.__cold) setTimeout(() => calmly(() => { const l = light.local, v = l.visible; l.visible = !v; lens.warm(scene); l.visible = v; }), 4000);
 
   // measured by the release check
-  window.__lab = { sharpen: (n) => { sharp = n; seen = NaN; size(); }, view: () => ({ ...want }), sea: { depth, rings: () => water.uRing.value.filter((q) => q.w > 0 && t - q.z < 4).length, boat: (i) => { const p = fleet.at(i), v = p.clone().setY(0.8).project(cam); return { x: p.x, z: p.z, px: ((v.x + 1) / 2) * W, py: ((1 - v.y) / 2) * H }; }, px: (x, z) => { const v = lab.set(x, 0, z).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; } }, track: () => rail.children.map((o) => (o.visible ? [o.isInstancedMesh ? o.count : o.geometry.drawRange.count, +((o.isInstancedMesh ? o : o.geometry).boundingSphere?.radius ?? 0).toFixed(1)] : [0, 0])), sound, put: (k) => { tramTo = tramAt = k; }, ride: (k) => { depart(); drove = true; wheelAt = 1e9; tramTo = tramAt = k; __lab.settle(); }, tram: () => { const v = lab.copy(tram.root.position).setY(RAIL_Y + 1).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H, tramAt * length]; }, rail: (k) => { const v = curve.getPointAt(k, lab).setY(RAIL_Y + 0.4).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, stops, start: START, sky: (n) => { light.set(n, true); shadowDirty = 3; }, screen: (i, name) => { const v = lab.fromArray(spot(i, name)).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, go, step, info: () => ({ sharp, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, median: [...ms].sort((a, b) => a - b)[ms.length >> 1] }), rise: () => { rise.start(); document.documentElement.classList.remove("risen"); }, settle: () => { rise.finish(); tramAt = tramTo; frame(); Object.assign(now, want, { a: want.a + drag.a, p: want.p + drag.p }); } };
+  window.__lab = { lens, sharpen: (n) => { sharp = n; seen = NaN; size(); }, view: () => ({ ...want }), sea: { depth, rings: () => water.uRing.value.filter((q) => q.w > 0 && t - q.z < 4).length, boat: (i) => { const p = fleet.at(i), v = p.clone().setY(0.8).project(cam); return { x: p.x, z: p.z, px: ((v.x + 1) / 2) * W, py: ((1 - v.y) / 2) * H }; }, px: (x, z) => { const v = lab.set(x, 0, z).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; } }, track: () => rail.children.map((o) => (o.visible ? [o.isInstancedMesh ? o.count : o.geometry.drawRange.count, +((o.isInstancedMesh ? o : o.geometry).boundingSphere?.radius ?? 0).toFixed(1)] : [0, 0])), sound, put: (k) => { tramTo = tramAt = k; }, ride: (k) => { depart(); drove = true; wheelAt = 1e9; tramTo = tramAt = k; __lab.settle(); }, tram: () => { const v = lab.copy(tram.root.position).setY(RAIL_Y + 1).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H, tramAt * length]; }, rail: (k) => { const v = curve.getPointAt(k, lab).setY(RAIL_Y + 0.4).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, stops, start: START, sky: (n) => { light.set(n, true); shadowDirty = 3; }, screen: (i, name) => { const v = lab.fromArray(spot(i, name)).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, go, step, info: () => ({ sharp, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, median: [...ms].sort((a, b) => a - b)[ms.length >> 1] }), rise: () => { rise.start(); document.documentElement.classList.remove("risen"); }, settle: () => { rise.finish(); tramAt = tramTo; frame(); Object.assign(now, want, { a: want.a + drag.a, p: want.p + drag.p }); } };
 }

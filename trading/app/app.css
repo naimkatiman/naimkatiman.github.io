@@ -229,7 +229,7 @@ footer{background:var(--ink);color:#e8f1ee;padding:28px max(20px,5vw);font-size:
 /* The tram's dollar tag has nothing to say here and would sit on top of a call. */
 .stage:has(#audit.on) .tag{display:none}
 
-@media(min-width:900px){#audit .big b{font-size:52px}#audit .big{gap:10px}#audit .side{white-space:nowrap}}
+@media(min-width:900px){#audit .big b{font-size:46px}#audit .big{gap:10px}#audit .side{white-space:nowrap}}
 
 /* Mini Bloomberg: the market you press */
 #look .big{display:flex;align-items:flex-end;gap:10px;line-height:1.12;font-size:16px}
@@ -268,6 +268,10 @@ footer{background:var(--ink);color:#e8f1ee;padding:28px max(20px,5vw);font-size:
  #look .shake{min-height:44px}
  #look .eg{display:block;line-height:1.2}
 }
+
+#look .big b{flex:none}
+@media(min-width:900px){#look .big b{font-size:46px}}
+@media(max-width:380px){#look .big b{font-size:44px}}
 
 /* Holy Grail: each time you try leaves its result standing above the slider */
 #replay .big{display:flex;align-items:center;gap:12px;min-height:58px}
@@ -334,3 +338,6 @@ footer{background:var(--ink);color:#e8f1ee;padding:28px max(20px,5vw);font-size:
 }
 /* The coins' $100 tag belongs to the cost station. Beside the teal cab it reads as that cab's price, and it would be wrong. */
 .stage:has(#test.on) .tag{visibility:hidden}
+
+#test .big b{flex:none}
+@media(min-width:900px){#test .big:not(.ask) b{font-size:47px}}

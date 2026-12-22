@@ -35,3 +35,7 @@
  #look .shake{min-height:44px}
  #look .eg{display:block;line-height:1.2}
 }
+
+#look .big b{flex:none}
+@media(min-width:900px){#look .big b{font-size:46px}}
+@media(max-width:380px){#look .big b{font-size:44px}}

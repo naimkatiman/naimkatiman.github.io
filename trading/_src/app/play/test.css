@@ -38,3 +38,6 @@
 }
 /* The coins' $100 tag belongs to the cost station. Beside the teal cab it reads as that cab's price, and it would be wrong. */
 .stage:has(#test.on) .tag{visibility:hidden}
+
+#test .big b{flex:none}
+@media(min-width:900px){#test .big:not(.ask) b{font-size:47px}}
