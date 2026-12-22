@@ -9,6 +9,7 @@ import { lampGround, lampSpots, makeDaylight } from "./daylight.js";
 import { makeRise } from "./rise.js";
 import { sound } from "./sound.js";
 import { makeCoins } from "./coins.js";
+import { makeTicket } from "./ticket.js";
 import { PLAYS } from "./play/index.js";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -99,7 +100,8 @@ async function start() {
   const START = 0.035, END = stops[4];
   let ride = false, drove = false, wheelAt = -1e9;
   let at = -1, tramAt = START, tramTo = START, speed = 0, live = true, shadowDirty = 3, t = 0;
-  const pins = $$(".pinlabel"), stopsUi = $$(".stop"), dock = $$(".dock button");
+  const pins = $$(".pinlabel"), stopsUi = $$(".stop"), dock = $$(".dock button[aria-controls]:not(.ticket)");
+  let slip = null, dusk = false;
   const want = { x: 0, y: 0, z: 0, r: 60, a: 0, p: 0.8, sx: 0, sy: 0 }, now = { ...want }, drag = { a: 0, p: 0 };
   let W = 0, H = 0, sharp = Math.min(Math.max(devicePixelRatio, 1.6), small ? 1.75 : 2), beat = 0;
 
@@ -111,7 +113,7 @@ async function start() {
       Object.assign(want, { x: pos.x + tan.x * (tall ? 0.4 : 1.6), y: RAIL_Y + 1.1, z: pos.z + tan.z * (tall ? 0.4 : 1.6), r: tall ? 21 : 14, a: (tall ? 0.8 : 0.6) * Math.atan2(-tan.x, -tan.z), p: 1.1, sx: 0, sy: 0.02 });
       return;
     }
-    if (at < 0) Object.assign(want, tall ? { x: 0, y: 0, z: 0.6, r: Math.max(124, 58 / (W / H)), a: -1.3, p: 0.62, sx: 0.015, sy: -0.055 } : { x: 0, y: 0, z: 0.4, r: Math.max(72, 116 / (W / H)), a: 0, p: 0.9, sx: 0, sy: 0.055 });
+    if (at < 0) Object.assign(want, tall ? { x: 0, y: 0, z: 0.6, r: Math.max(124, 58 / (W / H)), a: -1.3, p: 0.62, sx: 0.015, sy: -0.055 } : { x: 0, y: 0, z: 0.4, r: Math.max(72, 116 / (W / H)), a: 0, p: 0.9, sx: 0, sy: 0.055 }, slip?.open && (tall ? { r: Math.max(96, 46 / (W / H)), sy: -0.24 } : { r: Math.max(92, 148 / (W / H)), sx: 0.15, sy: 0.02 }));
     else {
       const s = STATIONS[at];
       Object.assign(want, { x: s.x, y: RAIL_Y + 1.35, z: s.z + 0.9, r: tall ? 23 : 15.5, a: [0.42, -0.32, 0.3, PLAYS.replay ? 0.12 : -0.36, PLAYS.audit ? -0.12 : -0.42][at], p: 1.05, sx: wide ? -0.17 : 0, sy: wide ? 0.02 : -0.23 });
@@ -139,6 +141,7 @@ async function start() {
 
   function setRide(on) { ride = on; document.documentElement.classList.toggle("riding", on); }
   function go(i, push = true) {
+    slip?.close();
     setRide(false);
     at = i;
     drag.a = drag.p = 0;
@@ -155,7 +158,8 @@ async function start() {
   $$("[data-back]").forEach((b) => b.addEventListener("click", () => { const f = at; go(-1); dock[f]?.focus(); }));
   addEventListener("keydown", (e) => {
     if (e.key !== "Escape" && e.target.closest("input,textarea")) return;
-    if (e.key === "Escape" && (at >= 0 || ride)) go(-1);
+    if (e.key === "Escape" && slip.open) slip.close(true);
+    else if (e.key === "Escape" && (at >= 0 || ride)) go(-1);
     else if (e.key === "ArrowRight") go(Math.min(4, at + 1));
     else if (e.key === "ArrowLeft") go(Math.max(-1, at - 1));
   });
@@ -245,6 +249,24 @@ async function start() {
   canvas.addEventListener("pointerup", drop);
   canvas.addEventListener("pointercancel", drop);
 
+  // ---- the ticket. A full one ends the visit: night falls and the tram runs the whole line past all five lit stations.
+  function shoot(g, w, h) {
+    renderer.setPixelRatio(1); renderer.setSize(w, h, false);
+    cam.clearViewOffset(); cam.aspect = w / h; cam.updateProjectionMatrix();
+    cam.position.set(0, Math.cos(0.9) * 74, 0.4 + Math.sin(0.9) * 74); cam.lookAt(0, 0, 0.4);
+    renderer.render(scene, cam);
+    g.drawImage(canvas, 0, 0, w, h);
+    size(); camera(0); renderer.render(scene, cam);
+  }
+  slip = makeTicket({
+    ids: STATIONS.map((s) => s.id), panels: stopsUi, dock, plays, go, shoot, sound, still,
+    opened(open, full) {
+      frame();
+      if (open && full) { if (!light.night) { dusk = true; setSky(true); } tramTo = tramAt > (START + END) / 2 ? START : END; sound.bell(); }
+      else if (!open && dusk) { dusk = false; setSky(false); }
+    },
+  });
+
   // ---- tick
   const pos = new THREE.Vector3(), tan = new THREE.Vector3(), eye = new THREE.Vector3(), lab = new THREE.Vector3();
   let lift = 0;
@@ -319,6 +341,7 @@ async function start() {
     { const s = at >= 0 ? STATIONS[at] : null; if (s) light.local.position.set(s.x + 1.2, RAIL_Y + 3.4, s.z + 3.2); else light.local.position.set(pos.x, RAIL_Y + 2.2, pos.z); }
     camera(dt);
     labels();
+    slip.tick(dt);
     coins.tick(dt, !motion);
     if (coins.moving || play()?.busy) shadowDirty = 2;
     if (shadowDirty > 0) { renderer.shadowMap.needsUpdate = true; shadowDirty--; }

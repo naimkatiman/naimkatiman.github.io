@@ -2,9 +2,21 @@
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("button[data-copy]");
   if (!b) return;
+  const label = (b.dataset.label ||= b.textContent);
   try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; }
   catch (_) { b.textContent = "Select it"; }
-  setTimeout(() => { b.textContent = "Copy"; }, 1600);
+  setTimeout(() => { b.textContent = label; delete b.dataset.label; }, 1600);
+});
+
+// A phone cannot run a start command, so it hands it over: the share sheet, or a mail to yourself.
+document.addEventListener("click", async (e) => {
+  const text = e.target.closest("button[data-send]")?.dataset.send;
+  if (!text) return;
+  if (navigator.share) {
+    try { await navigator.share({ title: "Open source trading lab", text }); return; }
+    catch (err) { if (err.name === "AbortError") return; }
+  }
+  location.href = `mailto:?subject=${encodeURIComponent("Run this on my computer")}&body=${encodeURIComponent(text)}`;
 });
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
