@@ -110,23 +110,23 @@ footer a{text-decoration-color:var(--mag)}
 <script>
 {
 const T=[
- {id:"mb",n:1,name:"Mini Bloomberg",tag:"Market terminal",job:"See the whole market at a glance.",
+ {id:"mb",page:"mini-bloomberg/",n:1,name:"Mini Bloomberg",tag:"Market terminal",job:"See the whole market at a glance.",
   detail:"A 3D market map, US yield curve, world sessions and Bursa Malaysia, driven by typed commands like show me banks or tour. Live prices from free public sources, demo data when a source is down.",
   cmd:"npx github:naimkatiman/mini-bloomberg",note:"Needs Node.js 20 or newer.",
-  links:[["Code","https://github.com/naimkatiman/mini-bloomberg"],["Try it in your browser","https://naimkatiman.github.io/mini-bloomberg/"]],step:"Look",stepd:"Spot what moved and why."},
- {id:"mhf",n:2,name:"Mini Hedge Fund",tag:"Paper-trading fund",job:"Find out whether a simple strategy beats buy-and-hold on today's prices.",
+  links:[["Code","https://github.com/naimkatiman/mini-bloomberg"],["Try it in your browser","https://naimkatiman.github.io/mini-bloomberg/","/mini-bloomberg/"]],step:"Look",stepd:"Spot what moved and why."},
+ {id:"mhf",page:"mini-hedge-fund/",n:2,name:"Mini Hedge Fund",tag:"Paper-trading fund",job:"Find out whether a simple strategy beats buy-and-hold on today's prices.",
   detail:"Trend and mean-reversion strategies trade $10,000 of paper money on live Bitcoin, Ether, Solana and gold prices, with fees and slippage always charged. Replays from 6 days to 1.5 years give an answer in seconds.",
   cmd:"git clone https://github.com/naimkatiman/mini-hedge-fund\ncd mini-hedge-fund && python3 fund.py",note:"Needs Python 3.10 or newer, nothing else. On Windows type py instead of python3.",
   links:[["Code","https://github.com/naimkatiman/mini-hedge-fund"]],step:"Test",stepd:"Try the idea on paper money first."},
- {id:"tr",n:3,name:"TradingRail",tag:"Cost checker, CI gate and MCP server",job:"Check whether a signal feed still makes money after spread, slippage and delay.",
+ {id:"tr",page:"tradingrail/",n:3,name:"TradingRail",tag:"Cost checker, CI gate and MCP server",job:"Check whether a signal feed still makes money after spread, slippage and delay.",
   detail:"Replays signals, measures what your broker actually quoted, and fails a CI build when a strategy loses after costs. AI agents can call the same checks over MCP. Runs locally and places no orders.",
   cmd:"npx -y github:naimkatiman/tradingrail audit --demo XAUUSD --format text",note:"Needs Node.js 22 or newer.",
   links:[["Code","https://github.com/naimkatiman/tradingrail"],["tradingrail.com","https://tradingrail.com/"]],step:"Check costs",stepd:"See what spread and slippage take."},
- {id:"hg",n:4,name:"Holy Grail",tag:"Browser workbench",job:"Replay published signals at the price you could actually act on.",
+ {id:"hg",page:"holygrail/",n:4,name:"Holy Grail",tag:"Browser workbench",job:"Replay published signals at the price you could actually act on.",
   detail:"Five tools in one browser app: SignalProof, Strategy Lab, TraderDNA, CopyRisk and MarketReplay. Drop in candles and a signal CSV or Telegram export. No login, no broker connection, no orders.",
   cmd:"git clone https://github.com/naimkatiman/holygrail\ncd holygrail && npm start",note:"Needs Node.js 22.13 or newer. Opens on port 4173.",
   links:[["Code","https://github.com/naimkatiman/holygrail"],["Open it in your browser","https://naimkatiman.github.io/holygrail/"]],step:"Replay",stepd:"Inspect each call at its recorded time."},
- {id:"tc",n:5,name:"TradeClaw",tag:"Signal channel auditor",job:"Audit a Telegram signal channel before you pay for it.",
+ {id:"tc",page:"tradeclaw/",n:5,name:"TradeClaw",tag:"Signal channel auditor",job:"Audit a Telegram signal channel before you pay for it.",
   detail:"Shows what the calls look like as posted against what a follower filling 60 seconds later gets, after costs. Flags missing stops, late entries, edited calls and deleted posts. Nothing is uploaded.",
   cmd:"git clone https://github.com/naimkatiman/tradeclaw\nnode tradeclaw/packages/signal-audit/bin/audit.mjs --demo",note:"Needs Node.js. Swap --demo for your channel's export file.",
   links:[["Code","https://github.com/naimkatiman/tradeclaw"],["tradeclaw.win","https://tradeclaw.win/"]],step:"Audit",stepd:"Hold the channel to the same standard."}
@@ -134,13 +134,15 @@ const T=[
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 document.getElementById("cards").innerHTML=T.map(t=>`
 <article class="card${t.soon?" soon":""}" id="${t.id}">
- <div class="top"><span class="pin">${t.n}</span><div><h3>${esc(t.name)}</h3><div class="tag">${esc(t.tag)}</div></div></div>
+ <div class="top"><span class="pin">${t.n}</span><div><h3><a href="${t.page}">${esc(t.name)}</a></h3><div class="tag">${esc(t.tag)}</div></div></div>
  <p class="job">${esc(t.job)}</p>
  <p class="detail">${esc(t.detail)}</p>
  <div class="cmd"><pre>${esc(t.cmd)}</pre>${t.soon?"":`<button type="button" data-cmd="${esc(t.cmd)}" aria-label="Copy the ${esc(t.name)} command">Copy</button>`}</div>
  <p class="note">${esc(t.note)}</p>
- ${t.links.length?`<div class="links">${t.links.map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("")}</div>`:""}
+ ${t.links.length?`<div class="links"><a href="${t.page}">How it works</a>${t.links.map(([l,u,probe])=>`<a href="${esc(u)}" target="_blank" rel="noopener"${probe?` data-probe="${esc(probe)}" hidden`:""}>${esc(l)}</a>`).join("")}</div>`:""}
 </article>`).join("");
+/* a demo that waits on a repo setting shows its link only once it answers */
+for(const a of document.querySelectorAll("a[data-probe]"))fetch(a.dataset.probe,{method:"HEAD",cache:"no-store"}).then(r=>{if(r.ok)a.hidden=false}).catch(()=>{});
 document.getElementById("steps").innerHTML=T.map(t=>`<li><a href="#${t.id}"><b>${esc(t.step)}</b></a><span>${esc(t.name)}${t.soon?" (soon)":""}. ${esc(t.stepd)}</span></li>`).join("");
 document.getElementById("cards").addEventListener("click",async e=>{
  const b=e.target.closest("button[data-cmd]");if(!b)return;

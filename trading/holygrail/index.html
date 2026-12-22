@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holy Grail: replay trading signals at the price you could act on</title>
+<meta name="description" content="A browser workbench with five tools: SignalProof, Strategy Lab, TraderDNA, CopyRisk and MarketReplay. Replay time-stamped signals after costs. No login, no broker connection, no orders.">
+<link rel="canonical" href="https://naimkatiman.github.io/trading/holygrail/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Open source trading lab">
+<meta property="og:title" content="Holy Grail: replay trading signals at the price you could act on">
+<meta property="og:description" content="A browser workbench with five tools: SignalProof, Strategy Lab, TraderDNA, CopyRisk and MarketReplay. Replay time-stamped signals after costs. No login, no broker connection, no orders.">
+<meta property="og:url" content="https://naimkatiman.github.io/trading/holygrail/">
+<meta property="og:image" content="https://naimkatiman.github.io/trading/holygrail/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/tool.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Holy Grail","description":"A browser workbench with five tools: SignalProof, Strategy Lab, TraderDNA, CopyRisk and MarketReplay. Replay time-stamped signals after costs. No login, no broker connection, no orders.","url":"https://naimkatiman.github.io/trading/holygrail/","applicationCategory":"FinanceApplication","operatingSystem":"Windows, macOS, Linux","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Naim Katiman","url":"https://github.com/naimkatiman"},"sameAs":["https://github.com/naimkatiman/holygrail"]}</script>
+</head>
+<body>
+<a class="skip" href="#start">Skip to the start command</a>
+<nav class="route" aria-label="The five tools">
+ <div class="wrap">
+  <a class="home" href="../">Open source trading lab</a>
+  <ol><li><a href="../mini-bloomberg/"><span class="pin">1</span><span class="lbl">Mini Bloomberg</span></a></li><li><a href="../mini-hedge-fund/"><span class="pin">2</span><span class="lbl">Mini Hedge Fund</span></a></li><li><a href="../tradingrail/"><span class="pin">3</span><span class="lbl">TradingRail</span></a></li><li><a href="../holygrail/" aria-current="page"><span class="pin">4</span><span class="lbl">Holy Grail</span></a></li><li><a href="../tradeclaw/"><span class="pin">5</span><span class="lbl">TradeClaw</span></a></li></ol>
+ </div>
+</nav>
+
+<header class="hero band">
+ <div class="wrap grid">
+  <div class="legend">
+   <p class="tag"><span class="pin">4</span><span>Holy Grail<span class="sep" aria-hidden="true">·</span>Browser workbench</span></p>
+   <h1>Replay published signals at the price you could actually act on.</h1>
+   <p class="lede">Would a published trade have worked at the price available when you could act? Holy Grail replays time-stamped signals against a price history so you can see the cost of execution and inspect each trade at its recorded time. No login, no broker connection, no orders.</p>
+   <div class="actions"><a class="btn primary" href="https://naimkatiman.github.io/holygrail/">Open Holy Grail in your browser</a><a class="btn" href="https://github.com/naimkatiman/holygrail">View the code on GitHub</a></div>
+   <ul class="facts"><li>Free and MIT licensed</li><li>No API key or account</li><li>Runs on your machine</li></ul>
+  </div>
+  <div class="media"><figure><img class="shot" src="signalproof.webp" width="1440" height="960" alt="SignalProof on synthetic gold data: +57.35R before costs becomes +44.75R after 12.60R of costs" fetchpriority="high"><figcaption>SignalProof on the synthetic gold example: 22% of the gross result goes to costs.</figcaption></figure></div>
+ </div>
+</header>
+
+<main>
+<section class="band start" id="start" aria-labelledby="start-h">
+ <div class="wrap">
+  <h2 id="start-h">Start it with one command</h2>
+  <div class="cmd"><pre><code>git clone https://github.com/naimkatiman/holygrail
+cd holygrail &amp;&amp; npm start</code></pre><button type="button" data-copy="git clone https://github.com/naimkatiman/holygrail
+cd holygrail &amp;&amp; npm start" aria-label="Copy the Holy Grail start command">Copy</button></div>
+  <p class="note">Needs Node.js 22.13 or newer, no package installs. Opens on http://127.0.0.1:4173.</p>
+ </div>
+</section>
+
+<section class="band" aria-labelledby="get-h">
+ <div class="wrap">
+  <h2 id="get-h">What you get</h2>
+  <ul class="feats"><li><h3>Try 2x spread and slippage</h3><p>One click doubles the costs and shows the result next to the original, signal by signal.</p></li><li><h3>Reproducible reports</h3><p>Save a PNG to share or a JSON with a fingerprint that the command line can verify later.</p></li><li><h3>Check public records</h3><p>Re-check published signal archives, including TradeClaw&#39;s, against their own claimed results.</p></li><li><h3>Works offline</h3><p>Download one self-contained HTML file, or use Lite mode on machines without WebGL.</p></li></ul>
+  
+ </div>
+</section>
+
+<section class="band" aria-labelledby="proof-h"><div class="wrap"><h2 id="proof-h">Five tools, one workbench</h2><div class="table"><table><thead><tr><th scope="col">Tool</th><th scope="col">What it answers</th><th scope="col">What to bring</th></tr></thead><tbody><tr><th scope="row">SignalProof</th><td>Which signals had an entry after publication?</td><td>Candles or ticks plus a signal CSV or Telegram JSON</td></tr><tr><th scope="row">Strategy Lab</th><td>Do results hold up in a later period, after costs?</td><td>Candles, or prices with your own signals</td></tr><tr><th scope="row">TraderDNA</th><td>How often did size go up after a loss?</td><td>Completed trades as CSV or an MT5 report</td></tr><tr><th scope="row">CopyRisk</th><td>Did the closed balance hide open losses?</td><td>Equity, balance and cash flows</td></tr><tr><th scope="row">MarketReplay</th><td>What would I do before the next bar?</td><td>Candle or tick history</td></tr></tbody></table></div></div></section>
+
+<section class="band limits" aria-labelledby="lim-h">
+ <div class="wrap">
+  <h2 id="lim-h">What it does not do</h2>
+  <ul><li>The included examples use artificial price paths.</li><li>A sum of R is not an account return, and not every cost is modeled.</li><li>Holy Grail is the original 21-version workbench. Its command-line and agent tools continue in TradingRail.</li></ul>
+ </div>
+</section>
+
+<section class="band next" aria-labelledby="next-h">
+ <div class="wrap">
+  <h2 id="next-h">Next on the route</h2>
+  <a class="nextcard" href="../tradeclaw/"><span class="pin">5</span><span><b>TradeClaw</b><span>Audit a Telegram signal channel before you pay for it.</span></span></a>
+  <p><a href="../">See all five tools on one page</a></p>
+ </div>
+</section>
+</main>
+
+<footer class="band">
+ <div class="wrap">
+  <p>Research and education software. Results are modeled on public prices, not broker fills, and nothing here is financial advice.</p>
+  <p>Built by <a href="https://github.com/naimkatiman">Naim Katiman</a> in Kuala Lumpur<span class="sep" aria-hidden="true">·</span><a href="https://github.com/naimkatiman/holygrail">Holy Grail on GitHub</a><span class="sep" aria-hidden="true">·</span><a href="https://github.com/naimkatiman/holygrail/issues">Report a problem</a></p>
+ </div>
+</footer>
+<script src="../assets/tool.js" defer></script>
+</body>
+</html>
