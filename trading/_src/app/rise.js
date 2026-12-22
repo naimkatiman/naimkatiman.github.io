@@ -17,6 +17,7 @@ export const RISE_GLSL = `
 export function makeRise({ rail, stations, tram, coins, extras, shadow }) {
   const uniforms = { uT: { value: 99 } }, full = new Map();
   for (const o of rail.children) full.set(o, o.isInstancedMesh ? o.count : o.geometry.attributes.position.count);
+  for (const o of rail.children) if (o.isInstancedMesh) o.computeBoundingSphere(); // measured while whole: three keeps the first answer, and an empty track would stay culled for good
   const arches = rail.children.filter((o) => o.isInstancedMesh)[1], sizes = extras.map((o) => o.scale.x);
   let t = DONE, on = false;
   function pose() {

@@ -1,3 +1,4 @@
 // Every station you can work with your hands.
 import { costPlay } from "./cost.js";
-export const PLAYS = { cost: costPlay };
+import { lookPlay } from "./look.js";
+export const PLAYS = { cost: costPlay, look: lookPlay };
