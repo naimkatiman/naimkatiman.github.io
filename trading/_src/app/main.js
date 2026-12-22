@@ -114,7 +114,7 @@ async function start() {
     if (at < 0) Object.assign(want, tall ? { x: 0, y: 0, z: 0.6, r: Math.max(124, 58 / (W / H)), a: -1.3, p: 0.62, sx: 0.015, sy: -0.055 } : { x: 0, y: 0, z: 0.4, r: Math.max(72, 116 / (W / H)), a: 0, p: 0.9, sx: 0, sy: 0.055 });
     else {
       const s = STATIONS[at];
-      Object.assign(want, { x: s.x, y: RAIL_Y + 1.35, z: s.z + 0.9, r: tall ? 23 : 15.5, a: [0.42, -0.32, 0.3, -0.36, -0.42][at], p: 1.05, sx: wide ? -0.17 : 0, sy: wide ? 0.02 : -0.2 });
+      Object.assign(want, { x: s.x, y: RAIL_Y + 1.35, z: s.z + 0.9, r: tall ? 23 : 15.5, a: [0.42, -0.32, 0.3, PLAYS.replay ? 0.12 : -0.36, PLAYS.audit ? -0.12 : -0.42][at], p: 1.05, sx: wide ? -0.17 : 0, sy: wide ? 0.02 : -0.2 });
     }
   }
   function size() {
@@ -129,7 +129,7 @@ async function start() {
 
   // ---- what each station lets you do
   const tag = $(".tag"), hint = $(".hint"), plays = {};
-  const worth = (n) => { tag.firstChild.textContent = (n < 0 ? "-$" : "$") + Math.abs(n); tag.lastChild.textContent = "after costs"; tag.classList.toggle("lost", n <= 0); };
+  const worth = (n, plus = "") => { tag.firstChild.textContent = (n < 0 ? "-$" : plus + "$") + Math.abs(n); tag.lastChild.textContent = "after costs"; tag.classList.toggle("lost", n <= 0); };
   const cargo = tram.parts.cargo;
   coins.places.crate = (n, v) => cargo.localToWorld(v.set(((n >> 2) % 5 === 4 ? 0 : (n & 1) ? 0.14 : -0.14), 0.62 + (n >> 2) * 0.047, (n & 2) ? 0.14 : -0.14));
   const spot = (i, name) => { const a = st[i].anchors[name] || [0, 2, 0]; return [STATIONS[i].x + a[0], RAIL_Y + a[1], STATIONS[i].z + a[2]]; };
@@ -145,7 +145,7 @@ async function start() {
     document.documentElement.classList.toggle("focused", i >= 0);
     stopsUi.forEach((e, k) => { e.classList.toggle("on", k === i); e.inert = k !== i; });
     dock.forEach((e, k) => e.setAttribute("aria-pressed", String(k === i)));
-    if (i >= 0) tramTo = stops[i];
+    if (i >= 0) tramTo = stops[i] + (play()?.park || 0) / length; // a machine may need the tram to stand clear of its handle
     if (push) history.replaceState(null, "", i < 0 ? location.pathname : "#" + STATIONS[i].id);
     frame();
     play()?.enter?.();
@@ -154,7 +154,7 @@ async function start() {
   pins.forEach((b, i) => b.addEventListener("click", () => go(i)));
   $$("[data-back]").forEach((b) => b.addEventListener("click", () => { const f = at; go(-1); dock[f]?.focus(); }));
   addEventListener("keydown", (e) => {
-    if (e.target.closest("input,textarea")) return;
+    if (e.key !== "Escape" && e.target.closest("input,textarea")) return;
     if (e.key === "Escape" && (at >= 0 || ride)) go(-1);
     else if (e.key === "ArrowRight") go(Math.min(4, at + 1));
     else if (e.key === "ArrowLeft") go(Math.max(-1, at - 1));
@@ -226,8 +226,10 @@ async function start() {
   const pick = (e) => { const b = canvas.getBoundingClientRect(); m2.set(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2); ray.setFromCamera(m2, cam); return ray.intersectObjects(hit)[0]?.object.userData.stop; };
   let grab = null, hover = -1;
   canvas.addEventListener("touchstart", (e) => { if (grab?.hand) e.preventDefault(); }, { passive: false });
-  canvas.addEventListener("pointerdown", (e) => { const o = reach(e); grab = { hand: o && (o === tramBox ? holdTram(e) : play().grab(o, e)), x: e.clientX, y: e.clientY, a: drag.a, p: drag.p, moved: false }; canvas.setPointerCapture(e.pointerId); });
+  const other = (e) => grab && grab.id !== e.pointerId && canvas.hasPointerCapture(grab.id); // a second finger must not steal or drop what the first one holds
+  canvas.addEventListener("pointerdown", (e) => { if (other(e)) return; const o = reach(e); grab = { id: e.pointerId, hand: o && (o === tramBox ? holdTram(e) : play().grab(o, e)), x: e.clientX, y: e.clientY, a: drag.a, p: drag.p, moved: false }; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener("pointermove", (e) => {
+    if (other(e)) return;
     if (!grab && reach(e)) { canvas.style.cursor = "grab"; return; }
     if (!grab) { hover = pick(e) ?? -1; canvas.style.cursor = hover >= 0 ? "pointer" : "grab"; return; }
     const dx = e.clientX - grab.x, dy = e.clientY - grab.y;
@@ -239,7 +241,7 @@ async function start() {
     drag.a = Math.max(-lim, Math.min(lim, grab.a - dx * 0.0042));
     drag.p = Math.max(-0.45, Math.min(0.35, grab.p - dy * 0.003));
   });
-  const drop = (e) => { if (grab?.hand) grab.hand.end?.(e, grab.moved); else if (grab && !grab.moved && e.type === "pointerup") { const i = pick(e); if (i !== undefined && i !== at) go(i); } grab = null; };
+  const drop = (e) => { if (other(e)) return; if (grab?.hand) grab.hand.end?.(e, grab.moved); else if (grab && !grab.moved && e.type === "pointerup") { const i = pick(e); if (i !== undefined && i !== at) go(i); } grab = null; };
   canvas.addEventListener("pointerup", drop);
   canvas.addEventListener("pointercancel", drop);
 
@@ -273,8 +275,9 @@ async function start() {
   function labels() {
     onDock();
     tram.root.updateMatrixWorld();
-    place(tag, coins.places.crate(16, lab).setY(lab.y + 0.42));
-    const p = play(), show = at < 0 ? !drove && !ride : p && !p.touched && Math.abs(tramTo - tramAt) * length < 0.6;
+    if (!play()?.tag?.(lab)) coins.places.crate(16, lab).y += 0.42;
+    place(tag, lab);
+    const p = play(), show = at < 0 ? !drove && !ride : p && !p.touched && (p.early || Math.abs(tramTo - tramAt) * length < 0.6);
     hint.classList.toggle("on", !!show);
     if (show && at < 0) {
       hint.dataset.text = coarse ? "Slide the tram" : "Scroll to ride";
@@ -355,5 +358,5 @@ async function start() {
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("ready")));
 
   // measured by the release check
-  window.__lab = { sound, put: (k) => { tramTo = tramAt = k; }, ride: (k) => { depart(); drove = true; wheelAt = 1e9; tramTo = tramAt = k; __lab.settle(); }, tram: () => { const v = lab.copy(tram.root.position).setY(RAIL_Y + 1).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H, tramAt * length]; }, rail: (k) => { const v = curve.getPointAt(k, lab).setY(RAIL_Y + 0.4).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, stops, start: START, sky: (n) => { light.set(n, true); shadowDirty = 3; }, screen: (i, name) => { const v = lab.fromArray(spot(i, name)).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, go, step, info: () => ({ sharp, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, median: [...ms].sort((a, b) => a - b)[ms.length >> 1] }), rise: () => { rise.start(); document.documentElement.classList.remove("risen"); }, settle: () => { rise.finish(); tramAt = tramTo; frame(); Object.assign(now, want, { a: want.a + drag.a, p: want.p + drag.p }); } };
+  window.__lab = { track: () => rail.children.map((o) => (o.visible ? [o.isInstancedMesh ? o.count : o.geometry.drawRange.count, +((o.isInstancedMesh ? o : o.geometry).boundingSphere?.radius ?? 0).toFixed(1)] : [0, 0])), sound, put: (k) => { tramTo = tramAt = k; }, ride: (k) => { depart(); drove = true; wheelAt = 1e9; tramTo = tramAt = k; __lab.settle(); }, tram: () => { const v = lab.copy(tram.root.position).setY(RAIL_Y + 1).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H, tramAt * length]; }, rail: (k) => { const v = curve.getPointAt(k, lab).setY(RAIL_Y + 0.4).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, stops, start: START, sky: (n) => { light.set(n, true); shadowDirty = 3; }, screen: (i, name) => { const v = lab.fromArray(spot(i, name)).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, go, step, info: () => ({ sharp, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, median: [...ms].sort((a, b) => a - b)[ms.length >> 1] }), rise: () => { rise.start(); document.documentElement.classList.remove("risen"); }, settle: () => { rise.finish(); tramAt = tramTo; frame(); Object.assign(now, want, { a: want.a + drag.a, p: want.p + drag.p }); } };
 }

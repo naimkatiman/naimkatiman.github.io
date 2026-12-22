@@ -52,6 +52,6 @@ export const idle = {
     const a = ["spread", "slippage", "delay"].map((k, i) => { const v = 0.5 + 0.5 * Math.sin(t * 0.5 + i * 1.3); rig.cost.lever(m, k, (v - 0.5) * 0.7); return v; });
     rig.cost.needle(m, (a[0] + a[1] + a[2]) / 3);
   },
-  replay: (m, t) => rig.replay(m, -t * 0.3),
+  replay(m, t) { const was = m.idleAt ?? t; m.idleAt = t; rig.replay(m, (m.parts.arm?.rotation.y ?? 0) - Math.min(0.05, t - was) * 0.3); }, // goes on from where the arm stands
   audit: (m, t) => rig.audit(m, 0.35 + Math.sin(t * 0.35) * 0.95, 0.95 + Math.sin(t * 0.8) * 0.25, 0.5 + 0.5 * Math.sin(t * 0.8 + 1)),
 };

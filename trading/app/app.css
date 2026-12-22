@@ -116,3 +116,41 @@ footer{background:var(--ink);color:#e8f1ee;padding:28px max(20px,5vw);font-size:
 /* names arrive once the ground they stand on has */
 .live .pins,.live .tag,.live .hint{transition:opacity .4s}
 .live:not(.risen) .pins,.live:not(.risen) .tag,.live:not(.risen) .hint{opacity:0}
+
+/* Mini Bloomberg: the market you press */
+#look .big{display:flex;align-items:flex-end;gap:10px;line-height:1.12;font-size:16px}
+#look .big b{margin:0;letter-spacing:-.05em}
+#look .big>span{padding-bottom:3px;white-space:nowrap}
+#look .which{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:4px}
+#look .which p{text-align:center;font-size:29px;font-weight:800;line-height:1;letter-spacing:-.02em;white-space:nowrap;padding-top:4px}
+#look .which p b{font-weight:900;color:#0f7a72;font-variant-numeric:tabular-nums}
+#look .which p.down b{color:var(--mag)}#look .which p.flat b{color:var(--ink)}
+#look .which button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:12px;background:#13242e12}
+@media(hover:hover){#look .which button:hover{background:#13242e22}#look .shake:hover{background:#21404f}}
+#look input{appearance:none;width:100%;height:44px;margin:0;background:none;cursor:grab;touch-action:pan-y;--c:#0f7a72}
+#look input.down{--c:var(--mag)}
+#look input::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#0000 calc(50% - 1px),var(--ink) 0 calc(50% + 1px),#0000 0),linear-gradient(90deg,#0000 var(--a,50%),var(--c) 0 var(--b,50%),#0000 0),#13242e1c}
+#look input::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#0000 calc(50% - 1px),var(--ink) 0 calc(50% + 1px),#0000 0),linear-gradient(90deg,#0000 var(--a,50%),var(--c) 0 var(--b,50%),#0000 0),#13242e1c}
+#look input::-webkit-slider-thumb{appearance:none;width:26px;height:26px;margin-top:-8px;border-radius:50%;background:var(--c);border:4px solid #fff;box-shadow:0 1px 5px #13242e70}
+#look input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--c);border:4px solid #fff;box-shadow:0 1px 5px #13242e70}
+#look .shake{min-height:48px;border:0;border-radius:12px;background:var(--ink);color:#fff;font-weight:800;font-size:17px;transition:transform .12s}
+#look .shake:active{transform:translateY(2px) scale(.985)}
+#look .said{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* the crate's price tag stands in front of the city, so here the towers carry the tag instead */
+.look-tag{visibility:hidden}
+.stage:has(#look.on) .tag:not(.look-tag){visibility:hidden}
+.stage:has(#look.on) .look-tag.on{visibility:visible}
+.look-tag{--t:#0f7a72;z-index:2}.look-tag.peek{z-index:1}.look-tag.lost{--t:var(--mag)}.look-tag.flat{--t:var(--ink)}
+.look-tag b{font-size:18px;padding:8px 11px 5px;background:var(--t)}.look-tag.lost b{background:var(--t)}
+.look-tag i{position:absolute;left:-1.5px;bottom:0;width:3px;height:1px;background:var(--t);transform-origin:50% 100%}
+.look-tag::after{content:"";position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--t);border:2px solid #fff}
+.stage:has(#look.on) .hint::before{content:"";position:absolute;left:-8px;top:-1px;border:8px solid #0000;border-top-color:var(--ink);border-bottom:0}
+/* opening the page at #look must not scroll the island away */
+#look{scroll-margin-top:200vh}
+@media(max-width:899px){
+ #look .play{gap:4px}
+ #look .big{font-size:15px}
+ #look input{height:44px}
+ #look .shake{min-height:44px}
+ #look .eg{display:block;line-height:1.2}
+}
