@@ -20,7 +20,7 @@ export const TOOLS = [
     repo: "mini-bloomberg",
     cmd: "npx github:naimkatiman/mini-bloomberg",
     cmdNote: "Needs Node.js 20 or newer. It builds once, then opens in your browser.",
-    probe: { path: "/mini-bloomberg/", label: "Try the demo in your browser" },
+    open: { href: "demo/", label: "Try the demo in your browser", short: "Try the demo" },
     media: {
       video: "tour.mp4",
       poster: "city.webp",
@@ -67,7 +67,7 @@ export const TOOLS = [
     repo: "mini-hedge-fund",
     cmd: "git clone https://github.com/naimkatiman/mini-hedge-fund\ncd mini-hedge-fund && python3 fund.py",
     cmdNote: "Needs Python 3.10 or newer, nothing else. On Windows type py instead of python3. No internet? Add --demo.",
-    probe: { path: "/mini-hedge-fund/", label: "See the public track record" },
+    open: { href: "demo/", label: "Try the demo in your browser", short: "Try the demo" },
     media: {
       img: "dashboard.webp",
       w: 1440,
