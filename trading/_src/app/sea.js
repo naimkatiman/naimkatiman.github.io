@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { SIZE } from "./field.js";
 import { CELL, nx, nz } from "./terrain.js";
+import { NOISE, uNoise } from "./noise.js";
 
 const w = nx + 1, h = nz + 1, RINGS = 14;
 
@@ -46,8 +47,8 @@ export function buildSea(g) {
   const tex = new THREE.DataTexture(half, w, h, THREE.RedFormat, THREE.HalfFloatType);
   tex.magFilter = tex.minFilter = THREE.LinearFilter;
   tex.needsUpdate = true;
-  const mat = new THREE.MeshLambertMaterial(), rings = Array.from({ length: RINGS }, () => new THREE.Vector4(0, 0, -100, 0));
-  const u = { uCoast: { value: tex }, uTime: { value: 0 }, uNow: { value: 0 }, uRing: { value: rings }, uShallow: { value: new THREE.Color("#8fe0dc") }, uMid: { value: new THREE.Color("#3fb4c9") }, uDeep: { value: new THREE.Color("#1f8fb6") }, uLine: { value: new THREE.Color("#f4fffb") }, uFar: { value: new THREE.Color("#1f8fb6") } };
+  const mat = new THREE.MeshLambertMaterial({ fog: false }), rings = Array.from({ length: RINGS }, () => new THREE.Vector4(0, 0, -100, 0));
+  const u = { uNoise, uCoast: { value: tex }, uTime: { value: 0 }, uNow: { value: 0 }, uRing: { value: rings }, uShallow: { value: new THREE.Color("#8fe0dc") }, uMid: { value: new THREE.Color("#3fb4c9") }, uDeep: { value: new THREE.Color("#1f8fb6") }, uLine: { value: new THREE.Color("#f4fffb") }, uFar: { value: new THREE.Color("#1f8fb6") } };
   const sx = (nx * CELL).toFixed(3), sz = (nz * CELL).toFixed(3);
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
@@ -55,10 +56,7 @@ export function buildSea(g) {
     s.fragmentShader = s.fragmentShader
       .replace("#include <common>", `#include <common>
 varying vec3 vW; uniform sampler2D uCoast; uniform float uTime,uNow; uniform vec4 uRing[${RINGS}]; uniform vec3 uShallow,uMid,uDeep,uLine,uFar;
-vec2 g2(vec2 q){q=vec2(dot(q,vec2(127.1,311.7)),dot(q,vec2(269.5,183.3)));return fract(sin(q)*43758.5453)*2.-1.;}
-// slopes at the corners instead of heights: no plateaus, so no square corners in what it bends
-float n2(vec2 p){vec2 i=floor(p),f=p-i,a=f*f*f*(f*(f*6.-15.)+10.);
-return .5+.62*mix(mix(dot(g2(i),f),dot(g2(i+vec2(1,0)),f-vec2(1,0)),a.x),mix(dot(g2(i+vec2(0,1)),f-vec2(0,1)),dot(g2(i+vec2(1,1)),f-vec2(1,1)),a.x),a.y);}`)
+${NOISE}`)
       .replace("#include <color_fragment>", `
 const vec2 span=vec2(${sx},${sz}); vec2 uv=(vW.xz+vec2(${SIZE.x.toFixed(1)},${SIZE.z.toFixed(1)}))/span*(1.-1./vec2(${w}.,${h}.))+.5/vec2(${w}.,${h}.);
 vec2 cl=clamp(uv,.002,.998); float d=texture2D(uCoast,cl).r+length((uv-cl)*span);

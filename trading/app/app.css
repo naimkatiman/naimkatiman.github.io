@@ -229,6 +229,8 @@ footer{background:var(--ink);color:#e8f1ee;padding:28px max(20px,5vw);font-size:
 /* The tram's dollar tag has nothing to say here and would sit on top of a call. */
 .stage:has(#audit.on) .tag{display:none}
 
+@media(min-width:900px){#audit .big b{font-size:52px}#audit .big{gap:10px}#audit .side{white-space:nowrap}}
+
 /* Mini Bloomberg: the market you press */
 #look .big{display:flex;align-items:flex-end;gap:10px;line-height:1.12;font-size:16px}
 #look .big b{margin:0;letter-spacing:-.05em}
