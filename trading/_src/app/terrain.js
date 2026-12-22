@@ -102,8 +102,9 @@ export function buildLand(g) {
       caps.push(geo);
     }
   }
-  const land = new THREE.Mesh(mergeGeometries(caps), new THREE.MeshLambertMaterial({ vertexColors: true }));
+  const land = new THREE.Mesh(mergeGeometries(caps.reverse()), /* the top layers first: what they cover is then never coloured in */ new THREE.MeshLambertMaterial({ vertexColors: true }));
   land.castShadow = land.receiveShadow = true;
   land.name = "land";
+  land.renderOrder = 1; // after the machines and trees in front of it, for the same reason
   return land;
 }

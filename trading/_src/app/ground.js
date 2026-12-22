@@ -96,7 +96,7 @@ if(vN2.y>.9){
 export function tufts() {
   const group = new THREE.Group(), blades = [];
   for (let i = 0; i < 5; i++) {
-    const a = i * 1.257, g = new THREE.ConeGeometry(0.022, 0.2 + (i % 3) * 0.05, 3, 1).translate(0, 0.1, 0).rotateZ(0.3 * Math.cos(a)).rotateX(0.3 * Math.sin(a)).translate(Math.cos(a) * 0.05, 0, Math.sin(a) * 0.05);
+    const a = i * 1.257, g = new THREE.ConeGeometry(0.022, 0.2 + (i % 3) * 0.05, 3, 1, true).translate(0, 0.1, 0).rotateZ(0.3 * Math.cos(a)).rotateX(0.3 * Math.sin(a)).translate(Math.cos(a) * 0.05, 0, Math.sin(a) * 0.05);
     blades.push(g);
   }
   const tuft = mergeGeometries(blades), nor = tuft.attributes.normal;

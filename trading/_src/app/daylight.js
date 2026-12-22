@@ -44,6 +44,7 @@ export function makeDaylight({ scene, sun, hemi, water, lamps, lampMaterials, be
     uniforms.uGlow.value = dark;
     lampMaterials.forEach((m, i) => m.emissive.copy(base[i]).multiplyScalar(0.55 + 1.5 * dark));
     local.intensity = 26 * dark;
+    local.visible = dark > 0.004; // a lamp that is off should cost nothing
     beam.material.opacity = 0.26 * dark; beam.visible = dark > 0.02;
     mixIn(T.far, k, c);
     root.style.setProperty("--sea", "#" + c.getHexString());
