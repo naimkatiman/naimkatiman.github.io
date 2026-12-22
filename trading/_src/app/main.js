@@ -5,8 +5,9 @@ import { buildRailway } from "./railway.js";
 import { buildScenery } from "./scenery.js";
 import { model, pieces, props } from "./models.js";
 import { idle } from "./stations.js";
+import { lampGround, lampSpots, makeDaylight } from "./daylight.js";
 import { makeCoins } from "./coins.js";
-import { costPlay } from "./play/cost.js";
+import { PLAYS } from "./play/index.js";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const stage = $(".stage"), canvas = $("#world"), still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -29,7 +30,8 @@ async function start() {
   const far = new THREE.Color("#1f8fb6");
   scene.background = far;
   scene.fog = new THREE.Fog(far, 95, 210);
-  scene.add(new THREE.HemisphereLight("#eaf7ff", "#c9a274", 1.55));
+  const hemi = new THREE.HemisphereLight("#eaf7ff", "#c9a274", 1.55);
+  scene.add(hemi);
   const sun = new THREE.DirectionalLight("#fff0cf", 2.7);
   sun.position.set(-26, 34, 20);
   sun.castShadow = true;
@@ -62,6 +64,27 @@ async function start() {
     hit.push(h);
   });
   scene.add(tram.root);
+
+  // ---- day and night
+  const lampMaterials = new Set();
+  scene.traverse((o) => { for (const m of [o.material].flat()) if (m?.emissive && m.emissive.r + m.emissive.g > 0.5) lampMaterials.add(m); });
+  const beamGeo = new THREE.CylinderGeometry(0.12, 1.5, 30, 24, 8, true).rotateZ(-Math.PI / 2).translate(-15.4, 0, 0);
+  const fade = new Float32Array(beamGeo.attributes.position.count * 3).map((_, i) => Math.max(0, 1 + beamGeo.attributes.position.getX(Math.floor(i / 3)) / 30) ** 1.6);
+  beamGeo.setAttribute("color", new THREE.BufferAttribute(fade, 3));
+  const beam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: "#ffdf9a", vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  const lh = new THREE.Box3().setFromObject(scenery.lighthouse);
+  beam.position.set(scenery.lighthouse.position.x, lh.max.y - (lh.max.y - lh.min.y) * 0.17, scenery.lighthouse.position.z);
+  beam.rotation.z = -0.07;
+  scene.add(beam);
+  const light = makeDaylight({ scene, sun, hemi, water, lamps: lampSpots(st, scenery.lighthouse, scenery.houses), lampMaterials: [...lampMaterials], beam });
+  lampGround(land.material, light.uniforms);
+  scenery.group.traverse((o) => o.isInstancedMesh && !o.material.userData.lamp && ((o.material.userData.lamp = 1), lampGround(o.material, light.uniforms)));
+  const dark = matchMedia("(prefers-color-scheme: dark)"), sky = $(".sky");
+  light.set(dark.matches, true);
+  const setSky = (n) => { light.set(n, still.matches); sky.setAttribute("aria-pressed", String(n)); shadowDirty = 3; };
+  sky.setAttribute("aria-pressed", String(dark.matches));
+  sky.addEventListener("click", () => setSky(!light.night));
+  dark.addEventListener("change", (e) => setSky(e.matches));
   const coins = makeCoins();
   scene.add(coins.mesh);
 
@@ -96,7 +119,7 @@ async function start() {
   coins.places.crate = (n, v) => cargo.localToWorld(v.set(((n >> 2) % 5 === 4 ? 0 : (n & 1) ? 0.14 : -0.14), 0.62 + (n >> 2) * 0.047, (n & 2) ? 0.14 : -0.14));
   const spot = (i, name) => { const a = st[i].anchors[name] || [0, 2, 0]; return [STATIONS[i].x + a[0], RAIL_Y + a[1], STATIONS[i].z + a[2]]; };
   for (const k of ["spread", "slippage", "delay"]) { const b = spot(2, "bin_" + k); coins.places[k] = (n, v) => v.set(b[0] + Math.sin(n * 2.4) * 0.03, b[1] - 0.04 + n * 0.047, b[2] + Math.cos(n * 2.4) * 0.03); }
-  plays.cost = costPlay({ m: st[2], panel: stopsUi[2], coins, changed: worth });
+  STATIONS.forEach((s, i) => { if (PLAYS[s.id]) plays[s.id] = PLAYS[s.id]({ m: st[i], panel: stopsUi[i], coins, changed: worth, spot: (name) => spot(i, name), scene }); });
   const play = () => (at >= 0 ? plays[STATIONS[at].id] : null);
 
   function go(i, push = true) {
@@ -160,7 +183,7 @@ async function start() {
     place(tag, coins.places.crate(16, lab).setY(lab.y + 0.42));
     const p = play(), show = p && !p.touched && Math.abs(tramTo - tramAt) * length < 0.6;
     hint.classList.toggle("on", !!show);
-    if (show) { if (hint.textContent !== p.hintText) hint.textContent = p.hintText; place(hint, lab.fromArray(spot(at, p.hint)).setY(lab.y + 0.35)); }
+    if (show) { if (hint.dataset.text !== p.hintText) hint.dataset.text = p.hintText; place(hint, lab.fromArray(spot(at, p.hint)).setY(lab.y + 0.35)); }
     pins.forEach((b, i) => {
       const a = st[i].anchors.label;
       lab.set(STATIONS[i].x + a[0], RAIL_Y + a[1] + 0.5, STATIONS[i].z + a[2]).project(cam);
@@ -188,6 +211,8 @@ async function start() {
       if (++beat % (at < 0 ? 4 : 2) === 0) shadowDirty = Math.max(shadowDirty, 1); // slow machinery does not need a new shadow every frame
     }
     if (!motion) play()?.tick(dt, t, true);
+    if (light.tick(dt, motion ? t : 0.8)) shadowDirty = 2;
+    { const s = at >= 0 ? STATIONS[at] : null; if (s) light.local.position.set(s.x + 1.2, RAIL_Y + 3.4, s.z + 3.2); else light.local.position.set(pos.x, RAIL_Y + 2.2, pos.z); }
     camera(dt);
     labels();
     coins.tick(dt, !motion);
@@ -226,5 +251,5 @@ async function start() {
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("ready")));
 
   // measured by the release check
-  window.__lab = { screen: (i, name) => { const v = lab.fromArray(spot(i, name)).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, go, step, info: () => ({ sharp, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, median: [...ms].sort((a, b) => a - b)[ms.length >> 1] }), settle: () => { tramAt = tramTo; frame(); Object.assign(now, want, { a: want.a + drag.a, p: want.p + drag.p }); } };
+  window.__lab = { sky: (n) => { light.set(n, true); shadowDirty = 3; }, screen: (i, name) => { const v = lab.fromArray(spot(i, name)).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, go, step, info: () => ({ sharp, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, median: [...ms].sort((a, b) => a - b)[ms.length >> 1] }), settle: () => { tramAt = tramTo; frame(); Object.assign(now, want, { a: want.a + drag.a, p: want.p + drag.p }); } };
 }

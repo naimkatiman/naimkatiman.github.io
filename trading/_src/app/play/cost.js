@@ -20,7 +20,7 @@ export function costPlay({ m, panel, coins, changed }) {
     coins.share(want);
     for (const k of KEYS) { outs[k].textContent = "$" + cost(k); inputs[k].value = cost(k); inputs[k].style.setProperty("--v", v[k]); }
     keep.textContent = usd(left);
-    word.textContent = left > 0 ? "is what you keep." : left < 0 ? "A winning call that loses." : "Nothing left.";
+    word.textContent = left > 0 ? "is what you keep." : left < 0 ? "A win that loses." : "Nothing left.";
     panel.classList.toggle("lost", left <= 0);
     changed(left);
   }

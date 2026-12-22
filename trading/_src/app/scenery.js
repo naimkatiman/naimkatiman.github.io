@@ -79,7 +79,7 @@ export function buildScenery(all) {
     return g;
   };
   const boats = [[-20, 15.5, 1.1, 0.5], [6.2, 15, 1.25, 2.3], [28.5, 11, 1, 1.2], [-31, -4, 0.95, 5], [3, -17.5, 0.9, 3.9]].map(([x, z, s, a]) => one("sailboat", x, 0, z, s, a));
-  one("lighthouse", 27.4, ground(27.4, -4.6), -4.6, 1.25, 0.4);
+  const lighthouse = one("lighthouse", 27.4, ground(27.4, -4.6), -4.6, 1.25, 0.4);
   one("pier", -27.2, 0, 10.6, 1.1, 0.7);
-  return { group, boats, one };
+  return { group, boats, one, lighthouse, houses: ["house_a", "house_b", "house_c"].flatMap((k) => spots[k] || []) };
 }
