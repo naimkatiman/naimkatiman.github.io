@@ -78,7 +78,7 @@
    "min": -6.2832,
    "max": 6.2832,
    "rest": 0,
-   "note": "Centre gear, 22 teeth. Turn with the arm, same angle."
+   "note": "Great wheel on the mast, 28 teeth, with a 12-tooth ratchet above it. Turn with the arm, same angle."
   },
   "gear_b": {
    "pivot": [
@@ -95,16 +95,16 @@
   },
   "gear_c": {
    "pivot": [
-    0.0685,
+    0.1718,
     0.88,
-    0.263
+    0.3353
    ],
    "axis": "y",
    "kind": "rotate",
    "min": -6.2832,
    "max": 6.2832,
    "rest": 0,
-   "note": "10-tooth gear with fly-ball governor. rotation.y = -2.2 x gear_a."
+   "note": "6-tooth pinion with fly-ball governor. rotation.y = -4.667 x gear_a."
   },
   "candle_00": {
    "pivot": [
@@ -441,6 +441,6 @@
    2.42
   ]
  },
- "tris": 12472,
- "bytes": 349672
+ "tris": 13150,
+ "bytes": 351860
 }

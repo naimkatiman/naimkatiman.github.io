@@ -5,6 +5,8 @@ import { buildRailway } from "./railway.js";
 import { buildScenery } from "./scenery.js";
 import { model, pieces, props } from "./models.js";
 import { idle } from "./stations.js";
+import { makeCoins } from "./coins.js";
+import { costPlay } from "./play/cost.js";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const stage = $(".stage"), canvas = $("#world"), still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -60,6 +62,8 @@ async function start() {
     hit.push(h);
   });
   scene.add(tram.root);
+  const coins = makeCoins();
+  scene.add(coins.mesh);
 
   // ---- state
   let at = -1, tramAt = 0.035, tramTo = 0.035, speed = 0, live = true, shadowDirty = 3, t = 0;
@@ -72,7 +76,7 @@ async function start() {
     if (at < 0) Object.assign(want, tall ? { x: 0, y: 0, z: 0.6, r: Math.max(124, 58 / (W / H)), a: -1.3, p: 0.62, sx: 0.015, sy: -0.055 } : { x: 0, y: 0, z: 0.4, r: Math.max(72, 116 / (W / H)), a: 0, p: 0.9, sx: 0, sy: 0.055 });
     else {
       const s = STATIONS[at];
-      Object.assign(want, { x: s.x, y: RAIL_Y + 1.35, z: s.z + 0.9, r: tall ? 21 : 15.5, a: [0.42, -0.32, 0.3, -0.36, -0.42][at], p: 1.05, sx: wide ? -0.17 : 0, sy: wide ? 0.02 : -0.16 });
+      Object.assign(want, { x: s.x, y: RAIL_Y + 1.35, z: s.z + 0.9, r: tall ? 23 : 15.5, a: [0.42, -0.32, 0.3, -0.36, -0.42][at], p: 1.05, sx: wide ? -0.17 : 0, sy: wide ? 0.02 : -0.2 });
     }
   }
   function size() {
@@ -85,6 +89,16 @@ async function start() {
   new ResizeObserver(size).observe(stage);
   size();
 
+  // ---- what each station lets you do
+  const tag = $(".tag"), hint = $(".hint"), plays = {};
+  const worth = (n) => { tag.firstChild.textContent = (n < 0 ? "-$" : "$") + Math.abs(n); tag.lastChild.textContent = "after costs"; tag.classList.toggle("lost", n <= 0); };
+  const cargo = tram.parts.cargo;
+  coins.places.crate = (n, v) => cargo.localToWorld(v.set(((n >> 2) % 5 === 4 ? 0 : (n & 1) ? 0.14 : -0.14), 0.62 + (n >> 2) * 0.047, (n & 2) ? 0.14 : -0.14));
+  const spot = (i, name) => { const a = st[i].anchors[name] || [0, 2, 0]; return [STATIONS[i].x + a[0], RAIL_Y + a[1], STATIONS[i].z + a[2]]; };
+  for (const k of ["spread", "slippage", "delay"]) { const b = spot(2, "bin_" + k); coins.places[k] = (n, v) => v.set(b[0] + Math.sin(n * 2.4) * 0.03, b[1] - 0.04 + n * 0.047, b[2] + Math.cos(n * 2.4) * 0.03); }
+  plays.cost = costPlay({ m: st[2], panel: stopsUi[2], coins, changed: worth });
+  const play = () => (at >= 0 ? plays[STATIONS[at].id] : null);
+
   function go(i, push = true) {
     at = i;
     drag.a = drag.p = 0;
@@ -94,11 +108,11 @@ async function start() {
     if (i >= 0) tramTo = stops[i];
     if (push) history.replaceState(null, "", i < 0 ? location.pathname : "#" + STATIONS[i].id);
     frame();
+    play()?.enter?.();
   }
   dock.forEach((b, i) => b.addEventListener("click", () => go(at === i ? -1 : i)));
   pins.forEach((b, i) => b.addEventListener("click", () => go(i)));
   $$("[data-back]").forEach((b) => b.addEventListener("click", () => { const f = at; go(-1); dock[f]?.focus(); }));
-  $$("[data-step]").forEach((b) => b.addEventListener("click", () => go((at + Number(b.dataset.step) + 5) % 5)));
   addEventListener("keydown", (e) => {
     if (e.target.closest("input,textarea")) return;
     if (e.key === "Escape" && at >= 0) go(-1);
@@ -108,20 +122,25 @@ async function start() {
 
   // ---- hands: drag to turn the island, tap a station to go there
   const ray = new THREE.Raycaster(), m2 = new THREE.Vector2();
+  const aim = (e) => { const b = canvas.getBoundingClientRect(); m2.set(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2); ray.setFromCamera(m2, cam); };
+  const reach = (e) => { const p = play(); if (!p) return null; aim(e); return ray.intersectObjects(p.handles)[0]?.object ?? null; };
   const pick = (e) => { const b = canvas.getBoundingClientRect(); m2.set(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2); ray.setFromCamera(m2, cam); return ray.intersectObjects(hit)[0]?.object.userData.stop; };
   let grab = null, hover = -1;
-  canvas.addEventListener("pointerdown", (e) => { grab = { x: e.clientX, y: e.clientY, a: drag.a, p: drag.p, moved: false }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("touchstart", (e) => { if (grab?.hand) e.preventDefault(); }, { passive: false });
+  canvas.addEventListener("pointerdown", (e) => { const o = reach(e); grab = { hand: o && play().grab(o, e), x: e.clientX, y: e.clientY, a: drag.a, p: drag.p, moved: false }; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener("pointermove", (e) => {
+    if (!grab && reach(e)) { canvas.style.cursor = "grab"; return; }
     if (!grab) { hover = pick(e) ?? -1; canvas.style.cursor = hover >= 0 ? "pointer" : "grab"; return; }
     const dx = e.clientX - grab.x, dy = e.clientY - grab.y;
     if (Math.hypot(dx, dy) > 6) grab.moved = true;
+    if (grab.hand) { canvas.style.cursor = "grabbing"; grab.hand.move(dx, dy, e); return; }
     if (!grab.moved) return;
     canvas.style.cursor = "grabbing";
     const lim = at < 0 ? 1.1 : 1.25;
     drag.a = Math.max(-lim, Math.min(lim, grab.a - dx * 0.0042));
     drag.p = Math.max(-0.45, Math.min(0.35, grab.p - dy * 0.003));
   });
-  const drop = (e) => { if (grab && !grab.moved && e.type === "pointerup") { const i = pick(e); if (i !== undefined && i !== at) go(i); } grab = null; };
+  const drop = (e) => { if (grab?.hand) grab.hand.end?.(e, grab.moved); else if (grab && !grab.moved && e.type === "pointerup") { const i = pick(e); if (i !== undefined && i !== at) go(i); } grab = null; };
   canvas.addEventListener("pointerup", drop);
   canvas.addEventListener("pointercancel", drop);
 
@@ -135,7 +154,13 @@ async function start() {
     cam.lookAt(now.x, now.y, now.z);
     cam.setViewOffset(W, H, now.sx * W, -now.sy * H, W, H);
   }
+  function place(el, v) { v.project(cam); el.style.transform = `translate(${((v.x + 1) / 2) * W}px,${((1 - v.y) / 2) * H}px)`; }
   function labels() {
+    tram.root.updateMatrixWorld();
+    place(tag, coins.places.crate(16, lab).setY(lab.y + 0.42));
+    const p = play(), show = p && !p.touched && Math.abs(tramTo - tramAt) * length < 0.6;
+    hint.classList.toggle("on", !!show);
+    if (show) { if (hint.textContent !== p.hintText) hint.textContent = p.hintText; place(hint, lab.fromArray(spot(at, p.hint)).setY(lab.y + 0.35)); }
     pins.forEach((b, i) => {
       const a = st[i].anchors.label;
       lab.set(STATIONS[i].x + a[0], RAIL_Y + a[1] + 0.5, STATIONS[i].z + a[2]).project(cam);
@@ -159,11 +184,14 @@ async function start() {
     for (const k in tram.parts) if (k.startsWith("wheel")) tram.parts[k].rotation.z -= (speed * dt) / 0.16;
     if (motion) {
       scenery.boats.forEach((b, i) => { b.position.y = Math.sin(t * 1.1 + i * 2) * 0.05 - 0.03; b.rotation.z = Math.sin(t * 0.9 + i) * 0.05; });
-      st.forEach((m, i) => idle[m.id]?.(m, t, i === at));
+      st.forEach((m, i) => { const p = plays[m.id]; if (p && (p.touched || i === at)) p.tick(dt, t); else idle[m.id]?.(m, t); });
       if (++beat % (at < 0 ? 4 : 2) === 0) shadowDirty = Math.max(shadowDirty, 1); // slow machinery does not need a new shadow every frame
     }
+    if (!motion) play()?.tick(dt, t, true);
     camera(dt);
     labels();
+    coins.tick(dt, !motion);
+    if (coins.moving || play()?.busy) shadowDirty = 2;
     if (shadowDirty > 0) { renderer.shadowMap.needsUpdate = true; shadowDirty--; }
     renderer.render(scene, cam);
   }
@@ -198,5 +226,5 @@ async function start() {
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("ready")));
 
   // measured by the release check
-  window.__lab = { go, step, info: () => ({ sharp, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, median: [...ms].sort((a, b) => a - b)[ms.length >> 1] }), settle: () => { tramAt = tramTo; frame(); Object.assign(now, want, { a: want.a + drag.a, p: want.p + drag.p }); } };
+  window.__lab = { screen: (i, name) => { const v = lab.fromArray(spot(i, name)).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, go, step, info: () => ({ sharp, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, median: [...ms].sort((a, b) => a - b)[ms.length >> 1] }), settle: () => { tramAt = tramTo; frame(); Object.assign(now, want, { a: want.a + drag.a, p: want.p + drag.p }); } };
 }

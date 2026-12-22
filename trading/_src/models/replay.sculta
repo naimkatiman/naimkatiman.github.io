@@ -103,7 +103,7 @@ def rail(x) = tube([(x,-1.80,0.70),(x,-1.80,1.08),(x,-2.17,0.64),(x,-2.17,0.26)]
 static_steel = [
   tube([(1.41,0.0,0.2),(2.13,0.0,1.28)],r=0.024), tube([(2.13,0.03,0.2),(1.41,0.03,1.28)],r=0.024),
   tube([(1.40,0.10,1.66),(1.31,-0.14,1.66),(2.23,-0.14,1.66),(2.23,0.38,1.66)],r=0.019),
-  [cyl(0.016,0.30,segs=5,at=(1.31+0.23*i,-0.14,1.52)) for i in range(5)] | move(0,0,0),
+  [cyl(0.017,0.30,segs=4,at=(1.31+0.23*i,-0.14,1.52)) for i in range(5)] | move(0,0,0),
   [cyl(0.045,0.07,segs=8,axis=y,at=(x,0.015,z)) for (x,z) in [(1.685,1.945),(1.80,1.755)]] | move(0,0,0),
   cyl(0.045,0.36,segs=8,at=(1.79,0.17,1.56)), cyl(0.11,0.03,segs=10,at=(1.79,0.17,1.40)),
   [rail(-0.24),rail(0.24)] | rot(0,0,-48) | move(cx,cy,0),
@@ -115,20 +115,20 @@ static_lamp = [bx(1.63,1.93,0.44,0.48,1.39,2.09), cyl(0.05,0.03,segs=10,axis=x,a
   bx(1.65,1.91,1.13,1.175,1.76,2.14), cyl(0.06,0.04,segs=8,at=(1.06,-1.74,1.215)), radialbox(0.04,0.03,0.36,1.59,0.47,24) | move(cx,cy,0)] | mat("lamp", color=(1.0,0.78,0.40), emissive=(1.0,0.78,0.40))
 
 # ---- striped window awning, two scale figures ----
-def stripe(i) = extrude2d([(1.43,2.33),(1.25,2.21),(1.25,2.15),(1.27,2.15),(1.27,2.19),(1.43,2.295)],-(0.62+0.0725*(i+1)),-(0.62+0.0725*i)) | rot(90,0,0)
+def stripe(i) = extrude2d([(1.43,2.33),(1.29,2.21),(1.29,2.15),(1.31,2.15),(1.31,2.19),(1.43,2.295)],-(0.62+0.0725*(i+1)),-(0.62+0.0725*i)) | rot(90,0,0)
 def coat(x,y,z,a) = [revolve([(0,0),(0.085,0),(0.066,0.20),(0.092,0.40),(0.066,0.485),(0.028,0.51),(0,0.51)],segs=8), tube([(0.07,0,0.44),(0.12,-0.07,0.34),(0.10,-0.20,0.42)],r=0.026)] | rot(0,0,a) | move(x,y,z)
 def head(x,y,z) = sphere(0.066,segs=8,rings=6,at=(x,y,z+0.565))
 def cap(x,y,z) = cyl(0.074,0.05,segs=8,at=(x,y,z+0.615))
-fx = px(1.90,48)
-fy = py(1.90,48)
-static_magenta = [stripe(0),stripe(2),stripe(4),coat(fx,fy,0.57,132)] | smooth(50) | mat("magenta", color=(0.72,0.03,0.33), roughness=0.45)
+fx = px(1.91,48)
+fy = py(1.91,48)
+static_magenta = [stripe(0),stripe(2),stripe(4),coat(fx,fy,0.57,205)] | smooth(50) | mat("magenta", color=(0.72,0.03,0.33), roughness=0.45)
 static_paper = [static_paper,stripe(1),stripe(3),head(fx,fy,0.57),head(0.88,-1.92,0.14)] | smooth(40) | mat("paper", color=(0.93,0.91,0.82), roughness=0.9)
 # ---- bicycle left by the steps ----
 def bar(a,b,r=0.011) = tube([a,b],r=r)
-def rod(x0,z0,x1,z1,r=0.012,y=0) = cyl(r,sqrt((x1-x0)*(x1-x0)+(z1-z0)*(z1-z0)),segs=5) | rot(0,180*atan2(x1-x0,z1-z0)/pi,0) | move((x0+x1)/2,y,(z0+z1)/2)
-_wheel = torus(0.125,0.014,segs=14,rings=4) | rot(90,0,0)
+def rod(x0,z0,x1,z1,r=0.012,y=0) = cyl(r,sqrt((x1-x0)*(x1-x0)+(z1-z0)*(z1-z0)),segs=6) | rot(0,180*atan2(x1-x0,z1-z0)/pi,0) | move((x0+x1)/2,y,(z0+z1)/2)
+_wheel = torus(0.125,0.017,segs=12,rings=3) | rot(90,0,0)
 static_teal = [rod(0,0.14,0.13,0.32), rod(0.13,0.32,0.34,0.33), rod(0.34,0.36,0.40,0.14), rod(0.14,0.30,0.19,0.13), rod(0.19,0.13,0.345,0.32), rod(0,0.14,0.19,0.13)] | move(-1.52,-1.98,0)
-static_teal = [static_teal,coat(0.88,-1.92,0.14,-80)] | smooth(50) | mat("teal", color=(0.10,0.42,0.47), roughness=0.55)
+static_teal = [static_teal,coat(0.88,-1.92,0.14,-80)] | smooth(62) | mat("teal", color=(0.10,0.42,0.47), roughness=0.55)
 _bikeink = [_wheel | move(-1.52,-1.98,0.139), _wheel | move(-1.12,-1.98,0.139), bx(-1.45,-1.34,-2.005,-1.955,0.355,0.38), bar((-1.18,-2.07,0.39),(-1.18,-1.89,0.39)), rod(-1.39,0.31,-1.395,0.36,0.012,-1.98), rod(-1.18,0.35,-1.18,0.39,0.012,-1.98)]
 static_ink = [static_ink,cap(0.88,-1.92,0.14),cap(fx,fy,0.57)]+_bikeink | smooth(46) | mat("ink", color=(0.05,0.09,0.12), roughness=0.6)
 
@@ -139,7 +139,7 @@ gear_a = [extrude2d(tooth(28,0.585,0.665),1.27,1.38,holes=[[(x*cos(2*pi*j/5)-y*s
 gear_b = [extrude2d(tooth(8,0.25,0.33),0.765,0.84), cyl(0.09,0.06,segs=6,at=(0,0,0.86))] | rot(0,0,3.1) | move(0.35,-1.79,0) | mat("steel", color=(0.55,0.62,0.68), metallic=0.8, roughness=0.35) | pivot((0.35,-1.79,0.80))
 gear_c = [extrude2d(tooth(6,0.085,0.178),1.27,1.38), cyl(0.026,0.66,segs=6,z0=1.20), cyl(0.055,0.06,segs=8,at=(0,0,1.86)),
   rod(0,1.84,0.15,1.66,0.014), rod(0,1.84,-0.15,1.66,0.014), rod(0.15,1.66,0,1.49,0.014), rod(-0.15,1.66,0,1.49,0.014),
-  sphere(0.062,segs=8,rings=5,at=(0.15,0,1.66)), sphere(0.062,segs=8,rings=5,at=(-0.15,0,1.66))] | smooth(50) | rot(0,0,11.7) | move(gx,gy,0) | mat("brass", color=(0.80,0.58,0.24), metallic=0.85, roughness=0.3) | pivot((gx,gy,0.88))
+  sphere(0.062,segs=8,rings=5,at=(0.15,0,1.66)), sphere(0.062,segs=8,rings=5,at=(-0.15,0,1.66))] | smooth(61) | rot(0,0,11.7) | move(gx,gy,0) | mat("brass", color=(0.80,0.58,0.24), metallic=0.85, roughness=0.3) | pivot((gx,gy,0.88))
 
 # ---- arm ----
 _truss = extrude2d([(-0.95,0.02),(-0.95,0.14),(0,0.37),(1.28,0.22),(1.28,0),(0,0)],-0.06,0.06,holes=[[(0.14,0.06),(0.42,0.06),(0.14,0.27)],[(0.52,0.07),(0.52,0.24),(0.23,0.28)],[(0.60,0.06),(0.90,0.06),(0.60,0.22)],[(-0.13,0.07),(-0.13,0.26),(-0.62,0.15),(-0.62,0.07)]]) | rot(90,0,0) | rot(0,0,-90) | move(0,0,2.16)

@@ -47,7 +47,7 @@ R4 = 0.8625
 
 # 00 market hall: arcade under a pitched timber roof, one awning out
 tower_00__ink = T(ink(B(0.38,0.36,0.30)), -0.55,R1)
-tower_00__paper_bev = T(paper(union([RT(0.48,0.48,0.05), RT(0.47,0.46,0.05,0.33)] + [B(0.036,0.036,0.29,0.045,x,y) for (x,y) in [(-0.2,-0.195),(-0.1,-0.195),(0,-0.195),(0.1,-0.195),(0.2,-0.195),(-0.2,0.195),(-0.1,0.195),(0,0.195),(0.1,0.195),(0.2,0.195),(-0.2,-0.065),(-0.2,0.065),(0.2,-0.065),(0.2,0.065)]])), -0.55,R1)
+tower_00__paper_bev = T(paper(union([RT(0.48,0.48,0.05), RT(0.47,0.46,0.05,0.33)] + [B(0.036,0.036,0.29,0.045,x,y) for (x,y) in [(-0.2,-0.195),(-0.1,-0.195),(0,-0.195),(0.1,-0.195),(0.2,-0.195),(-0.2,0.195),(0,0.195),(0.2,0.195),(-0.2,-0.065),(-0.2,0.065),(0.2,-0.065),(0.2,0.065)]])), -0.55,R1)
 tower_00__wood = T(wood(extrude2d([(-0.27,0),(0.27,0),(0.27,0.03),(0.03,0.2),(-0.03,0.2),(-0.27,0.03)],-0.25,0.25) | rot(90,0,0) | move(0,0,0.37)), -0.55,R1)
 tower_00__brass = T(brass(union([B(0.10,0.12,0.12,0.52), fru(0.09,0.01,0.635,0.72)])), -0.55,R1)
 tower_00__magenta = T(magenta(extrude2d([(0,0),(0.085,-0.06),(0.085,-0.075),(0,-0.03)],-0.095,0.095) | rot(90,0,0) | rot(0,0,-90) | move(0.1,-0.205,0.30)), -0.55,R1)
@@ -62,7 +62,7 @@ tower_01__magenta = T(magenta(fru(0.035,0.02,0.82,0.95)), 0,R1)
 tower_02__paper_bev = T(paper(union([RT(0.50,0.50,0.05), cyl(0.235,0.04,segs=16,z0=0.05), cyl(0.225,0.05,segs=16,z0=0.42) | bevel(top_rim,0.012)])), 0.55,R1)
 tower_02__paper_cols = T(paper(cyl(0.024,0.34,segs=5,z0=0.085) | smooth(80) | radial(10,r=0.195)), 0.55,R1)
 tower_02__ink = T(ink(cyl(0.16,0.35,segs=12,z0=0.08)), 0.55,R1)
-tower_02__brass = T(brass(revolve([(0,0.46),(0.2,0.46),(0.2,0.5),(0.185,0.57),(0.14,0.64),(0.07,0.685),(0.05,0.69),(0.05,0.76),(0.065,0.765),(0,0.83)],segs=18)), 0.55,R1)
+tower_02__brass = T(brass(revolve([(0,0.46),(0.2,0.46),(0.2,0.5),(0.185,0.57),(0.14,0.64),(0.07,0.685),(0.05,0.69),(0.05,0.76),(0.065,0.765),(0,0.83)],segs=16)), 0.55,R1)
 
 # 03 fin slab: thin ink slab, tall paper fins, stepped crown
 tower_03__ink = T(ink(union([B(0.42,0.24,1.02), B(0.30,0.16,1.14)])), -0.825,R2,8)
@@ -85,20 +85,22 @@ tower_05__lamp_fy = T(lamp(union([B(0.045,0.376,0.07,0.49,-0.14), B(0.045,0.376,
 
 # 06 hexagon: still being built. Bare columns, a luffing crane, a beam on the hook
 tower_06__glass = T(glass(cyl(0.21,1.10,segs=6,z0=0)), 0.55,R3,14)
-tower_06__ink = T(ink(union([cyl(0.232,0.05,segs=6,z0=0.14+i*0.15) for i in range(7)] + [B(0.09,0.06,0.06,1.375,-0.115,0.02)])), 0.55,R3,14)
+tower_06__ink_soft = T(ink(union([cyl(0.232,0.05,segs=6,z0=0.14+i*0.15) for i in range(7)] + [B(0.09,0.06,0.06,1.375,-0.115,0.02)])), 0.55,R3,14)
 tower_06__paper = T(paper(cyl(0.27,0.08,segs=6,z0=0)), 0.55,R3,14)
 tower_06__steel_soft = T(steel(union([B(0.024,0.024,h,1.08,0.17*cos((k*60+30)*pi/180),0.17*sin((k*60+30)*pi/180)) for (k,h) in [(0,0.10),(1,0.24),(2,0.24),(3,0.24),(4,0.15),(5,0.07)]] + [box(0.20,0.02,0.02) | rot(0,0,30+u) | move(0.147*cos(u*pi/180),0.147*sin(u*pi/180),1.31) for u in [120,180]] + [B(0.006,0.006,0.24,1.50,0.287,0.02)])), 0.55,R3,14)
 tower_06__brass_soft = T(brass(union([B(0.036,0.036,0.32,1.09,-0.01,0.02), box(0.46,0.028,0.028) | rot(0,-50,0) | move(0.139,0.02,1.568), box(0.16,0.028,0.024) | move(-0.075,0.02,1.40), box(0.27,0.010,0.010) | rot(0,-26,0) | move(0.025,0.02,1.50), B(0.012,0.012,0.14,1.40,-0.10,0.02)])), 0.55,R3,14)
-tower_06__magenta_bev = T(magenta(union([R(0.075,0.06,0.075,1.385,0.02,-0.02,0.01), R(0.13,0.03,0.03,1.475,0.287,0.02,0.007)])), 0.55,R3,14)
+tower_06__magenta_bev = T(magenta(union([R(0.075,0.06,0.075,1.385,0.02,-0.02,0.01), R(0.09,0.03,0.03,1.475,0.287,0.02,0.007)])), 0.55,R3,14)
 
 # 07 clock tower: corner piers, four dials that tell the time, steep teal roof
 tower_07__ink = T(ink(B(0.27,0.27,0.80,0.03)), 1.1,R3)
-tower_07__ink_fy = T(ink(union([box(0.012,0.414,0.052,at=(0,0,0.762)), box(0.036,0.414,0.012,at=(0.016,0,0.74))])), 1.1,R3)
-tower_07__ink_fx = T(ink(union([box(0.414,0.012,0.052,at=(0,0,0.762)), box(0.414,0.036,0.012,at=(0,0.016,0.74))])), 1.1,R3)
-tower_07__paper_bev = T(paper(union([RT(0.44,0.44,0.07), RT(0.38,0.38,0.07,0.07), B(0.08,0.08,0.52,0.12,0.13,0.13), B(0.08,0.08,0.52,0.12,-0.13,0.13), B(0.08,0.08,0.52,0.12,0.13,-0.13), B(0.08,0.08,0.52,0.12,-0.13,-0.13), RT(0.32,0.32,0.05,0.36), R(0.36,0.36,0.25,0.62), B(0.01,0.01,0.01,0.03)])), 1.1,R3)
-tower_07__paper_fy = T(paper(cyl(0.076,0.406,segs=14,axis=y,at=(0,0,0.74))), 1.1,R3)
-tower_07__paper_fx = T(paper(cyl(0.076,0.406,segs=14,axis=x,at=(0,0,0.74))), 1.1,R3)
-tower_07__brass = T(brass(union([cyl(0.095,0.396,segs=14,axis=y,at=(0,0,0.74)), cyl(0.095,0.396,segs=14,axis=x,at=(0,0,0.74)), fru(0.016,0.002,1.21,1.36)])), 1.1,R3)
+tower_07__ink_fy = T(ink(union([box(0.012,0.386,0.052,at=(0,0,0.762)), box(0.036,0.386,0.012,at=(0.016,0,0.74))])), 1.1,R3)
+tower_07__ink_fx = T(ink(union([box(0.386,0.012,0.052,at=(0,0,0.762)), box(0.386,0.036,0.012,at=(0,0.016,0.74))])), 1.1,R3)
+tower_07__paper_bev = T(paper(union([RT(0.44,0.44,0.07), RT(0.38,0.38,0.07,0.07), B(0.08,0.08,0.52,0.12,0.13,0.13), B(0.08,0.08,0.52,0.12,-0.13,0.13), B(0.08,0.08,0.52,0.12,0.13,-0.13), B(0.08,0.08,0.52,0.12,-0.13,-0.13), RT(0.32,0.32,0.05,0.36), R(0.36,0.36,0.25,0.62)])), 1.1,R3)
+tower_07__paper_fy = T(paper(cyl(0.078,0.378,segs=16,axis=y,at=(0,0,0.74))), 1.1,R3)
+tower_07__paper_fx = T(paper(cyl(0.078,0.378,segs=16,axis=x,at=(0,0,0.74))), 1.1,R3)
+tower_07__brass = T(brass(fru(0.016,0.002,1.21,1.36)), 1.1,R3)
+tower_07__brass_fy = T(brass(cyl(0.097,0.370,segs=16,axis=y,at=(0,0,0.74))), 1.1,R3)
+tower_07__brass_fx = T(brass(cyl(0.097,0.370,segs=16,axis=x,at=(0,0,0.74))), 1.1,R3)
 tower_07__teal = T(teal(union([fru(0.215,0.205,0.86,0.90), fru(0.18,0.012,0.90,1.24)])), 1.1,R3)
 
 # 08 stave tower: waisted timber hyperboloid in brass hoops
@@ -106,7 +108,7 @@ tower_08__wood = T(wood(revolve([(0,0.03),(0.215,0.03),(0.175,0.30),(0.15,0.60),
 tower_08__brass_soft = T(brass(union([bead(0.21,0.04,0.215), bead(0.176,0.04,0.575), bead(0.186,0.04,0.915)])), -1.1,R3)
 tower_08__paper_bev = T(paper(cyl(0.25,0.07,segs=20,z0=0) | bevel(top_rim,0.015)), -1.1,R3)
 tower_08__teal_bev = T(teal(revolve([(0,1.09),(0.215,1.09),(0.215,1.115),(0.12,1.20),(0.04,1.29),(0,1.29)],segs=16)), -1.1,R3)
-tower_08__brass_top = T(brass(revolve([(0,1.28),(0.045,1.28),(0.03,1.33),(0.05,1.37),(0,1.43)],segs=8)), -1.1,R3)
+tower_08__brass_top = T(brass(revolve([(0,1.28),(0.045,1.28),(0.03,1.33),(0.05,1.37),(0,1.43)],segs=6)), -1.1,R3)
 
 # 09 grand setback: the classic spire
 tower_09__paper_bev = T(paper(union([R(0.50,0.52,0.16), R(0.40,0.42,0.62), R(0.31,0.32,1.06), R(0.22,0.23,1.36), R(0.14,0.15,1.48)])), -0.275,R4)
@@ -116,27 +118,27 @@ tower_09__brass = T(brass(loft([(1.47,sq(0.05,0.05)),(1.60,sq(0.035,0.035)),(1.9
 
 # 10 the giant: chamfered glass shaft, ink floors, open steel crown
 tower_10__glass = T(glass(union([extrude2d(oc(0.22,0.07),0,1.18), extrude2d(oc(0.17,0.055),1.1,1.74)])), -0.55,R3)
-tower_10__ink = T(ink(union([extrude2d(oc(0.236,0.075),0.20+i*0.187,0.255+i*0.187) for i in range(6)] + [extrude2d(oc(0.186,0.06),1.34+i*0.19,1.38+i*0.19) for i in range(2)])), -0.55,R3)
+tower_10__ink_bev = T(ink(union([extrude2d(oc(0.236,0.075),0.20+i*0.187,0.255+i*0.187) for i in range(6)] + [extrude2d(oc(0.186,0.06),1.34+i*0.19,1.38+i*0.19) for i in range(2)])), -0.55,R3)
 tower_10__paper = T(paper(extrude2d(oc(0.255,0.08),0,0.10)), -0.55,R3)
 tower_10__lamp_fy = T(lamp(union([B(0.07,0.446,0.132,0.629,-0.09), B(0.07,0.446,0.132,0.816,0.0), B(0.07,0.446,0.132,0.255,0.09), B(0.07,0.346,0.10,1.36,0.05)])), -0.55,R3)
 tower_10__steel_soft = T(steel(union([B(0.03,0.03,0.24,1.72,0.12,0.12), B(0.03,0.03,0.24,1.72,-0.12,0.12), B(0.03,0.03,0.24,1.72,0.12,-0.12), B(0.03,0.03,0.24,1.72,-0.12,-0.12), pipe(0.19,0.14,0.035,segs=4) | rot(0,0,45) | move(0,0,1.96), B(0.022,0.022,0.40,1.72)])), -0.55,R3)
 
 # 11 tiered eaves: five flared magenta roofs
-tower_11__ink = T(ink(union([B(0.30-i*0.035,0.30-i*0.035,0.27,i*0.26) for i in range(5)])), 0,R3)
+tower_11__ink_soft = T(ink(union([B(0.30-i*0.035,0.30-i*0.035,0.27,i*0.26) for i in range(5)])), 0,R3)
 tower_11__paper_bev = T(paper(union([RT(0.46,0.46,0.06)] + [B(0.335-i*0.035,0.335-i*0.035,0.05,0.02+i*0.26) for i in range(5)])), 0,R3)
 tower_11__magenta = T(magenta(union([loft([(0.19+i*0.26,sq(0.235-i*0.024,0.235-i*0.024)),(0.215+i*0.26,sq(0.235-i*0.024,0.235-i*0.024)),(0.29+i*0.26,sq(0.13-i*0.018,0.13-i*0.018))]) for i in range(5)])), 0,R3)
-tower_11__brass = T(brass(revolve([(0,1.32),(0.035,1.32),(0.02,1.38),(0.04,1.42),(0.008,1.48),(0,1.62)],segs=8)), 0,R3)
+tower_11__brass = T(brass(revolve([(0,1.32),(0.035,1.32),(0.02,1.38),(0.04,1.42),(0.008,1.48),(0,1.62)],segs=6)), 0,R3)
 
 # 12 the wedge: slanted roof over ribbon windows, on four stilts
 tower_12__steel_bev = T(steel(extrude2d([(-0.2,0.22),(0.2,0.22),(0.2,1.12),(-0.2,0.82)],-0.20,0.20) | rot(90,0,0) | bevel(all,0.012)), 0.825,R2,-7)
-tower_12__ink = T(ink(union([B(0.415,0.415,0.05,0.30+i*0.12) for i in range(5)] + [B(0.18,0.18,0.24)])), 0.825,R2,-7)
+tower_12__ink_soft = T(ink(union([B(0.415,0.415,0.05,0.30+i*0.12) for i in range(5)] + [B(0.18,0.18,0.24)])), 0.825,R2,-7)
 tower_12__lamp_fy = T(lamp(union([B(0.07,0.408,0.07,0.35,-0.09), B(0.07,0.408,0.07,0.47,0.11), B(0.07,0.408,0.07,0.71,0.02)])), 0.825,R2,-7)
 tower_12__paper_bev = T(paper(union([RT(0.48,0.48,0.05), B(0.06,0.42,0.24), B(0.42,0.06,0.24), RT(0.43,0.43,0.04,0.20)])), 0.825,R2,-7)
 tower_12__brass_soft = T(brass(union([B(0.02,0.02,0.16,1.05,0.15,0.12), B(0.09,0.012,0.012,1.17,0.15,0.12), B(0.06,0.012,0.012,1.13,0.15,0.12)])), 0.825,R2,-7)
 
 # 13 the bullet: swelling teal lathe with glass rings
-tower_13__teal = T(teal(revolve([(0,0.04),(0.17,0.04),(0.205,0.35),(0.215,0.65),(0.20,0.95),(0.165,1.22),(0.105,1.45),(0.05,1.56),(0,1.59)],segs=16)), -0.825,R4)
-tower_13__glass_soft = T(glass(union([bead(0.223,0.08,0.34), bead(0.2285,0.08,0.60), bead(0.219,0.07,0.85), bead(0.199,0.065,1.07), bead(0.162,0.06,1.28)])), -0.825,R4)
+tower_13__teal_soft = T(teal(revolve([(0,0.04),(0.17,0.04),(0.205,0.35),(0.215,0.65),(0.20,0.95),(0.165,1.22),(0.105,1.45),(0.05,1.56),(0,1.59)],segs=14)), -0.825,R4)
+tower_13__glass_soft = T(glass(union([bead(0.223,0.08,0.34,0.03,14), bead(0.2285,0.08,0.60,0.03,14), bead(0.219,0.07,0.85,0.03,14), bead(0.199,0.065,1.07,0.03,14), bead(0.162,0.06,1.28,0.03,14)])), -0.825,R4)
 tower_13__paper_bev = T(paper(cyl(0.25,0.07,segs=20,z0=0) | bevel(top_rim,0.015)), -0.825,R4)
 tower_13__brass = T(brass(cyl(0.012,0.16,segs=6,z0=1.56)), -0.825,R4)
 
@@ -163,25 +165,25 @@ static_ink__course_inlay = ink(pipe(2.355,2.336,0.006,segs=56) | move(0,0,0.073)
 static_paper__pads = paper(union([P(B(0.505,0.525,0.05,ZT-0.05,x,y)) for (x,y) in _cells]))
 static_glass = glass(P(cyl(1.62,0.05,segs=48,z0=0.74)))
 static_wood__foot_bev = wood(P(revolve([(1.4,0.07),(1.76,0.07),(1.76,0.14),(1.705,0.19),(1.4,0.19),(1.4,0.07)],segs=48)))
-static_wood__rim_bev = wood(P(revolve([(1.52,0.60),(1.73,0.60),(1.763,0.645),(1.763,0.715),(1.71,0.765),(1.62,0.765),(1.52,0.70),(1.52,0.60)],segs=48)))
-static_wood__staves_bev = wood(P(box(0.15,0.085,0.42,z0=0.185) | bevel(vertical,0.018) | radial(24,r=1.60)))
+static_wood__rim_soft = wood(P(revolve([(1.52,0.60),(1.73,0.60),(1.763,0.645),(1.763,0.715),(1.71,0.765),(1.62,0.765),(1.52,0.70),(1.52,0.60)],segs=56)))
+static_wood__staves_bev = wood(P(box(0.15,0.085,0.42,z0=0.185) | bevel(vertical,0.018) | radial(20,r=1.60) | rot(0,0,7.5)))
 static_ink__drum = ink(P(cyl(1.57,0.42,segs=24,z0=0.185)))
 static_lamp__glow = lamp(P(cyl(1.60,0.035,segs=24,z0=0.555)))
 static_brass__rim_soft = brass(P(revolve([(1.645,0.76),(1.638,0.805),(1.605,0.81),(1.598,0.78),(1.645,0.76)],segs=48)))
-# drawer index, how far it is pulled out; 21 is the one somebody left open
-_dr = [(0,0), (1,0.03), (2,0), (3,0), (4,0.05), (5,0), (6,0), (7,0.02), (8,0), (9,0.06), (10,0), (11,0), (12,0), (13,0.03), (14,0), (15,0.05), (16,0), (17,0), (18,0.07), (19,0), (20,0), (22,0), (23,0.05)]
-static_paper__drawers_bev = paper(union([P(box(0.14,0.25,0.27,z0=0.24) | bevel(vertical,0.016) | move(1.55+q,0,0) | rot(0,0,(i+0.5)*15)) for (i,q) in _dr]))
-static_brass__pulls_soft = brass(union([P(B(0.03,0.09,0.03,0.38,1.632+q) | rot(0,0,(i+0.5)*15)) for (i,q) in _dr + [(21,0.262)]]))
+# drawer index, how far it is pulled out; 17 is the one somebody left open
+_dr = [(0,0), (1,0.03), (2,0), (3,0.05), (4,0), (5,0), (6,0.02), (7,0), (8,0.06), (9,0), (10,0), (11,0.03), (12,0), (13,0.05), (14,0), (15,0), (16,0.06), (18,0), (19,0.04)]
+static_paper__drawers_bev = paper(union([P(box(0.14,0.33,0.27,z0=0.24) | bevel(vertical,0.016) | move(1.55+q,0,0) | rot(0,0,(i+0.5)*18+7.5)) for (i,q) in _dr]))
+static_brass__pulls_soft = brass(union([P(B(0.03,0.09,0.03,0.38,1.632+q) | rot(0,0,(i+0.5)*18+7.5)) for (i,q) in _dr + [(17,0.262)]]))
 def O(m)=P(m | rot(0,0,322.5))
-static_magenta__drawer_bev = magenta(O(union([R(0.03,0.25,0.27,0.24,1.865,0,0.01), B(0.30,0.018,0.20,0.26,1.71,0.105), B(0.30,0.018,0.20,0.26,1.71,-0.105)])))
-static_ink__drawer = ink(O(B(0.30,0.20,0.03,0.26,1.71)))
-static_paper__cards = paper(O(union([box(0.012,0.17,0.19) | rot(0,8+k*5,0) | move(1.79-k*0.045,0.006*k,0.40) for k in range(3)])))
+static_magenta__drawer_bev = magenta(O(union([R(0.03,0.33,0.27,0.24,1.865,0,0.01), B(0.30,0.018,0.20,0.26,1.71,0.145), B(0.30,0.018,0.20,0.26,1.71,-0.145)])))
+static_ink__drawer = ink(O(B(0.30,0.28,0.03,0.26,1.71)))
+static_paper__cards = paper(O(union([box(0.012,0.24,0.19) | rot(0,8+k*5,0) | move(1.79-k*0.045,0.006*k,0.40) for k in range(3)])))
 # ticker tape spills out of the open drawer and curls on the paving
 _tp = [(1.80,0.44),(1.835,0.52),(1.875,0.535),(1.905,0.50),(1.915,0.36),(1.935,0.20),(1.99,0.10),(2.07,0.082),(2.13,0.10),(2.15,0.15),(2.115,0.18),(2.085,0.15),(2.10,0.115)]
-static_paper__tape = paper(O(sheet([[(r,-0.005+0.02*sin(z*9),z) for (r,z) in _tp],[(r,0.055+0.02*sin(z*9),z) for (r,z) in _tp]],t=0.006)))
+static_paper__tape = paper(O(sheet([[(r,0.045+0.02*sin(z*9),z) for (r,z) in _tp],[(r,0.11+0.02*sin(z*9),z) for (r,z) in _tp]],t=0.006)))
 # garden islets out in the open water
 _isl = [(-1.13,-0.90,1.0),(1.335,-0.27,0.82),(1.08,-0.97,0.72)]
-static_paper__islets_bev = paper(union([P(cyl(0.16*k,0.05,segs=11,z0=ZT-0.05,at=(x,y,0)) | bevel(top_rim,0.012)) for (x,y,k) in _isl]))
+static_paper__islets_bev = paper(union([P(cyl(0.16*k,0.05,segs=10,z0=ZT-0.05,at=(x,y,0)) | bevel(top_rim,0.012)) for (x,y,k) in _isl]))
 static_teal__islets = teal(union([P(cone(0.075*k,0,0.27*k,segs=8,at=(x+0.05*k,y+0.03*k,ZT+0.135*k))) for (x,y,k) in _isl] + [P(cone(0.055*k,0,0.17*k,segs=8,at=(x-0.07*k,y-0.02*k,ZT+0.085*k))) for (x,y,k) in _isl]) | smooth(75))
 static_wood__bridges = wood(union([P(B(0.10,0.12,0.02,ZT-0.012,x,y)) for (x,y) in [(-0.4,-0.575),(0.14,-0.575),(0.68,0),(-0.68,0)]]))
 # a dinghy crosses the harbour in front of the city
@@ -196,7 +198,7 @@ static_ink__cat_soft = ink(G(union([revolve([(0,0),(0.036,0.005),(0.038,0.03),(0
 
 # ---------------------------------------------------------------- viewing platform and the cargo cradle
 static_wood__deck = wood(union([B(0.16,0.28,0.035,0.345,-0.87+i*0.175,-2.20) for i in range(6)] + [B(0.13,0.28,0.03,0.07+0.085*(3-i)-0.03,0.175+i*0.12,-2.20) for i in range(3)]))
-static_ink__deck = ink(union([B(1.02,0.03,0.05,0.297,-0.43,-2.32), B(1.02,0.03,0.05,0.297,-0.43,-2.10)] + [B(0.05,0.05,0.23,0.07,x,y) for (x,y) in [(-0.9,-2.32),(-0.43,-2.32),(0.04,-2.32)]]))
+static_ink__deck_soft = ink(union([B(1.02,0.03,0.05,0.297,-0.43,-2.32), B(1.02,0.03,0.05,0.297,-0.43,-2.10)] + [B(0.05,0.05,0.23,0.07,x,y) for (x,y) in [(-0.9,-2.32),(-0.43,-2.32),(0.04,-2.32)]]))
 static_ink__stringer = ink(union([extrude2d([(0.06,0.07),(0.46,0.07),(0.46,0.10),(0.11,0.33),(0.06,0.33)],0,0.022) | rot(90,0,0) | move(0,y,0) for y in [-2.305,-2.075]]))
 static_steel__deckposts_soft = steel(union([B(0.02,0.02,0.24,0.37,x,-2.325) for x in [-0.93,-0.68,-0.43,-0.18,0.07]] + [B(0.012,0.012,0.012,0,0,0)|scale(80,1,1)|move(-0.43,-2.325,0.49)]))
 static_brass__deckrail_bev = brass(union([R(1.04,0.036,0.028,0.605,-0.43,-2.325,0.009), R(0.036,0.24,0.028,0.605,-0.933,-2.21,0.009)]))
@@ -208,9 +210,9 @@ static_teal__cradle = teal(sweep(circ(0.028,6), bezier([(0.78,-2.06,0.24),(0.76,
 static_paper__lkbase_bev = paper(L(union([cyl(0.50,0.08,segs=8,z0=0.07) | bevel(top_rim,0.015), cyl(0.41,0.08,segs=8,z0=0.15) | bevel(top_rim,0.015)])))
 static_paper__shaft = paper(L(loft([(0.2,ngon(0.29,8)),(2.52,ngon(0.215,8))])))
 static_teal__shaft = teal(L(union([loft([(0.23,ngon(0.30,8)),(0.86,ngon(0.281,8))]), loft([(2.02,ngon(0.241,8)),(2.22,ngon(0.236,8))])])))
-static_ink__bands = ink(L(union([cyl(0.305,0.035,segs=8,z0=0.86) | rot(0,0,22.5), cyl(0.262,0.03,segs=8,z0=1.99) | rot(0,0,22.5), cyl(0.257,0.03,segs=8,z0=2.22) | rot(0,0,22.5)])))
+static_ink__bands_soft = ink(L(union([cyl(0.305,0.035,segs=8,z0=0.86) | rot(0,0,22.5), cyl(0.262,0.03,segs=8,z0=1.99) | rot(0,0,22.5), cyl(0.257,0.03,segs=8,z0=2.22) | rot(0,0,22.5)])))
 _win = [(270,1.28,0.246),(225,1.62,0.236),(315,1.62,0.236),(270,1.76,0.232),(180,1.1,0.25),(0,1.2,0.25)]
-static_ink__windows = ink(union([L(B(0.05,0.11,0.21,z-0.02,r) | rot(0,0,a)) for (a,z,r) in _win]))
+static_ink__windows_soft = ink(union([L(B(0.05,0.11,0.21,z-0.02,r) | rot(0,0,a)) for (a,z,r) in _win]))
 static_lamp__windows = lamp(union([L(B(0.05,0.07,0.16,z,r+0.007) | rot(0,0,a)) for (a,z,r) in _win]))
 static_wood__door = wood(L(B(0.04,0.15,0.47,0.23,0.268) | rot(0,0,225)))
 static_ink__door = ink(L(union([B(0.04,0.20,0.51,0.22,0.258), B(0.14,0.25,0.025,0.755,0.31)]) | rot(0,0,225)))
@@ -223,8 +225,8 @@ static_brass__handrail = brass(L(sweep(circ(0.014,4), [(0.535*cos((280+i*21.857)
 _da = 26
 static_wood__lookdeck = wood(L(extrude2d([pol(0.68,_da+i*14.5) for i in range(18)] + [pol(0.17,_da+246.5-i*49.3) for i in range(6)],2.56,2.62)))
 static_ink__planks_inlay = ink(union([L(box(0.009,sqrt(0.415-x*x)-y0,0.005,z0=2.617,at=(x,(sqrt(0.415-x*x)+y0)/2,0))) for (x,y0) in [(-0.54,-0.35),(-0.42,-0.488),(-0.30,-0.57),(-0.18,-0.618),(-0.06,-0.641),(0.06,0.05),(0.18,0.10),(0.30,0.16),(0.42,0.215),(0.54,0.27)]]))
-static_ink__deckedge = ink(L(extrude2d([pol(0.70,_da+i*14.5) for i in range(18)] + [pol(0.64,_da+246.5-i*14.5) for i in range(18)],2.52,2.575)))
-static_ink__brackets = ink(union([L(extrude2d([(0.2,2.16),(0.24,2.16),(0.64,2.50),(0.64,2.56),(0.2,2.56)],-0.018,0.018) | rot(90,0,0) | rot(0,0,a)) for a in [45,90,135,180,225,270]]))
+static_ink__deckedge_soft = ink(L(extrude2d([pol(0.70,_da+i*14.5) for i in range(18)] + [pol(0.64,_da+246.5-i*14.5) for i in range(18)],2.52,2.575)))
+static_ink__brackets_soft = ink(union([L(extrude2d([(0.2,2.16),(0.24,2.16),(0.64,2.50),(0.64,2.56),(0.2,2.56)],-0.018,0.018) | rot(90,0,0) | rot(0,0,a)) for a in [45,90,135,180,225,270]]))
 static_steel__railposts_soft = steel(union([L(B(0.02,0.02,0.27,2.61,0.655) | rot(0,0,_da+2+i*26.94)) for i in range(10)]))
 static_steel__midrail = steel(L(sweep(circ(0.009,4), [(0.655*cos((_da+2+i*13.47)*pi/180),0.655*sin((_da+2+i*13.47)*pi/180),2.75) for i in [k*18/13 for k in range(14)]])))
 static_brass__toprail = brass(L(sweep(circ(0.02,4), [(0.655*cos((_da+2+i*13.47)*pi/180),0.655*sin((_da+2+i*13.47)*pi/180),2.885) for i in [k*18/13 for k in range(14)]])))
@@ -239,11 +241,11 @@ static_magenta__pennant = magenta(L(sheet([[(0.09,0.70,4.0),(-0.08,0.735,3.98),(
 TP = -11
 def S(m)=m | rot(0,90-TP,0) | move(0,0,0.27) | rot(0,0,222) | move(LX,LY,2.98) | pivot((LX,LY,2.98))
 def Y(m)=m | rot(0,0,222) | move(LX,LY,2.98) | pivot((LX,LY,2.98))
-telescope__brass_bev = S(brass(revolve([(0,-0.44),(0.082,-0.44),(0.082,-0.27),(0.10,-0.27),(0.125,-0.24),(0.125,0.36),(0.165,0.40),(0.165,0.66),(0.175,0.665),(0.175,0.695),(0.165,0.705),(0.145,0.70),(0.145,0.64)],segs=18)))
-telescope__ink_bands_soft = S(ink(union([bead(0.137,0.05,-0.14,0.014,18), bead(0.137,0.05,0.20,0.014,18)])))
+telescope__brass_bev = S(brass(revolve([(0,-0.44),(0.082,-0.44),(0.082,-0.27),(0.10,-0.27),(0.125,-0.24),(0.125,0.36),(0.165,0.40),(0.165,0.66),(0.175,0.665),(0.175,0.695),(0.165,0.705),(0.145,0.70),(0.145,0.64)],segs=16)))
+telescope__ink_bands_soft = S(ink(union([bead(0.139,0.05,-0.14,0.018,16), bead(0.139,0.05,0.20,0.018,16)])))
 telescope__ink = S(ink(union([revolve([(0,-0.58),(0.068,-0.58),(0.068,-0.54),(0.045,-0.51),(0.045,-0.43),(0,-0.43)],segs=12)])))
-telescope__glass = S(glass(cyl(0.147,0.03,segs=18,z0=0.632)))
-telescope__magenta_soft = S(magenta(bead(0.176,0.065,0.50,0.014,18)))
+telescope__glass = S(glass(cyl(0.147,0.03,segs=16,z0=0.632)))
+telescope__magenta_soft = S(magenta(bead(0.180,0.07,0.50,0.019,16)))
 telescope__steel = S(steel(union([cyl(0.03,0.36,segs=8,z0=-0.24,at=(-0.185,0,0)), B(0.09,0.02,0.02,-0.15,-0.15), B(0.09,0.02,0.02,0.05,-0.15)])))
 telescope__ink_yoke = Y(ink(union([cyl(0.09,0.05,segs=10,z0=0), B(0.07,0.32,0.04,0.045), B(0.07,0.035,0.28,0.05,0,0.155), B(0.07,0.035,0.28,0.05,0,-0.155)])))
 telescope__brass_knobs = Y(brass(cyl(0.045,0.40,segs=10,axis=y,at=(0,0,0.27))))
@@ -253,7 +255,7 @@ def F(m)=m | rot(0,0,38) | move(1.80,-1.02,0.07)
 static_wood__bench = wood(F(union([B(0.52,0.05,0.022,0.13,0,-0.06+i*0.06) for i in range(3)] + [box(0.52,0.02,0.05,at=(0,0.105,0.22+i*0.065)) for i in range(2)])))
 static_ink__bench = ink(F(union([B(0.03,0.17,0.13,0,x,0) for x in [-0.2,0.2]] + [B(0.03,0.022,0.33,0,x,0.125) for x in [-0.2,0.2]])))
 static_paper__book = paper(F(union([box(0.075,0.055,0.01) | rot(0,-14,0) | move(-0.137,-0.115,0.262), box(0.075,0.055,0.01) | rot(0,14,0) | move(-0.063,-0.115,0.262)])))
-static_ink__lamppost = ink(union([cyl(0.06,0.06,segs=8,z0=0.07,at=(2.10,-0.55,0)), cyl(0.018,0.78,segs=8,z0=0.1,at=(2.10,-0.55,0)), B(0.13,0.13,0.02,0.87,2.10,-0.55), fru(0.085,0.01,1.03,1.10) | move(2.10,-0.55,0)]))
+static_ink__lamppost_soft = ink(union([cyl(0.06,0.06,segs=8,z0=0.07,at=(2.10,-0.55,0)), cyl(0.018,0.78,segs=8,z0=0.1,at=(2.10,-0.55,0)), B(0.13,0.13,0.02,0.87,2.10,-0.55), fru(0.085,0.01,1.03,1.10) | move(2.10,-0.55,0)]))
 static_lamp__post = lamp(B(0.09,0.09,0.14,0.89,2.10,-0.55))
 def C(m)=m | rot(9,0,0) | rot(0,0,42) | move(1.60,-1.60,0.075)
 static_ink__tyres = ink(C(union([torus(0.105,0.011,segs=14,rings=3) | rot(90,0,0) | move(x,0,0.115) for x in [-0.165,0.165]])))
@@ -274,7 +276,7 @@ static_teal__tree_soft = teal(union([icosphere(0.24,subdiv=1) | move(-1.35,1.78,
 def W(m,x,y,z,a,k=1)=m | scale(k,k,k) | rot(0,0,a) | move(x,y,z)
 _legs = union([B(0.042,0.036,0.21,0,0.0,0.026), B(0.042,0.036,0.21,0,0.012,-0.026)])
 _coat = revolve([(0,0.17),(0.078,0.17),(0.060,0.27),(0.064,0.345),(0.045,0.395),(0.018,0.42),(0,0.42)],segs=8)
-_head = sphere(0.043,segs=8,rings=5) | move(0.004,0,0.452)
+_head = sphere(0.043,segs=7,rings=4) | move(0.004,0,0.452)
 _hat = revolve([(0,0.468),(0.07,0.472),(0.041,0.482),(0.036,0.522),(0,0.524)],segs=8)
 _bun = union([revolve([(0,0.505),(0.03,0.498),(0.047,0.46),(0.04,0.43),(0,0.43)],segs=8) | move(-0.012,0,0), sphere(0.02,segs=5,rings=4) | move(-0.05,0,0.49)])
 def arm(pts)=sweep(circ(0.017,4),pts)
