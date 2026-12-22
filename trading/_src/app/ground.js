@@ -5,7 +5,9 @@ import { SIZE, STATIONS, STEP, ground, noise, railDistance, samples, smooth } fr
 import { CELL, nx, nz } from "./terrain.js";
 import { NOISE, uNoise } from "./noise.js";
 
-export const air = { uNoise, uTime: { value: 0 }, uCloud: { value: 1 } };
+export const air = { uNoise, uTime: { value: 0 }, uCloud: { value: 1 }, uPoke: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, -99, 0)) } };
+// a tap sends a gust outwards from where it fell: xy the place, z the moment, w the strength
+export const POKE = "uniform vec4 uPoke[4]; vec2 poked(vec2 p){ vec2 s=vec2(0.); for(int i=0;i<4;i++){ vec2 d=p-uPoke[i].xy; float r=length(d), a=uTime-uPoke[i].z-r*.13; if(a>0.&&a<3.) s+=(d/(r+.6)+vec2(.35,.1))*sin(a*13.)*exp(-a*2.1-r*.42)*uPoke[i].w; } return s; }\n";
 const COVER = "{vec2 q=vW2.xz*.052+uTime*vec2(.016,.006); vCl=smoothstep(.56,.68,vn(q)*.62+vn(q*2.3+3.7)*.38)*uCloud;}", SHADE = "diffuseColor.rgb*=mix(vec3(1.),vec3(.7,.78,.92),vCl);";
 
 // Lets clouds pass over a material; extra code can come along. A cloud edge is wide and soft, so models work it out per corner and only the land per pixel.
@@ -19,7 +21,7 @@ export function under(material, { vertex = "", fragment = "", head = "", pixel =
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vW2; varying vec3 vN2; varying float vY; uniform float uTime,uCloud;\n" + (pixel ? "" : "varying float vCl;\n" + NOISE) + head)
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvY=position.y;\n" + vertex)
       .replace("#include <project_vertex>", "#include <project_vertex>\n{vec4 q=vec4(transformed,1.); vec3 n=objectNormal;\n#ifdef USE_INSTANCING\nq=instanceMatrix*q; n=mat3(instanceMatrix)*n;\n#endif\nvW2=(modelMatrix*q).xyz; vN2=mat3(modelMatrix)*n;}" + (pixel ? "" : COVER));
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vW2; varying vec3 vN2; varying float vY; uniform float uTime,uCloud;\n" + (pixel ? "" : "varying float vCl;\n") + head + (pixel ? NOISE : ""))
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vW2; varying vec3 vN2; varying float vY; uniform float uTime,uCloud;\n" + (pixel ? "" : "varying float vCl;\n") + (head === POKE ? "" : head) + (pixel ? NOISE : ""))
       .replace("#include <color_fragment>", "#include <color_fragment>\n" + fragment + (pixel ? "float vCl;" + COVER : "") + SHADE);
   };
   material.customProgramCacheKey = () => "under" + pixel + vertex.length + "," + fragment.length + (material.userData.lamp ? "L" : "");
@@ -114,10 +116,10 @@ export function tufts() {
     (noise(x * 1.1 + 20, z * 1.1) > 0.7 && r() > 0.45 ? B : A).push([x, y, z, 0.7 + r() * 0.75, r() * 6.28, l]);
   }
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
-  const sway = "{float w=uTime*1.7+instanceMatrix[3].x*.9+instanceMatrix[3].z*.7; transformed.x+=(sin(w)+.4*sin(w*2.3))*.16*position.y;}\n";
+  const sway = "{float w=uTime*1.7+instanceMatrix[3].x*.9+instanceMatrix[3].z*.7; transformed.x+=(sin(w)+.4*sin(w*2.3))*.16*position.y; transformed.xz+=poked(instanceMatrix[3].xz)*1.3*position.y;}\n";
   for (const [list, geometry, tint] of [[A, tuft, (l) => c.set(["#6fae4c", "#4f9a4c", "#94a844"][l - 2])], [B, bloom, () => c.set(["#fff6dc", "#ffd24f", "#f48fc0", "#fffdf5"][Math.floor(r() * 4)])]]) {
     if (!list.length) continue;
-    const o = new THREE.InstancedMesh(geometry, under(new THREE.MeshLambertMaterial({ color: "#ffffff" }), { vertex: sway, fragment: "diffuseColor.rgb*=mix(.62,1.12,smoothstep(0.,.2,vY));" }), list.length);
+    const o = new THREE.InstancedMesh(geometry, under(new THREE.MeshLambertMaterial({ color: "#ffffff" }), { head: POKE, vertex: sway, fragment: "diffuseColor.rgb*=mix(.62,1.12,smoothstep(0.,.2,vY));" }), list.length);
     list.forEach(([x, y, z, s, a, l], i) => { o.setMatrixAt(i, m.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(up, a), new THREE.Vector3(s, s, s))); o.setColorAt(i, tint(l).offsetHSL(0, 0, (r() - 0.5) * 0.08)); });
     o.receiveShadow = true;
     group.add(o);

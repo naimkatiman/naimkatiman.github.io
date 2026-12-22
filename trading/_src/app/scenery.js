@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { SIZE, STATIONS, STEP, ground, height, noise, railDistance } from "./field.js";
 import { pieces } from "./models.js";
 import { lightTrees } from "./woods.js";
-import { tufts, under } from "./ground.js";
+import { POKE, tufts, under } from "./ground.js";
 
 function rng(seed) {
   return () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -47,8 +47,9 @@ export function buildScenery(all) {
     }
   }
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
-  const light = lightTrees(), bark = new THREE.MeshLambertMaterial({ color: "#7a4a2a" }), leaf = under(new THREE.MeshLambertMaterial({ color: "#ffffff" }), {
-    vertex: "{float w=uTime*.9+instanceMatrix[3].x*.6+instanceMatrix[3].z*.4; transformed.x+=(sin(w)+.35*sin(w*2.7))*.022*position.y;}\n",
+  const light = lightTrees(), bark = under(new THREE.MeshLambertMaterial({ color: "#7a4a2a" }), { head: POKE, vertex: "transformed.xz+=poked(instanceMatrix[3].xz)*.55*position.y;\n" }), leaf = under(new THREE.MeshLambertMaterial({ color: "#ffffff" }), {
+    head: POKE,
+    vertex: "transformed.xz+=poked(instanceMatrix[3].xz)*.55*position.y;{float w=uTime*.9+instanceMatrix[3].x*.6+instanceMatrix[3].z*.4; transformed.x+=(sin(w)+.35*sin(w*2.7))*.022*position.y;}\n",
     fragment: "diffuseColor.rgb*=mix(vec3(.58,.62,.8),vec3(1.1,1.07,.98),smoothstep(.35,1.25,vY));", // a crown is dark underneath
   });
   const near = ([x, , z]) => STATIONS.some((s) => Math.hypot(s.x - x, s.z - z) < 6.4);
@@ -68,6 +69,7 @@ export function buildScenery(all) {
   for (const [k, list, geometry, material] of jobs) {
       if (!geometry || !list.length) continue;
       const o = new THREE.InstancedMesh(geometry, material, list.length);
+      if (!k.startsWith("tree")) o.userData.k = k;
       list.forEach(([x, y, z, s, a], i) => {
         o.setMatrixAt(i, m.compose(new THREE.Vector3(x, y - 0.01, z), q.setFromAxisAngle(up, a), new THREE.Vector3(s, s, s)));
         if (k.endsWith("_leaf")) o.setColorAt(i, leafColor(k, x, z));
@@ -86,5 +88,5 @@ export function buildScenery(all) {
   const boats = [[-21, 12.9, 1.1, 0.5], [6.2, 15, 1.25, 2.3], [28.5, 11, 1, 1.2], [-31, -4, 0.95, 5], [6, 2.6, 0.85, 3.9]].map(([x, z, s, a]) => one("sailboat", x, 0, z, s, a));
   const lighthouse = one("lighthouse", 27.4, ground(27.4, -4.6), -4.6, 1.25, 0.4);
   const pier = one("pier", -27.2, 0, 10.6, 1.1, 0.7);
-  return { group, spots, boats, one, lighthouse, pier, houses: ["house_a", "house_b", "house_c"].flatMap((k) => spots[k] || []) };
+  return { group, spots, leafColor, boats, one, lighthouse, pier, houses: ["house_a", "house_b", "house_c"].flatMap((k) => spots[k] || []) };
 }
