@@ -102,8 +102,8 @@ footer{background:var(--ink);color:#e8f1ee;padding:28px max(20px,5vw);font-size:
  .live .dock{left:12px;right:12px;transform:none;justify-content:space-between}
  .dock button{flex:1;flex-direction:column;gap:2px;padding:6px 0;font-size:13px;justify-content:center}
  .dock .pin{width:24px;height:24px;font-size:13px}
- .pinlabel b{display:none}
- .live .title{padding:22px 20px 60px;background:linear-gradient(var(--sea) 35%,color-mix(in srgb,var(--sea) 80%,#0000) 62%,color-mix(in srgb,var(--sea) 0%,#0000))}
+ .pinlabel b{font-size:13px;top:-29px;left:21px;padding:2px 8px 1px;border-radius:7px}
+ .live .title{padding:22px 20px 26px;background:linear-gradient(var(--sea) 45%,color-mix(in srgb,var(--sea) 80%,#0000) 76%,color-mix(in srgb,var(--sea) 0%,#0000))}
  .live .sky{top:auto;bottom:104px;right:14px;width:52px;height:52px;background:#13242e99}
  .live .ear{top:auto;bottom:164px;right:14px;width:52px;height:52px;background:#13242e99}
  .live.focused .sky{bottom:auto;top:12px}

@@ -122,7 +122,7 @@ async function start() {
       Object.assign(want, { x: pos.x + tan.x * (tall ? 0.4 : 1.6), y: RAIL_Y + 1.1, z: pos.z + tan.z * (tall ? 0.4 : 1.6), r: tall ? 21 : 14, a: (tall ? 0.8 : 0.6) * Math.atan2(-tan.x, -tan.z), p: 1.1, sx: 0, sy: 0.02 });
       return;
     }
-    if (at < 0) Object.assign(want, tall ? { x: 0, y: 0, z: 0.6, r: Math.max(124, 58 / (W / H)), a: -1.3, p: 0.62, sx: 0.015, sy: -0.055 } : { x: 0, y: 0, z: 0.4, r: Math.max(72, 116 / (W / H)), a: 0, p: 0.9, sx: 0, sy: 0.055 }, slip?.open && (tall ? { r: Math.max(96, 46 / (W / H)), sy: -0.24 } : { r: Math.max(92, 148 / (W / H)), sx: 0.15, sy: 0.02 }));
+    if (at < 0) Object.assign(want, tall ? { x: 0, y: 0, z: 0.6, r: Math.max(124, 58 / (W / H)), a: -1.3, p: 0.62, sx: 0.015, sy: -0.075 + (33 + (844 - H) * 0.14) / H } : { x: 0, y: 0, z: 0.4, r: Math.max(72, 116 / (W / H)), a: 0, p: 0.9, sx: 0, sy: 0.055 }, slip?.open && (tall ? { r: Math.max(96, 46 / (W / H)), sy: -0.24 } : { r: Math.max(92, 148 / (W / H)), sx: 0.15, sy: 0.02 }));
     else {
       const s = STATIONS[at];
       Object.assign(want, { x: s.x, y: RAIL_Y + 1.35, z: s.z + 0.9, r: tall ? 23 : 15.5, a: [0.42, -0.32, 0.3, PLAYS.replay ? 0.12 : -0.36, PLAYS.audit ? -0.12 : -0.42][at], p: 1.05, sx: wide ? -0.17 : 0, sy: wide ? 0.02 : between(stopsUi[at].firstElementChild.offsetHeight) });
@@ -157,6 +157,7 @@ async function start() {
     if (at >= 0 && at !== i) play()?.leave?.();
     if (i < 0 && scrollY) scrollTo(0, 0);
     setRide(false);
+    caught = -1; heading = 0; locked = false;
     at = i;
     drag.a = drag.p = 0;
     document.documentElement.classList.toggle("focused", i >= 0);
@@ -186,18 +187,80 @@ async function start() {
   // ---- driving: the wheel moves the tram along the line, and the line ends where the page goes on
   const nearest = () => { let b = 0; stops.forEach((s, i) => { if (Math.abs(s - tramTo) < Math.abs(stops[b] - tramTo)) b = i; }); return b; };
   const gapTo = (i) => Math.abs(stops[i] - tramTo) * length;
-  function depart() { go(-1); setRide(true); frame(); }
+  let caught = -1; // the station that has hold of the tram: it rolls in there and nowhere else
+  function depart() {
+    go(-1);
+    const n = nearest();
+    if (gapTo(n) < 3) tramTo = stops[n]; // a machine may have parked it a little short
+    setRide(true); frame();
+  }
+  const ahead = (d) => { const i = d > 0 ? stops.findIndex((s) => s > tramTo + 1e-5) : stops.findLastIndex((s) => s < tramTo - 1e-5); return { i, s: i >= 0 ? stops[i] : d > 0 ? END : START }; };
+  // One spin of the wheel, or one push on a trackpad and all its afterglow, goes one station and no further.
+  let turned = -1e9, lockAt = -1e9, locked = false, anew = false, spin = 0, heading = 0, left = 0;
+  const lock = () => { locked = true; anew = false; lockAt = performance.now(); };
   stage.addEventListener("wheel", (e) => {
-    if (e.ctrlKey || scrollY > 2 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    const d = Math.max(-240, Math.min(240, e.deltaY * (e.deltaMode ? 32 : 1)));
+    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const d = Math.max(-240, Math.min(240, e.deltaY * (e.deltaMode ? 32 : 1))), at_ = performance.now(), since = at_ - lockAt;
+    if (scrollY > 2) { turned = at_; spin = Math.abs(d); return lock(); }
+    if (locked && !(ride && caught >= 0)) {
+      if (at_ - turned > 140 || (Math.abs(d) > 30 && Math.abs(d) > spin * 2)) anew = true; // a new push, not the end of the last one
+      if ((anew && since > 250) || (since > 1200 && Math.abs(d) >= 40)) locked = false;
+    }
+    turned = at_; spin = Math.abs(d);
+    if (locked) return e.preventDefault();
     if (d > 0 && tramTo >= END - 1e-4) return;
     if (d < 0 && at < 0 && !ride) return;
     e.preventDefault();
     if (d < 0 && tramTo <= START + 1e-4) { if (ride) go(-1); return; }
     drove = true; wheelAt = t;
-    if (!ride) depart();
-    tramTo = Math.min(END, Math.max(START, tramTo + (d * 0.026) / length));
+    if (!ride) { depart(); left = tramTo; }
+    heading = Math.sign(d);
+    const n = ahead(d), to = tramTo + (d * 0.026) / length;
+    caught = -1;
+    if (d > 0 ? to < n.s : to > n.s) { tramTo = to; return; }
+    tramTo = n.s; lock();
+    if (n.i >= 0) caught = n.i; else go(-1);
   }, { passive: false });
+
+  // Fingers: a swipe up rides to the next station, a swipe down to the one before. The tram follows the finger, a flick sends it on.
+  // After the last station the page scrolls as pages do.
+  let pull = null;
+  const taken = (el) => { for (; el && el !== stage; el = el.parentElement) { const c = getComputedStyle(el); if (el.tagName === "INPUT" || (c.touchAction === "none") || (/auto|scroll/.test(c.overflowY) && el.scrollHeight > el.clientHeight + 1)) return true; } return false; };
+  stage.addEventListener("touchstart", (e) => {
+    if (e.touches.length > 1) { if (pull?.on) settleRide(false); pull = null; return; }
+    const p = e.touches[0];
+    pull = grab?.hand || slip.open || taken(e.target) ? null : { x: p.clientX, y: p.clientY, last: p.clientY, when: e.timeStamp, t0: e.timeStamp, v: 0, on: false };
+  }, { passive: true });
+  stage.addEventListener("touchmove", (e) => {
+    if (!pull || grab?.hand) return;
+    const p = e.touches[0], dy = p.clientY - pull.y;
+    if (!pull.on) {
+      const dx = p.clientX - pull.x;
+      if (Math.hypot(dx, dy) < 3) return;
+      const up = dy < 0, home = at >= 0 ? stops[at] : tramTo;
+      if (Math.abs(dx) > Math.abs(dy) || !e.cancelable || scrollY > 2 || (up ? home >= END - 1e-4 : at < 0 && !ride)) { pull = null; return; }
+      grab = null; // this finger drives now, it no longer turns the island
+      const from = at;
+      drove = true; caught = -1;
+      if (!ride) depart();
+      const n = ahead(-dy);
+      Object.assign(pull, { on: true, up, from, start: tramTo, to: n.s, i: n.i });
+    }
+    e.preventDefault();
+    wheelAt = t + 1e6;
+    const dt = Math.max(1, e.timeStamp - pull.when);
+    pull.v = pull.v * 0.4 + ((p.clientY - pull.last) / dt) * 0.6; pull.last = p.clientY; pull.when = e.timeStamp;
+    pull.k = Math.min(1, Math.max(0, (pull.up ? -dy : dy) / (H * 0.42)));
+    tramTo = pull.start + (pull.to - pull.start) * pull.k;
+  }, { passive: false });
+  function settleRide(done, quick) {
+    const { up, k, v, i, from, start, to } = pull;
+    pull = null; wheelAt = t;
+    if (done && (k > 0.3 || quick || (up ? -v : v) > 0.3)) { tramTo = to; if (i >= 0) caught = i; else go(-1); }
+    else { tramTo = start; if (from >= 0) caught = from; else go(-1); }
+  }
+  stage.addEventListener("touchend", (e) => { if (!pull?.on) { pull = null; return; } if (e.timeStamp - pull.when > 90) pull.v = 0; settleRide(true, e.timeStamp - pull.t0 < 320 && (pull.up ? -1 : 1) * (pull.last - pull.y) > 24); });
+  stage.addEventListener("touchcancel", () => { if (pull?.on) settleRide(false); pull = null; });
   $(".tomap").addEventListener("click", () => go(-1));
 
   // the tram itself can be picked up and slid along the rails
@@ -236,7 +299,8 @@ async function start() {
     const b = grip.getBoundingClientRect(), u = ((e.clientX - b.left) / b.width) * 5 - 0.5, i = Math.max(0, Math.min(3, Math.floor(u)));
     tramTo = u <= 0 ? Math.max(START, stops[0] + (stops[0] - START) * u * 2) : Math.min(END, stops[i] + (stops[i + 1] - stops[i]) * (u - i));
     drove = true; wheelAt = t + 1e6;
-    if (!ride) depart();
+    if (!ride) { const to = tramTo; depart(); tramTo = to; }
+    caught = -1; heading = 0;
   };
   grip.addEventListener("pointerdown", (e) => { grip.setPointerCapture(e.pointerId); slide(e); });
   grip.addEventListener("pointermove", (e) => { if (grip.hasPointerCapture(e.pointerId)) slide(e); });
@@ -342,9 +406,9 @@ async function start() {
     const p = play(), show = at < 0 ? !drove && !ride : p && !p.touched && (p.early || Math.abs(tramTo - tramAt) * length < 0.6);
     hint.classList.toggle("on", !!show);
     if (show && at < 0) {
-      hint.dataset.text = coarse ? "Slide the tram" : "Scroll to ride";
+      hint.dataset.text = coarse ? "Swipe up to ride" : "Scroll to ride";
       lab.copy(tram.root.position).project(cam);
-      hint.style.transform = `translate(${Math.max(84, ((lab.x + 1) / 2) * W)}px,${((1 - lab.y) / 2) * H + 66}px)`;
+      hint.style.transform = `translate(${Math.max(84, ((lab.x + 1) / 2) * W)}px,${((1 - lab.y) / 2) * H + (((1 - lab.y) / 2) * H + 66 > H - 112 ? -58 : 66)}px)`; // under the tram, or above it where the dock is close
     } else if (show) { if (hint.dataset.text !== p.hintText) hint.dataset.text = p.hintText; place(hint, lab.fromArray(spot(at, p.hint)).setY(lab.y + 0.35)); }
     pins.forEach((b, i) => {
       const a = st[i].anchors.label;
@@ -369,7 +433,13 @@ async function start() {
     } else { if (speed && at >= 0) sound.bell(); speed = 0; }
     sound.frame(dt, t, speed, 1 - light.k, at >= 0);
     // let go of the wheel near a station and the tram rolls in
-    if (ride && t - wheelAt > 0.22) { const n = nearest(); if (gapTo(n) < 3) { tramTo = stops[n]; if (Math.abs(tramTo - tramAt) * length < 1.6) go(n); } }
+    if (ride && caught >= 0) { if (Math.abs(tramTo - tramAt) * length < 1.6) { const spun = locked; go(caught); if (spun) lock(); } }
+    else if (ride && heading && t - wheelAt > 0.22) { // the wheel is still: roll on the way it was turned, or home again if it was hardly touched
+      if (Math.abs(tramTo - left) * length < 1) heading *= -1;
+      const n = ahead(heading);
+      tramTo = n.s; heading = 0; lock();
+      if (n.i >= 0) caught = n.i; else go(-1);
+    } else if (ride && t - wheelAt > 0.22) { const n = nearest(); if (gapTo(n) < 3) { tramTo = stops[n]; if (Math.abs(tramTo - tramAt) * length < 1.6) go(n); } }
     curve.getPointAt(tramAt, pos); curve.getTangentAt(tramAt, tan);
     if (rise.tick(dt)) shadowDirty = 2;
     tram.root.position.set(pos.x, RAIL_Y + 0.17 + rise.drop, pos.z);
