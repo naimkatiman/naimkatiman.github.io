@@ -202,6 +202,24 @@ footer{background:var(--ink);color:#e8f1ee;padding:28px max(20px,5vw);font-size:
  .real b{font-size:44px}.slip .eg{font-size:12.5px}
 }
 
+/* step inside: the real tool in front of its station */
+.booth{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:clamp(0px,2.4vw,34px);border:0;background:#0000;overflow:hidden}
+.booth::backdrop{background:#13242e00;transition:background .35s}
+.booth.on::backdrop{background:#13242e66}
+.booth .room{height:100%;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:var(--ink);box-shadow:0 30px 90px #06121c99;opacity:0;transform:scale(.12);transform-origin:calc(var(--x) - 2.4vw) calc(var(--y) - 2.4vw);transition:transform .3s cubic-bezier(.5,0,.8,.4),opacity .22s .06s}
+.booth.on .room{opacity:1;transform:none;transition:transform .6s cubic-bezier(.16,1,.3,1),opacity .2s}
+.booth header{display:flex;align-items:center;gap:8px;min-height:60px;padding:6px 8px;color:#fff}
+.booth header button,.booth header a{display:flex;align-items:center;gap:6px;min-height:48px;min-width:48px;justify-content:center;border:0;border-radius:13px;padding:0 16px 0 10px;background:#ffffff1c;color:#fff;font:800 16px/1 Overpass,system-ui,sans-serif;cursor:pointer}
+.booth header a{padding:0}
+.booth header button:hover,.booth header a:hover{background:#ffffff33}
+.booth header p{display:flex;align-items:center;gap:10px;margin:0 auto;font-size:18px;white-space:nowrap;min-width:0}
+.booth header .get{flex:none;background:var(--mag);padding:0 22px}.booth header .get:hover{background:#b80f6b}
+.booth .hall{flex:1;position:relative;background:#0d1a22}
+.booth iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;transition:opacity .3s}
+.booth.wait iframe{opacity:0}
+.boothed .stops,.boothed .dock,.boothed .sky,.boothed .ear,.boothed .hint,.boothed .tag{opacity:0!important;transition:opacity .25s}
+@media(max-width:899px){.booth{padding:0}.booth .room{border-radius:0;transform-origin:var(--x) var(--y)}.booth header{padding:6px;gap:6px}.booth header p{font-size:16px}.booth header .get{padding:0 14px}}
+
 /* TradeClaw: the claw crane */
 #audit .defs{position:absolute;width:0;height:0}
 #audit .big{display:flex;align-items:center;gap:12px}

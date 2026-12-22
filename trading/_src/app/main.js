@@ -12,6 +12,7 @@ import { makeRise } from "./rise.js";
 import { sound } from "./sound.js";
 import { makeCoins } from "./coins.js";
 import { makeLens } from "./lens.js";
+import { makeBooth } from "./booth.js";
 import { air, dressLand, under as clouded } from "./ground.js";
 import { makeTicket } from "./ticket.js";
 import { PLAYS } from "./play/index.js";
@@ -110,7 +111,7 @@ async function start() {
   let ride = false, drove = false, wheelAt = -1e9;
   let at = -1, tramAt = START, tramTo = START, speed = 0, live = true, shadowDirty = 3, t = 0;
   const pins = $$(".pinlabel"), stopsUi = $$(".stop"), dock = $$(".dock button[aria-controls]:not(.ticket)");
-  let slip = null, dusk = false;
+  let slip = null, dusk = false, booth = null, covered = false;
   const want = { x: 0, y: 0, z: 0, r: 60, a: 0, p: 0.8, sx: 0, sy: 0 }, now = { ...want }, drag = { a: 0, p: 0 };
   let W = 0, H = 0, sharp = Math.min(Math.max(devicePixelRatio, 1.25), 1.5), beat = 0;
 
@@ -127,7 +128,7 @@ async function start() {
     if (at < 0) Object.assign(want, tall ? { x: 0, y: 0, z: 0.6, r: Math.max(124, 58 / (W / H)), a: -1.3, p: 0.62, sx: 0.015, sy: -0.075 + (33 + (844 - H) * 0.14) / H } : { x: 0, y: 0, z: 0.4, r: Math.max(72, 116 / (W / H)), a: 0, p: 0.9, sx: 0, sy: 0.055 }, slip?.open && (tall ? { r: Math.max(96, 46 / (W / H)), sy: -0.24 } : { r: Math.max(92, 148 / (W / H)), sx: 0.15, sy: 0.02 }));
     else {
       const s = STATIONS[at];
-      Object.assign(want, { x: s.x, y: RAIL_Y + 1.35, z: s.z + 0.9, r: tall ? 23 : 15.5, a: [0.42, -0.32, 0.3, PLAYS.replay ? 0.12 : -0.36, PLAYS.audit ? -0.12 : -0.42][at], p: 1.05, sx: wide ? -0.17 : 0, sy: wide ? 0.02 : between(stopsUi[at].firstElementChild.offsetHeight) });
+      Object.assign(want, { x: s.x, y: RAIL_Y + 1.35, z: s.z + 0.9, r: tall ? 23 : 15.5, a: [0.42, -0.32, 0.3, PLAYS.replay ? 0.12 : -0.36, PLAYS.audit ? -0.12 : -0.42][at], p: 1.05, sx: wide ? -0.17 : 0, sy: wide ? 0.02 : between(stopsUi[at].firstElementChild.offsetHeight) }, booth?.open && { r: tall ? 12 : 9, sx: 0, sy: 0 });
     }
   }
   function size() {
@@ -174,7 +175,7 @@ async function start() {
   pins.forEach((b, i) => b.addEventListener("click", () => go(i)));
   $$("[data-back]").forEach((b) => b.addEventListener("click", () => { const f = at; go(-1); dock[f]?.focus(); }));
   addEventListener("keydown", (e) => {
-    if (e.key !== "Escape" && e.target.closest("input,textarea")) return;
+    if (booth.open || (e.key !== "Escape" && e.target.closest("input,textarea"))) return;
     if (e.key === "Escape" && slip.open) slip.close(true);
     else if (e.key === "Escape" && (at >= 0 || ride)) go(-1);
     else if (e.key === "ArrowRight") go(Math.min(4, at + 1));
@@ -392,7 +393,7 @@ async function start() {
     scene.fog.near = now.r * 0.85; scene.fog.far = now.r * 1.7 + 36; // distance fades, however close you stand
     cam.setViewOffset(W, H, now.sx * W, -now.sy * H, W, H);
     lens.focus.set(now.r, near[0], near[1]);
-    for (const i of [0, 1]) near[i] = damp(near[i], (at >= 0 ? [0.2, 0.75] : ride ? [0.3, 1] : [0.1, 0.36])[i], still.matches ? 1e3 : 2.6, dt);
+    for (const i of [0, 1]) near[i] = damp(near[i], (booth?.open ? [-0.5, -0.05] : at >= 0 ? [0.2, 0.75] : ride ? [0.3, 1] : [0.1, 0.36])[i], still.matches ? 1e3 : 2.6, dt);
   }
   function place(el, v) { v.project(cam); el.style.transform = `translate(${((v.x + 1) / 2) * W}px,${((1 - v.y) / 2) * H}px)`; }
   const coarse = matchMedia("(pointer: coarse)").matches, dockEl = $(".dock");
@@ -481,10 +482,21 @@ async function start() {
     step(dt);
     requestAnimationFrame(tick);
   }
-  const wake = () => { const on = !document.hidden && inView; sound.sleep(!on); if (on && !live) { live = true; last = 0; requestAnimationFrame(tick); } else if (!on) live = false; };
+  const wake = () => { const on = !document.hidden && inView && !covered; sound.sleep(!on); if (on && !live) { live = true; last = 0; requestAnimationFrame(tick); } else if (!on) live = false; };
   let inView = true;
   new IntersectionObserver(([e]) => { inView = e.isIntersecting; wake(); }).observe(stage);
   document.addEventListener("visibilitychange", wake);
+  let shut = 0;
+  booth = makeBooth({
+    still,
+    station: () => { const v = lab.set(STATIONS[at].x, RAIL_Y + 1.6, STATIONS[at].z).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; },
+    changed(open) { // once the tool stands in front, the island rests and leaves it the whole machine
+      frame();
+      document.documentElement.classList.toggle("boothed", open);
+      clearTimeout(shut);
+      if (open) shut = setTimeout(() => { covered = true; wake(); }, still.matches ? 60 : 900); else { covered = false; wake(); }
+    },
+  });
 
   const h = STATIONS.findIndex((s) => "#" + s.id === location.hash);
   document.documentElement.classList.add("live");

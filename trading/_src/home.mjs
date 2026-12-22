@@ -33,7 +33,7 @@ export function home(TOOLS, esc) {
  <div class="who"><span class="pin" aria-hidden="true">${t.n}</span><h2 id="${id}-h">${esc(t.name)}</h2>${FINE.has(id) ? TUNE : ""}<button type="button" class="x" data-back aria-label="Back to the map">${CROSS}</button></div>
  <p class="line">${esc(line)}</p>
  ${PLAY[t.slug] || ""}
- <div class="acts">${t.open ? `<a class="try" href="${esc(t.open.href)}">Open in browser</a>` : ""}<button type="button" class="get" data-get aria-expanded="false" aria-controls="${id}-more" aria-label="Get ${esc(t.name)}">Get it</button></div>
+ <div class="acts">${t.open ? `<a class="try" href="${esc(/^https?:/.test(t.open.href) ? t.open.href : `${t.slug}/${t.open.href}`)}">${esc(t.open.short || "Open in browser")}</a>` : ""}<button type="button" class="get" data-get aria-expanded="false" aria-controls="${id}-more" aria-label="Get ${esc(t.name)}">Get it</button></div>
  <div class="more" id="${id}-more">
  <div class="cmd"><pre tabindex="0" aria-label="Start command"><code>${esc(t.cmd)}</code></pre><button type="button" data-copy="${esc(t.cmd)}" aria-label="Copy the ${esc(t.name)} start command">Copy</button></div>
  <button type="button" class="send" data-send="${esc(t.name + "\n" + t.cmd + "\n\n" + GH + "/" + t.repo)}">Send to my computer</button>
@@ -85,6 +85,7 @@ ${TOOLS.map(stop).join("\n")}
  <p class="real"><b></b><span><strong>The real number</strong><span class="how"></span></span></p>
  <div class="do"><button type="button" data-take></button><button type="button" data-save>Save picture</button></div><p class="eg">Example numbers from this page.</p></div></section>
 </main>
+<dialog class="booth"><div class="room"><header><button type="button" data-leave><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M12.500 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Island</button><p><span class="pin" aria-hidden="true"></span><b data-name></b></p><a data-tab target="_blank" rel="noopener" aria-label="Open in its own tab"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M8 4H4v12h12v-4M11 3h6v6M17 3l-8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><button type="button" class="get" data-how>Get it</button></header><div class="hall"></div></div></dialog>
 <footer>
  <p>Free, open source, MIT licensed. No account, no API key. Built by <a href="${GH}">Naim Katiman</a> in Kuala Lumpur.</p>
  <p>Research and education software. Results are modeled on public prices, not broker fills, and nothing here is financial advice.</p>

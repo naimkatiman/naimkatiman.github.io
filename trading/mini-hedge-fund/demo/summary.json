@@ -1,0 +1,11 @@
+{
+  "days": 0.0,
+  "fund_return_pct": 0.0,
+  "benchmark_return_pct": -0.31,
+  "gap_points": 0.31,
+  "equity": 10000.0,
+  "trades": 0,
+  "updated": "2026-12-22T20:27:33Z",
+  "mode": "demo",
+  "long_replay_verdict": "No strategy beat buy-and-hold in most periods tested (best: Mean Reversion, 1 of 4). A good short replay can be luck."
+}
