@@ -109,6 +109,8 @@ async function start() {
   const want = { x: 0, y: 0, z: 0, r: 60, a: 0, p: 0.8, sx: 0, sy: 0 }, now = { ...want }, drag = { a: 0, p: 0 };
   let W = 0, H = 0, sharp = Math.min(Math.max(devicePixelRatio, 1.6), small ? 1.75 : 2), beat = 0;
 
+  // on a phone the machine stands in the middle of whatever the card leaves free, folded or not
+  const between = (card) => Math.min(-0.1, Math.max(-0.3, (H - 116 - card) / (2 * H) - 0.445));
   function frame() {
     const tall = W / H < 0.8, wide = W >= 900;
     if (at < 0 && ride) {
@@ -120,7 +122,7 @@ async function start() {
     if (at < 0) Object.assign(want, tall ? { x: 0, y: 0, z: 0.6, r: Math.max(124, 58 / (W / H)), a: -1.3, p: 0.62, sx: 0.015, sy: -0.055 } : { x: 0, y: 0, z: 0.4, r: Math.max(72, 116 / (W / H)), a: 0, p: 0.9, sx: 0, sy: 0.055 }, slip?.open && (tall ? { r: Math.max(96, 46 / (W / H)), sy: -0.24 } : { r: Math.max(92, 148 / (W / H)), sx: 0.15, sy: 0.02 }));
     else {
       const s = STATIONS[at];
-      Object.assign(want, { x: s.x, y: RAIL_Y + 1.35, z: s.z + 0.9, r: tall ? 23 : 15.5, a: [0.42, -0.32, 0.3, PLAYS.replay ? 0.12 : -0.36, PLAYS.audit ? -0.12 : -0.42][at], p: 1.05, sx: wide ? -0.17 : 0, sy: wide ? 0.02 : -0.23 });
+      Object.assign(want, { x: s.x, y: RAIL_Y + 1.35, z: s.z + 0.9, r: tall ? 23 : 15.5, a: [0.42, -0.32, 0.3, PLAYS.replay ? 0.12 : -0.36, PLAYS.audit ? -0.12 : -0.42][at], p: 1.05, sx: wide ? -0.17 : 0, sy: wide ? 0.02 : between(stopsUi[at].firstElementChild.offsetHeight) });
     }
   }
   function size() {
@@ -131,11 +133,14 @@ async function start() {
     frame();
   }
   new ResizeObserver(size).observe(stage);
+  const grows = new ResizeObserver(() => frame());
+  stopsUi.forEach((e) => grows.observe(e.firstElementChild));
   size();
 
   // ---- what each station lets you do
   const tag = $(".tag"), hint = $(".hint"), plays = {};
-  const worth = (n, plus = "") => { tag.firstChild.textContent = (n < 0 ? "-$" : plus + "$") + Math.abs(n); tag.lastChild.textContent = "after costs"; tag.classList.toggle("lost", n <= 0); };
+  let tagged = "";
+  const worth = (n, plus = "") => { if (tagged === n + plus) return; tagged = n + plus; tag.firstChild.textContent = (n < 0 ? "-$" : plus + "$") + Math.abs(n); tag.lastChild.textContent = "after costs"; tag.classList.toggle("lost", n <= 0); };
   const cargo = tram.parts.cargo;
   coins.places.crate = (n, v) => cargo.localToWorld(v.set(((n >> 2) % 5 === 4 ? 0 : (n & 1) ? 0.14 : -0.14), 0.62 + (n >> 2) * 0.047, (n & 2) ? 0.14 : -0.14));
   const spot = (i, name) => { const a = st[i].anchors[name] || [0, 2, 0]; return [STATIONS[i].x + a[0], RAIL_Y + a[1], STATIONS[i].z + a[2]]; };
@@ -146,6 +151,8 @@ async function start() {
   function setRide(on) { ride = on; document.documentElement.classList.toggle("riding", on); }
   function go(i, push = true) {
     slip?.close();
+    if (at >= 0 && at !== i) play()?.leave?.();
+    if (i < 0 && scrollY) scrollTo(0, 0);
     setRide(false);
     at = i;
     drag.a = drag.p = 0;
@@ -167,6 +174,11 @@ async function start() {
     else if (e.key === "ArrowRight") go(Math.min(4, at + 1));
     else if (e.key === "ArrowLeft") go(Math.max(-1, at - 1));
   });
+
+  // ---- the card says little: the small controls, and how to get the tool, open when asked
+  $$("[data-get]").forEach((b) => b.addEventListener("click", () => b.setAttribute("aria-expanded", String(b.closest(".stop").classList.toggle("got")))));
+  const tunes = $$("[data-tune]");
+  tunes.forEach((b) => b.addEventListener("click", () => { const on = document.documentElement.classList.toggle("tuned"); tunes.forEach((e) => e.setAttribute("aria-pressed", String(on))); }));
 
   // ---- driving: the wheel moves the tram along the line, and the line ends where the page goes on
   const nearest = () => { let b = 0; stops.forEach((s, i) => { if (Math.abs(s - tramTo) < Math.abs(stops[b] - tramTo)) b = i; }); return b; };
@@ -320,6 +332,7 @@ async function start() {
   function labels() {
     onDock();
     tram.root.updateMatrixWorld();
+    if (at < 0 || (at !== 2 && at !== 3)) worth(slip.left); // away from the two stations that change it, the tram shows what is really left
     if (!play()?.tag?.(lab)) coins.places.crate(16, lab).y += 0.42;
     place(tag, lab);
     const p = play(), show = at < 0 ? !drove && !ride : p && !p.touched && (p.early || Math.abs(tramTo - tramAt) * length < 0.6);
@@ -406,5 +419,5 @@ async function start() {
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("ready")));
 
   // measured by the release check
-  window.__lab = { sea: { depth, rings: () => water.uRing.value.filter((q) => q.w > 0 && t - q.z < 4).length, boat: (i) => { const p = fleet.at(i), v = p.clone().setY(0.8).project(cam); return { x: p.x, z: p.z, px: ((v.x + 1) / 2) * W, py: ((1 - v.y) / 2) * H }; }, px: (x, z) => { const v = lab.set(x, 0, z).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; } }, track: () => rail.children.map((o) => (o.visible ? [o.isInstancedMesh ? o.count : o.geometry.drawRange.count, +((o.isInstancedMesh ? o : o.geometry).boundingSphere?.radius ?? 0).toFixed(1)] : [0, 0])), sound, put: (k) => { tramTo = tramAt = k; }, ride: (k) => { depart(); drove = true; wheelAt = 1e9; tramTo = tramAt = k; __lab.settle(); }, tram: () => { const v = lab.copy(tram.root.position).setY(RAIL_Y + 1).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H, tramAt * length]; }, rail: (k) => { const v = curve.getPointAt(k, lab).setY(RAIL_Y + 0.4).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, stops, start: START, sky: (n) => { light.set(n, true); shadowDirty = 3; }, screen: (i, name) => { const v = lab.fromArray(spot(i, name)).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, go, step, info: () => ({ sharp, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, median: [...ms].sort((a, b) => a - b)[ms.length >> 1] }), rise: () => { rise.start(); document.documentElement.classList.remove("risen"); }, settle: () => { rise.finish(); tramAt = tramTo; frame(); Object.assign(now, want, { a: want.a + drag.a, p: want.p + drag.p }); } };
+  window.__lab = { view: () => ({ ...want }), sea: { depth, rings: () => water.uRing.value.filter((q) => q.w > 0 && t - q.z < 4).length, boat: (i) => { const p = fleet.at(i), v = p.clone().setY(0.8).project(cam); return { x: p.x, z: p.z, px: ((v.x + 1) / 2) * W, py: ((1 - v.y) / 2) * H }; }, px: (x, z) => { const v = lab.set(x, 0, z).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; } }, track: () => rail.children.map((o) => (o.visible ? [o.isInstancedMesh ? o.count : o.geometry.drawRange.count, +((o.isInstancedMesh ? o : o.geometry).boundingSphere?.radius ?? 0).toFixed(1)] : [0, 0])), sound, put: (k) => { tramTo = tramAt = k; }, ride: (k) => { depart(); drove = true; wheelAt = 1e9; tramTo = tramAt = k; __lab.settle(); }, tram: () => { const v = lab.copy(tram.root.position).setY(RAIL_Y + 1).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H, tramAt * length]; }, rail: (k) => { const v = curve.getPointAt(k, lab).setY(RAIL_Y + 0.4).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, stops, start: START, sky: (n) => { light.set(n, true); shadowDirty = 3; }, screen: (i, name) => { const v = lab.fromArray(spot(i, name)).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; }, go, step, info: () => ({ sharp, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, median: [...ms].sort((a, b) => a - b)[ms.length >> 1] }), rise: () => { rise.start(); document.documentElement.classList.remove("risen"); }, settle: () => { rise.finish(); tramAt = tramTo; frame(); Object.assign(now, want, { a: want.a + drag.a, p: want.p + drag.p }); } };
 }

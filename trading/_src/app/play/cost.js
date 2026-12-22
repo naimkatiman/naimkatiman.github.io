@@ -46,6 +46,7 @@ export function costPlay({ m, panel, coins, changed }) {
       touched = true;
       return { move(dx, dy) { v[k] = Math.min(1, Math.max(0, was + dy / 150)); update(); } };
     },
+    leave() { if (!touched) coins.share({ spread: 0, slippage: 0, delay: 0 }); },
     enter() { if (!touched) Object.assign(v, { spread: 0.3, slippage: 0.2, delay: 0.25 }); update(); },
     tick(dt, t, still) {
       let sum = 0;

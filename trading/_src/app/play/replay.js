@@ -176,6 +176,7 @@ export function replayPlay({ m, panel, coins, changed }) {
         },
       };
     },
+    leave() { if (!touched) coins.share({ bench: 0 }); },
     enter() {
       if (!touched) { const a = m.parts.arm?.rotation.y ?? 0; pos = (((-a / NOTCH) % N) + N) % N; if (pos - act > N / 2) pos -= N; vel = 0; front = Math.max(act, known.lastIndexOf(1)); }
       here = 0;
