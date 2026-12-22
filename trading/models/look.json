@@ -266,7 +266,7 @@
    2.16
   ]
  },
- "tris": 13888,
- "bytes": 348600,
+ "tris": 13989,
+ "bytes": 349944,
  "notes": "Rows are staggered like brickwork so the back shows between the front. Front to back, left to right: 00 01 02 / 03 04 05 12 / 08 10 11 06 07 / 13 09 14 15. Normals are int8 (KHR_mesh_quantization, read natively by GLTFLoader); convert them to float before mergeGeometries with float-normal models. Triangles never visible from above ground were removed, so the meshes are not watertight; the .sculta source is."
 }

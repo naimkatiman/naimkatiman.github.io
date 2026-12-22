@@ -1,4 +1,5 @@
 // The landing page. Without WebGL it is a plain list of five tools; with it, the same five panels sit over the island.
+import { existsSync } from "node:fs";
 import { SITE, GH } from "./tools.mjs";
 
 const STOP = {
@@ -9,10 +10,12 @@ const STOP = {
   tradeclaw: ["audit", "Check the channel before you pay.", "Audit"],
 };
 
-const lever = (k, label, max) => `<label class="lever ${k}"><span>${label}</span><input type="range" min="0" max="${max}" value="0" data-cost="${k}"><output data-out="${k}">$0</output></label>`;
-const PLAY = {
-  tradingrail: `<div class="play"><p class="big"><b data-keep>$100</b> <span data-word>is what you keep.</span></p>${lever("spread", "Spread", 40)}${lever("slippage", "Slippage", 35)}${lever("delay", "Delay", 45)}<p class="eg">Example: a call that made $100 as posted.</p></div>`,
-};
+// The hands-on part of each panel lives in panels/<station>.mjs, its behaviour in app/play/<station>.js.
+const PLAY = {};
+for (const [slug, [id]] of Object.entries(STOP)) {
+  const f = new URL(`./panels/${id}.mjs`, import.meta.url);
+  if (existsSync(f)) PLAY[slug] = `<div class="play">${(await import(f)).default}</div>`;
+}
 
 export function home(TOOLS, esc) {
   const url = `${SITE}/trading/`;
@@ -59,6 +62,7 @@ export function home(TOOLS, esc) {
  <canvas id="world" aria-hidden="true"></canvas>
  <header class="title"><h1>The real number</h1><p>Five free tools that show what a trade is worth after everything is taken out.</p></header>
  <div class="pins" aria-hidden="true">${TOOLS.map((t) => `<button type="button" class="pinlabel" tabindex="-1"><span class="pin">${t.n}</span><b>${esc(t.name)}</b></button>`).join("")}</div>
+ <button type="button" class="sky" aria-pressed="false" aria-label="Night"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><mask id="moon"><rect width="48" height="48" fill="#fff"/><circle class="bite" cx="60" cy="10" r="14" fill="#000"/></mask><g class="rays" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M24 3v5M24 40v5M3 24h5M40 24h5M9.2 9.2l3.5 3.5M35.3 35.3l3.5 3.5M38.8 9.2l-3.5 3.5M12.7 35.3l-3.5 3.5"/></g><circle class="orb" cx="24" cy="24" r="11" fill="currentColor" mask="url(#moon)"/></svg></button>
  <div class="tag" aria-hidden="true"><b>$100</b><span>as posted</span></div>
  <div class="hint" aria-hidden="true"></div>
  <ol class="stops">

@@ -1,0 +1,2 @@
+const lever = (k, label, max) => `<label class="lever ${k}"><span>${label}</span><input type="range" min="0" max="${max}" value="0" data-cost="${k}"><output data-out="${k}">$0</output></label>`;
+export default `<p class="big"><b data-keep>$100</b> <span data-word>is what you keep.</span></p>${lever("spread", "Spread", 40)}${lever("slippage", "Slippage", 35)}${lever("delay", "Delay", 45)}<p class="eg">Example: a call that made $100 as posted.</p>`;
