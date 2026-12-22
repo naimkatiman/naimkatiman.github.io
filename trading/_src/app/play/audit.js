@@ -176,7 +176,7 @@ export function auditPlay({ m, panel }) {
     t.done = true;
     if (cur === t) cur = null;
     print(t); pad(t);
-    if (!left().length) { sweep = false; finding.setAttribute("aria-live", "polite"); const out = tiles.filter((o) => o.bad).length; finding.textContent = `${out} rejected, ${tiles.length - out} honest.`; }
+    if (!left().length) { sweep = false; finding.setAttribute("aria-live", "polite"); const out = tiles.filter((o) => o.bad).length; finding.textContent = `${posted} claimed wins, ${tiles.filter((o) => !o.bad && o.won).length} real. ${out} thrown out.`; }
     verdict();
   }
   function ask(t) {

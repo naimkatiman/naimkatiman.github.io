@@ -261,6 +261,7 @@ export function testPlay({ m, panel }) {
   return {
     handles, hintText: "Tap a cab", hint: "call",
     get touched() { return raced; },
+    get used() { return raced || !!bet; },
     get busy() { return fresh; }, // in motion the island already redraws shadows every other frame, and that is enough for a lift; standing still it needs telling
     grab(o) {
       const k = o.userData.key;

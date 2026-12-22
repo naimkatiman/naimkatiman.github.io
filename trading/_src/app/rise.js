@@ -19,25 +19,26 @@ export function makeRise({ rail, stations, tram, coins, extras, shadow }) {
   for (const o of rail.children) full.set(o, o.isInstancedMesh ? o.count : o.geometry.attributes.position.count);
   for (const o of rail.children) if (o.isInstancedMesh) o.computeBoundingSphere(); // measured while whole: three keeps the first answer, and an empty track would stay culled for good
   const arches = rail.children.filter((o) => o.isInstancedMesh)[1], sizes = extras.map((o) => o.scale.x);
-  let t = DONE, on = false;
+  let t = DONE, on = false, stands = false;
+  const hop = (x) => 1 + 0.09 * Math.sin(x * Math.PI);
   function pose() {
-    uniforms.uT.value = on ? t : 99;
-    const line = part(t, 0.55, 1.15);
+    uniforms.uT.value = on && !stands ? t : 99;
+    const line = stands ? 1 : part(t, 0.55, 1.15);
     for (const [o, n] of full) {
       const k = o === arches ? part(line, BRIDGE[0], BRIDGE[1] - BRIDGE[0]) : line;
       if (o.isInstancedMesh) o.count = Math.floor(n * k); else o.geometry.setDrawRange(0, Math.floor((n * k) / 18) * 18);
       o.visible = k > 0;
     }
-    stations.forEach((o, i) => { const s = back(part(t, 0.75 + i * 0.2, 0.5)); o.visible = s > 0.01; o.scale.setScalar(Math.max(0.01, s)); });
-    extras.forEach((o, i) => { const s = back(part(t, 0.9 + i * 0.2, 0.45)); o.visible = s > 0.01; o.scale.setScalar(Math.max(0.01, s * sizes[i])); });
+    stations.forEach((o, i) => { const s = stands ? hop(part(t, 0.75 + i * 0.2, 0.4)) : back(part(t, 0.75 + i * 0.2, 0.5)); o.visible = s > 0.01; o.scale.setScalar(Math.max(0.01, s)); });
+    extras.forEach((o, i) => { const s = stands ? 1 : back(part(t, 0.9 + i * 0.2, 0.45)); o.visible = s > 0.01; o.scale.setScalar(Math.max(0.01, s * sizes[i])); });
     tram.visible = coins.visible = t > 1.75;
-    shadow.intensity = part(t, 1.7, 0.6);
+    shadow.intensity = stands ? 1 : part(t, 1.7, 0.6);
   }
   return {
     uniforms,
     get on() { return on; },
     get drop() { return on ? fall(part(t, 1.75, 0.6)) * 4 : 0; },
-    start() { on = true; t = 0; pose(); },
+    start(up = false) { on = true; stands = up; t = 0; pose(); },
     finish() { if (!on) return; on = false; t = DONE; pose(); document.documentElement.classList.add("risen"); },
     tick(dt) { if (!on) return false; t += dt; if (t >= DONE) this.finish(); else { pose(); if (t > 1.6) document.documentElement.classList.add("risen"); } return true; },
   };
