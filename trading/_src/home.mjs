@@ -17,6 +17,8 @@ for (const [slug, [id]] of Object.entries(STOP)) {
   if (existsSync(f)) PLAY[slug] = `<div class="play">${(await import(f)).default}</div>`;
 }
 
+const CROSS = `<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+
 export function home(TOOLS, esc) {
   const url = `${SITE}/trading/`;
   const title = "Open source trading lab";
@@ -25,10 +27,11 @@ export function home(TOOLS, esc) {
     const [id, line] = STOP[t.slug];
     const open = t.open ? `<a href="${esc(t.open.href)}">Open in browser</a>` : "";
     return `<li class="stop${PLAY[t.slug] ? " has-play" : ""}" id="${id}"><article aria-labelledby="${id}-h">
- <div class="who"><span class="pin" aria-hidden="true">${t.n}</span><h2 id="${id}-h">${esc(t.name)}</h2><button type="button" class="x" data-back aria-label="Back to the map"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
+ <div class="who"><span class="pin" aria-hidden="true">${t.n}</span><h2 id="${id}-h">${esc(t.name)}</h2><button type="button" class="x" data-back aria-label="Back to the map">${CROSS}</button></div>
  <p class="line">${esc(line)}</p>
  ${PLAY[t.slug] || ""}
  <div class="cmd"><pre tabindex="0" aria-label="Start command"><code>${esc(t.cmd)}</code></pre><button type="button" data-copy="${esc(t.cmd)}" aria-label="Copy the ${esc(t.name)} start command">Copy</button></div>
+ <button type="button" class="send" data-send="${esc(t.name + "\n" + t.cmd + "\n\n" + GH + "/" + t.repo)}">Send to my computer</button>
  <p class="need">${esc(t.cmdNote.split(". ")[0].replace(/\.$/, ""))}</p>
  <p class="links">${open}<a href="${t.slug}/">How it works</a><a href="${GH}/${t.repo}">Code</a></p>
 </article></li>`;
@@ -70,7 +73,10 @@ export function home(TOOLS, esc) {
  <ol class="stops">
 ${TOOLS.map(stop).join("\n")}
  </ol>
- <nav class="dock" aria-label="Stations"><div class="line-grip" aria-hidden="true"></div>${TOOLS.map((t) => `<button type="button" aria-pressed="false" aria-controls="${STOP[t.slug][0]}"><span class="pin" aria-hidden="true">${t.n}</span><span>${STOP[t.slug][2]}</span></button>`).join("")}</nav>
+ <nav class="dock" aria-label="Stations"><div class="line-grip" aria-hidden="true"></div>${TOOLS.map((t) => `<button type="button" aria-pressed="false" aria-controls="${STOP[t.slug][0]}"><span class="pin" aria-hidden="true">${t.n}</span><span>${STOP[t.slug][2]}</span></button>`).join("")}<button type="button" class="ticket" aria-expanded="false" aria-controls="slip"><span>Ticket</span><b>0/5</b></button></nav>
+ <section class="slip" id="slip" aria-label="Your ticket" inert><div><header><h2>Your ticket</h2><button type="button" class="x" data-tear aria-label="Close the ticket">${CROSS}</button></header>
+ <ol>${TOOLS.map((t) => `<li><span class="pin" aria-hidden="true">${t.n}</span><p><b></b><span class="what"></span></p><button type="button" aria-label="Try ${esc(t.name)}">Try it</button><a href="${GH}/${t.repo}" aria-label="${esc(t.name)} code">Code</a></li>`).join("")}</ol>
+ <div class="do"><button type="button" data-take></button><button type="button" data-save>Save picture</button></div><p class="eg">Example numbers from this page.</p></div></section>
 </main>
 <footer>
  <p>Free, open source, MIT licensed. No account, no API key. Built by <a href="${GH}">Naim Katiman</a> in Kuala Lumpur.</p>

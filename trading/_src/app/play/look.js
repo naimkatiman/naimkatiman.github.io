@@ -245,6 +245,7 @@ export function lookPlay({ m, panel, spot, scene }) {
   return {
     handles, hint: "tech", hintText: "Push or pull Tech",
     // Once visited, the city keeps its example day while you look at the rest of the island, instead of snapping back to idling.
+    get used() { return touched; },
     get touched() { return touched || (visited && !panel.classList.contains("on")); },
     get busy() { return moving; },
     grab(o, e) {
