@@ -34,6 +34,7 @@ export function home(TOOLS, esc) {
  <p class="line">${esc(line)}</p>
  ${PLAY[t.slug] || ""}
  <div class="acts">${t.open ? `<a class="try" href="${esc(/^https?:/.test(t.open.href) ? t.open.href : `${t.slug}/${t.open.href}`)}">${esc(t.open.short || "Open in browser")}</a>` : ""}<button type="button" class="get" data-get aria-expanded="false" aria-controls="${id}-more" aria-label="Get ${esc(t.name)}">Get it</button></div>
+ <button type="button" class="peek" data-peek>Open the barrel</button>
  <div class="more" id="${id}-more">
  <div class="cmd"><pre tabindex="0" aria-label="Start command"><code>${esc(t.cmd)}</code></pre><button type="button" data-copy="${esc(t.cmd)}" aria-label="Copy the ${esc(t.name)} start command">Copy</button></div>
  <button type="button" class="send" data-send="${esc(t.name + "\n" + t.cmd + "\n\n" + GH + "/" + t.repo)}">Send to my computer</button>
@@ -81,12 +82,14 @@ ${["props", "tram", ...Object.values(STOP).map((s) => s[0])].map((m) => `<link r
  <button type="button" class="tomap">Map</button>
  <div class="tag" aria-hidden="true"><b>$100</b><span>as posted</span></div>
  <div class="hint" aria-hidden="true"></div>
+ <div class="fee" role="status"></div>
  <ol class="stops">
 ${TOOLS.map(stop).join("\n")}
  </ol>
  <nav class="dock" aria-label="Stations"><div class="line-grip" aria-hidden="true"></div>${TOOLS.map((t) => `<button type="button" aria-pressed="false" aria-controls="${STOP[t.slug][0]}"><span class="pin" aria-hidden="true">${t.n}</span><span>${STOP[t.slug][2]}</span></button>`).join("")}<button type="button" class="ticket" aria-expanded="false" aria-controls="slip"><span>Ticket</span><b>0/5</b></button></nav>
  <section class="slip" id="slip" aria-label="Your ticket" inert><div><header><h2>Your ticket</h2><button type="button" class="x" data-tear aria-label="Close the ticket">${CROSS}</button></header>
  <ol>${TOOLS.map((t) => `<li><span class="pin" aria-hidden="true">${t.n}</span><p><b></b><span class="what"></span></p><button type="button" aria-label="Try ${esc(t.name)}">Try it</button><a href="${GH}/${t.repo}" aria-label="${esc(t.name)} code">Code</a></li>`).join("")}</ol>
+ <p class="fees"></p>
  <p class="real"><b></b><span><strong>The real number</strong><span class="how"></span></span></p>
  <div class="do"><button type="button" data-take></button><button type="button" data-save>Save picture</button></div><p class="eg">Example numbers from this page.</p></div></section>
 </main>

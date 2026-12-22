@@ -8,7 +8,8 @@ const RESULT = {
   replay: (p) => (read(p, "[data-verdict]") === "Running" ? null : [read(p, "[data-usd]"), read(p, "[data-when]").toLowerCase()]),
   audit: (p) => (/checked|honestly/.test(read(p, "[data-word]")) ? [read(p, "[data-count]"), read(p, "[data-word]").replace(/\.$/, "")] : null),
 };
-const KEY = "lab-ticket";
+const KEY = "lab-ticket", FEES = "lab-fees";
+const feeLine = (n, of) => (!n ? "Five fees hide on the island. Look in the barrels." : n < of ? `Hidden fees found: ${n} of ${of}` : "All five hidden fees found");
 
 // One trade, one sum: a hundred dollars as posted, less the costs you set, less what your lateness lost.
 export function real(got) {
@@ -22,7 +23,8 @@ export function makeTicket({ ids, panels, dock, plays, go, opened, shoot, sound,
   const $ = (s) => document.querySelector(s), root = document.documentElement;
   const tab = $(".ticket"), count = tab.querySelector("b"), slip = $(".slip"), rows = [...slip.querySelectorAll("li")], take = slip.querySelector("[data-take]"), save = slip.querySelector("[data-save]");
   const phone = matchMedia("(pointer: coarse) and (max-width: 899px)");
-  const got = {}, seen = {};
+  const got = {}, seen = {}, fees = new Set(), feeText = slip.querySelector(".fees");
+  try { for (const id of JSON.parse(sessionStorage.getItem(FEES) || "[]")) if (ids.includes(id)) fees.add(id); } catch (_) { /* odd or missing: none found yet */ }
   let on = false, wait = 0;
   const full = () => ids.every((id) => got[id]);
   try { const old = JSON.parse(sessionStorage.getItem(KEY) || "{}"); for (const id of ids) if (Array.isArray(old[id]) && old[id].length === 2 && old[id].every((s) => typeof s === "string" && s.length < 40)) got[id] = old[id]; } catch (_) { /* storage can be off */ }
@@ -43,6 +45,8 @@ export function makeTicket({ ids, panels, dock, plays, go, opened, shoot, sound,
       rows[i].querySelector("b").textContent = got[id] ? got[id][0] : panels[i].querySelector("h2").textContent;
       rows[i].querySelector("span.what").textContent = got[id] ? got[id][1] : "";
     });
+    feeText.textContent = feeLine(fees.size, ids.length);
+    feeText.classList.toggle("all", fees.size === ids.length);
     const sum = real(got), line = slip.querySelector(".real");
     line.querySelector("b").textContent = usd(sum.left);
     line.classList.toggle("lost", sum.left <= 0);
@@ -107,6 +111,7 @@ export function makeTicket({ ids, panels, dock, plays, go, opened, shoot, sound,
       if (r) { const x = 136 + g.measureText(big).width + 18; g.fillStyle = "#44606b"; g.font = "700 30px Overpass, sans-serif"; g.fillText(r[1], x, y - 2); }
     });
     g.fillStyle = "#44606b"; g.font = "700 27px Overpass, sans-serif";
+    if (fees.size) { g.textAlign = "right"; g.fillText(`Hidden fees ${fees.size}/${ids.length}`, w - 64, h - 52); g.textAlign = "left"; }
     g.fillText("Example numbers.  naimkatiman.github.io/trading", 64, h - 52);
     return new Promise((ok) => c.toBlob(ok, "image/png"));
   }
@@ -121,6 +126,8 @@ export function makeTicket({ ids, panels, dock, plays, go, opened, shoot, sound,
 
   return {
     get open() { return on; },
+    fees,
+    fee(i) { fees.add(ids[i]); try { sessionStorage.setItem(FEES, JSON.stringify([...fees])); } catch (_) { /* lasts as long as the page */ } paint(); return fees.size; },
     get left() { return real(got).left; },
     close,
     // a result counts once it has stood still for a moment, so a slider in motion does not print
