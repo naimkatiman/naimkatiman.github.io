@@ -62,10 +62,10 @@ footer{background:var(--ink);color:#e8f1ee;padding:28px max(20px,5vw);font-size:
 .live .hint{display:block}
 .hint{opacity:0;transition:opacity .3s}.hint.on{opacity:1}
 .hint::after{content:attr(data-text);position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-size:16px;font-weight:800;background:var(--ink);color:#fff;padding:9px 14px 7px;border-radius:10px}
-.live .stage{height:100svh;min-height:520px;overflow:hidden;background:var(--sea)}
+:is(.live,.soon) .stage{height:100svh;min-height:520px;overflow:hidden;background:var(--sea)}
 .live #world{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;opacity:0;transition:opacity .7s}
 .live.ready #world{opacity:1}
-.live .title{position:absolute;inset:0 0 auto 0;padding:max(28px,4vh) max(20px,4vw);pointer-events:none;transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1)}
+:is(.live,.soon) .title{position:absolute;inset:0 0 auto 0;padding:max(28px,4vh) max(20px,4vw);pointer-events:none;transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1)}
 .live.riding .title,.live.focused .title{opacity:0;transform:translateY(-24px);visibility:hidden}
 .live .pins{display:block;position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .pinlabel{position:absolute;left:0;top:0;border:0;background:none;padding:0;pointer-events:auto;will-change:transform}
@@ -103,13 +103,13 @@ footer{background:var(--ink);color:#e8f1ee;padding:28px max(20px,5vw);font-size:
  .dock button{flex:1;flex-direction:column;gap:2px;padding:6px 0;font-size:13px;justify-content:center}
  .dock .pin{width:24px;height:24px;font-size:13px}
  .pinlabel b{font-size:13px;top:-29px;left:21px;padding:2px 8px 1px;border-radius:7px}
- .live .title{padding:22px 20px 26px;background:linear-gradient(var(--sea) 45%,color-mix(in srgb,var(--sea) 80%,#0000) 76%,color-mix(in srgb,var(--sea) 0%,#0000))}
+ :is(.live,.soon) .title{padding:22px 20px 26px;background:linear-gradient(var(--sea) 45%,color-mix(in srgb,var(--sea) 80%,#0000) 76%,color-mix(in srgb,var(--sea) 0%,#0000))}
  .live .sky{top:auto;bottom:104px;right:14px;width:52px;height:52px;background:#13242e99}
  .live .ear{top:auto;bottom:164px;right:14px;width:52px;height:52px;background:#13242e99}
  .live.focused .sky{bottom:auto;top:12px}
  .live.focused .ear{bottom:auto;top:12px;right:74px}
- .live .title h1{font-size:clamp(38px,12.2vw,56px);white-space:nowrap}
- .live .title p{font-size:16px;margin-top:8px}
+ :is(.live,.soon) .title h1{font-size:clamp(38px,12.2vw,56px);white-space:nowrap}
+ :is(.live,.soon) .title p{font-size:16px;margin-top:8px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -122,12 +122,12 @@ footer{background:var(--ink);color:#e8f1ee;padding:28px max(20px,5vw);font-size:
 .send{min-height:52px;border:0;border-radius:10px;background:var(--mag);color:#fff;font-weight:800;font-size:17px;width:100%}
 .dock button.done .pin{background:#0f7a72;font-size:0}
 .dock button.done .pin::before{content:"";width:12px;height:7px;border:solid #fff;border-width:0 0 3px 3px;transform:translateY(-3px) rotate(-45deg)}
-.live.has-ticket .dock .ticket{display:flex;align-items:center;gap:8px;position:absolute;left:calc(100% + 10px);top:0;bottom:0;padding:0 20px 0 24px;border:0;background:var(--paper);font-weight:800;font-size:16px;white-space:nowrap;border-radius:14px;
+.live .dock .ticket{display:flex;align-items:center;gap:8px;position:absolute;left:calc(100% + 10px);top:0;bottom:0;padding:0 20px 0 24px;border:0;background:var(--paper);font-weight:800;font-size:16px;white-space:nowrap;border-radius:14px;
  -webkit-mask:radial-gradient(circle 7px at 0 50%,#0000 97%,#000) 0 0/100% 18px;mask:radial-gradient(circle 7px at 0 50%,#0000 97%,#000) 0 0/100% 18px}
 .ticket:focus-visible{outline-offset:-5px}
-.ticket b{font-weight:900;font-size:20px;color:#0f7a72;font-variant-numeric:tabular-nums}
+.ticket b{font-weight:900;font-size:20px;color:var(--soft);font-variant-numeric:tabular-nums}
 .ticket:hover{background:#fff}
-.live.has-ticket .dock .ticket.full{background:#ffd866}
+.live .dock .ticket.full{background:#ffd866}
 .dock .ticket.full b{color:var(--ink)}
 .live .slip{display:block;position:absolute;z-index:2;right:max(20px,4vw);top:50%;width:min(400px,40vw);translate:0 calc(-50% - 24px);visibility:hidden;clip-path:inset(0 0 100% 0);transition:clip-path .2s,visibility 0s .2s}
 .live.slipping .slip{visibility:visible;clip-path:inset(0 0 -20px 0);transition:clip-path 1.5s steps(14)}
@@ -150,8 +150,8 @@ footer{background:var(--ink);color:#e8f1ee;padding:28px max(20px,5vw);font-size:
 .slip .eg{display:block}
 .slipping .tag,.slipping .hint,.live.slipping .pins,.live.slipping .title{visibility:hidden;opacity:0}
 @media(max-width:899px){
- .live.has-ticket .dock{right:78px}
- .live.has-ticket .dock .ticket{left:calc(100% + 6px);width:60px;padding:0 0 0 6px;flex-direction:column;justify-content:center;gap:0;font-size:13px}
+ .live .dock{right:78px}
+ .live .dock .ticket{left:calc(100% + 6px);width:60px;padding:0 0 0 6px;flex-direction:column;justify-content:center;gap:0;font-size:13px}
  .live.slipping .sky,.live.slipping .ear{display:none}
  .live .slip{left:12px;right:12px;width:auto;top:auto;bottom:112px;translate:none}
  .slip>div{padding:18px 16px 28px;gap:10px}
@@ -219,6 +219,30 @@ footer{background:var(--ink);color:#e8f1ee;padding:28px max(20px,5vw);font-size:
 .booth.wait iframe{opacity:0}
 .boothed .stops,.boothed .dock,.boothed .sky,.boothed .ear,.boothed .hint,.boothed .tag{opacity:0!important;transition:opacity .25s}
 @media(max-width:899px){.booth{padding:0}.booth .room{border-radius:0;transform-origin:var(--x) var(--y)}.booth header{padding:6px;gap:6px}.booth header p{font-size:16px}.booth header .get{padding:0 14px}}
+
+/* a finished picture of the island from the first moment; the real one takes its place where it stands */
+.first{display:none}
+:is(.live,.soon) .first{display:block;position:absolute;inset:0;overflow:hidden;overflow:clip}
+.first img{position:absolute;left:50%;--h:min(107.41svh,66.667vw);height:var(--h);width:auto;max-width:none;top:calc((100svh - var(--h))*.555);transform:translateX(-50%)}
+@media(max-aspect-ratio:4/5){.first img{--h:min(100svh,213.8vw);top:calc(28.5svh + 151.2px - var(--h)*.4641)}}
+.soon:not(.live) .stops{display:none}
+.has-ticket .ticket b{color:#0f7a72}
+
+/* before you touch the machine the card only asks the question. Your first result brings the number and the rest. */
+.live .stop:not(.fresh) .line{display:none}
+.live .stop.fresh .line{display:block;font-size:25px;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.live:not(.tuned) .stop.fresh .play:not(:has(:focus-visible)){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.live:not(.tuned) .stop.fresh:not(:has(.play :focus-visible)) article{width:min(100%,310px);padding-bottom:12px}
+.live .stop.fresh .acts{gap:22px}
+.live .stop.fresh .acts>*{flex:none;min-height:44px;padding:2px 0 0;background:none;color:var(--ink);font-size:16px;text-decoration:underline 2px var(--mag);text-underline-offset:4px}
+.live #test:not(.fresh) .tune{display:none}
+@media(max-width:899px){
+ .live:not(.tuned) .stop.fresh:not(:has(.play :focus-visible)) article{width:auto;padding:12px 16px 4px;gap:2px}
+ .live .stop.fresh .line{font-size:22px}
+}
+.fed article{animation:fed .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes fed{from{transform:scale(.94)}}
+@media(prefers-reduced-motion:reduce){.fed article{animation:none}}
 
 /* TradeClaw: the claw crane */
 #audit .defs{position:absolute;width:0;height:0}
