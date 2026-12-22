@@ -27,7 +27,7 @@ export const rig = {
   },
   replay(m, a) {
     for (const k of ["arm", "ring_gear", "gear_a"]) rot(m.parts[k], a);
-    rot(m.parts.gear_b, -6 * a); rot(m.parts.gear_c, -2.2 * a); rot(m.parts.crank, -6 * a);
+    rot(m.parts.gear_b, -6 * a); rot(m.parts.gear_c, (-28 / 6) * a); rot(m.parts.crank, 6 * a);
     rot(m.parts.reel, -4 * a); rot(m.parts.reel_takeup, -6.8 * a);
     rot(m.parts.drum, a);
   },

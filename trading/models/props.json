@@ -593,7 +593,7 @@
    ],
    "rest": 0,
    "note": "instance at any transform. lamp is its own part",
-   "tris": 920
+   "tris": 882
   },
   "lamp_post_post": {
    "pivot": [
@@ -792,6 +792,7 @@
    -0.16
   ]
  },
+ "format": "normals are int8 (KHR_mesh_quantization, built into three GLTFLoader); rock_a and rock_b carry baked shade in COLOR_0",
  "bounds": {
   "min": [
    -1,
@@ -804,6 +805,6 @@
    2.163
   ]
  },
- "tris": 15410,
- "bytes": 350368
+ "tris": 15372,
+ "bytes": 349916
 }

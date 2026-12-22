@@ -106,3 +106,7 @@ footer{background:var(--ink);color:#e8f1ee;padding:28px max(20px,5vw);font-size:
  .live .title p{font-size:16px;margin-top:8px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* names arrive once the ground they stand on has */
+.live .pins,.live .tag,.live .hint{transition:opacity .4s}
+.live:not(.risen) .pins,.live:not(.risen) .tag,.live:not(.risen) .hint{opacity:0}
