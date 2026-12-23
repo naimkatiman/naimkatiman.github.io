@@ -15,6 +15,10 @@ jobs:
           node-version: 22
       - name: Tool pages are built and every local link resolves
         run: node trading/_src/build.mjs --check
+      - name: The sum behind the real number holds for every setting
+        run: node verify/every.mjs
+      - name: Every reachable state keeps the sum
+        run: node verify/statement.mjs
   screenshots:
     # Renders each tool page at desktop and phone width so a reviewer can look at them.
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository

@@ -1,0 +1,8 @@
+# made by 100x verify mutate
+# command: node verify/every.mjs calls
+# defect: trading/_src/app/core/audit.js:5 arithmetic: + becomes -
+# exit: 1
+# digest: 3c64f3e69ed01493
+FAIL  honest-wins. a planted defect made the check fail at trading/_src/app/core/audit.js:5: arithmetic: + becomes - (exit 1)
+FAIL  honest wins are the nine less the faulty ones checked, for all 4096 sets
+FAIL  each finding says what is wrong with that call

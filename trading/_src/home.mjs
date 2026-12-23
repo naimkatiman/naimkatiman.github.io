@@ -1,50 +1,68 @@
-// The landing page. Without WebGL it is a plain list of five tools; with it, the same five panels sit over the island.
-import { existsSync } from "node:fs";
+// The landing page. The instrument is drawn over it; the list of tools below is complete without it.
 import { SITE, GH } from "./tools.mjs";
+import { MARKETS, LIMIT } from "./app/core/market.js";
+import { COSTS } from "./app/core/statement.js";
+import { STEPS } from "./app/core/replay.js";
 
-const STOP = {
-  "mini-bloomberg": ["look", "See what moved.", "Look", "What moved?"],
-  "mini-hedge-fund": ["test", "Can a strategy beat just holding?", "Test", "Beat holding?"],
-  tradingrail: ["cost", "See what costs take.", "Cost", "After costs?"],
-  holygrail: ["replay", "See what being late costs.", "Replay", "Too late?"],
-  tradeclaw: ["audit", "Check a channel before you pay.", "Audit", "Honest?"],
+// id, what the module on the instrument lets you do
+export const MODULE = {
+  "mini-bloomberg": ["look", "Push a post down or pull one up and watch the average move. Example prices."],
+  "mini-hedge-fund": ["test", "Call the winner, then run 250 days of random example prices."],
+  tradingrail: ["cost", "Slide the three costs and see what is left of $100."],
+  holygrail: ["replay", "Slide the hairline to the minute you really got in. Example trade."],
+  tradeclaw: ["audit", "Turn a call over to see how it was really posted. Example channel."],
 };
-
-// Stations whose sliders and grids repeat what the machine does. They stay folded until asked for, or until a keyboard gets to them.
-const FINE = new Set(["look", "test", "cost", "replay", "audit"]);
-const TUNE = `<button type="button" class="tune" data-tune aria-pressed="false" aria-label="Show sliders and buttons"><svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h6.500M15.500 6H17M3 14h1.500M10.500 14H17"/><circle cx="12.500" cy="6" r="2.500"/><circle cx="7.500" cy="14" r="2.500"/></svg></button>`;
-
-// The hands-on part of each panel lives in panels/<station>.mjs, its behaviour in app/play/<station>.js.
-const PLAY = {};
-for (const [slug, [id]] of Object.entries(STOP)) {
-  const f = new URL(`./panels/${id}.mjs`, import.meta.url);
-  if (existsSync(f)) PLAY[slug] = `<div class="play">${(await import(f)).default}</div>`;
-}
-
-const CROSS = `<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+const range = (c, label, min, max, step = 1) =>
+  `<label>${label}<input type="range" data-c="${c}" min="${min}" max="${max}" step="${step}" value="0"></label>`;
+const press = (c, label) => `<button type="button" data-c="${c}">${label}</button>`;
+const HANDS = {
+  look: `<label>Market<select data-c="pick">${MARKETS.map(([n], i) => `<option value="${i}">${n}</option>`).join("")}</select></label>${range("push", "Move, percent", -LIMIT, LIMIT, 0.1)}${press("newday", "New day")}`,
+  test: press("strategy", "Run, strategy wins") + press("hold", "Run, holding wins"),
+  cost:
+    range("spread", "Spread", 0, COSTS.spread) +
+    range("slippage", "Slippage", 0, COSTS.slippage) +
+    range("fees", "Fees", 0, COSTS.fees) +
+    press("reset", "Reset"),
+  replay: range("late", "How late you got in", 0, STEPS) + press("play", "Play"),
+  audit: `<div class="calls" role="group" aria-label="The twelve calls">${Array.from({ length: 12 }, (_, i) => `<button type="button" data-c="call" aria-pressed="false" aria-label="Call ${i + 1}">${i + 1}</button>`).join("")}</div>${press("all", "Check all")}`,
+};
+const icon = (d, w = 1.7) =>
+  `<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const CROSS = icon('<path d="M5 5l10 10M15 5L5 15"/>');
 
 export function home(TOOLS, esc) {
-  const url = `${SITE}/trading/`;
-  const title = "Open source trading lab";
-  const desc = "Five free trading tools on one island you can turn, ride and touch: a market terminal, a paper-trading fund, a cost checker, a signal replay workbench and a signal channel auditor.";
-  const stop = (t) => {
-    const [id, line] = STOP[t.slug];
-    return `<li class="stop${PLAY[t.slug] ? " has-play fresh" : ""}" id="${id}"><article aria-labelledby="${id}-h">
- <div class="who"><span class="pin" aria-hidden="true">${t.n}</span><h2 id="${id}-h">${esc(t.name)}</h2>${FINE.has(id) ? TUNE : ""}<button type="button" class="x" data-back aria-label="Back to the map">${CROSS}</button></div>
- <p class="line">${esc(line)}</p>
- ${PLAY[t.slug] || ""}
- <div class="acts">${t.open ? `<a class="try" href="${esc(/^https?:/.test(t.open.href) ? t.open.href : `${t.slug}/${t.open.href}`)}">${esc(t.open.short || "Open in browser")}</a>` : ""}<button type="button" class="get" data-get aria-expanded="false" aria-controls="${id}-more" aria-label="Get ${esc(t.name)}">Get it</button></div>
- <button type="button" class="peek" data-peek>Open the barrel</button>
- <div class="more" id="${id}-more">
- <div class="cmd"><pre tabindex="0" aria-label="Start command"><code>${esc(t.cmd)}</code></pre><button type="button" data-copy="${esc(t.cmd)}" aria-label="Copy the ${esc(t.name)} start command">Copy</button></div>
- <button type="button" class="send" data-send="${esc(t.name + "\n" + t.cmd + "\n\n" + GH + "/" + t.repo)}">Send to my computer</button>
- <p class="need">${esc(t.cmdNote.split(". ")[0].replace(/\.$/, ""))}</p>
- <p class="links"><a href="${t.slug}/">How it works</a><a href="${GH}/${t.repo}">Code</a></p>
- </div>
-</article></li>`;
+  const url = `${SITE}/trading/`,
+    title = "Open source trading lab";
+  const desc =
+    "Five free trading tools on one instrument you can turn and operate: a market terminal, a paper-trading fund, a cost checker, a signal replay workbench and a signal channel auditor.";
+  const link = (t) => esc(/^https?:/.test(t.open.href) ? t.open.href : `${t.slug}/${t.open.href}`);
+  const cmd = (t) =>
+    `<div class="cmd"><pre tabindex="0" aria-label="${esc(t.name)} start command"><code>${esc(t.cmd)}</code></pre><button type="button" data-copy="${esc(t.cmd)}" aria-label="Copy the ${esc(t.name)} start command">Copy</button></div>`;
+  const send = (t) =>
+    `<button type="button" class="send" data-send="${esc(t.name + "\n" + t.cmd + "\n\n" + GH + "/" + t.repo)}">Send to my computer</button>`;
+  const need = (t) => {
+    const win = t.cmdNote.match(/On Windows[^.]*/)?.[0];
+    return esc(t.cmdNote.split(". ")[0].replace(/\.$/, "")) + (win ? `<span class="win">. ${esc(win)}</span>` : "");
   };
+
+  const cap = (t) => {
+    const [id, line] = MODULE[t.slug];
+    return `<section class="cap" id="${id}" data-tool="${esc(t.name)}" aria-label="${esc(t.name)}" tabindex="-1" inert>
+  <div class="row"><div class="who"><h2>${esc(t.name)}</h2><p>${esc(line)}</p></div>${id === "cost" || id === "replay" ? '<p class="net">The real number <b></b></p>' : ""}<div class="acts"><a class="btn solid try" href="${link(t)}">${esc(t.open.short || t.open.label)}</a><button type="button" class="btn" data-get aria-expanded="false" aria-controls="${id}-more">Run it yourself</button><button type="button" class="btn icon" data-home aria-label="Back to the whole view">${CROSS}<span>Whole view</span></button></div></div>
+  <div class="hands" data-for="${id}">${HANDS[id]}<output></output></div>
+  <div class="more" id="${id}-more" hidden>${cmd(t)}<p class="need">${need(t)}. <a href="${t.slug}/">How it works</a> <a href="${GH}/${t.repo}">Code</a></p>${send(t)}</div>
+ </section>`;
+  };
+
+  const item = (t, i) => `<li class="tool" data-tool="${esc(t.name)}">
+  <a class="pic" href="${t.slug}/" tabindex="-1" aria-hidden="true">${["light", "dark"].map((k) => `<img class="${k}" src="assets/${MODULE[t.slug][0]}-${k}.webp" alt="" loading="lazy" width="1040" height="960">`).join("")}</a>
+  <div class="text"><p class="tag">${esc(t.tag)}</p><h3><a href="${t.slug}/">${esc(t.name)}</a></h3><p>${esc(t.headline)}</p>
+  ${cmd(t)}<p class="need">${need(t)}</p>
+  <p class="links"><a class="btn solid try" href="${link(t)}">${esc(t.open.short || t.open.label)}</a><a href="${t.slug}/">How it works</a><a href="${GH}/${t.repo}">Code</a><button type="button" class="link" data-show="${i + 1}">Try it on the instrument</button></p></div>
+ </li>`;
+
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="flat" data-studio="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -59,47 +77,37 @@ export function home(TOOLS, esc) {
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1f8fb6">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23d6127e'/%3E%3Cpath d='M7 21l6-8 5 5 7-9' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="preload" as="image" href="assets/first.webp" fetchpriority="high" media="(min-aspect-ratio: 4/5)">
-<link rel="preload" as="image" href="assets/first-tall.webp" fetchpriority="high" media="(max-aspect-ratio: 4/5)">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&family=Overpass+Mono:wght@400;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#d9dbdb">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+${["barlow-500", "barlow-semi-condensed-500", "barlow-semi-condensed-600"].map((f) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/${f}.woff2">`).join("\n")}
+<link rel="stylesheet" href="assets/type.css">
 <link rel="stylesheet" href="app/app.css">
-<script>window.WebGL2RenderingContext&&document.documentElement.classList.add("soon")</script>
-<script type="module" src="app/app.js" onerror="document.documentElement.classList.remove('soon')"></script>
-${["props", "tram", ...Object.values(STOP).map((s) => s[0])].map((m) => `<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="models/${m}.glb">`).join("\n")}
+<script>{const d=document.documentElement;try{d.dataset.studio=localStorage.getItem("lab-studio")==="dark"?"dark":"light"}catch(e){}window.WebGL2RenderingContext&&d.classList.remove("flat");/[?&]only=(look|test|cost|replay|audit)(&|$)/.test(location.search)&&d.classList.add("only")}</script>
+<script type="module" src="app/app.js" onerror="document.documentElement.classList.add('flat')"></script>
 </head>
 <body>
-<main class="stage">
- <picture class="first" aria-hidden="true"><source media="(max-aspect-ratio: 4/5)" srcset="assets/first-tall.webp"><img src="assets/first.webp" alt="" fetchpriority="high"></picture>
- <canvas id="world" aria-hidden="true"></canvas>
- <header class="title"><h1>The real number</h1><p>Five free tools that show what a trade is worth after everything is taken out.</p></header>
- <div class="pins" aria-hidden="true">${TOOLS.map((t) => `<button type="button" class="pinlabel" tabindex="-1"><span class="pin">${t.n}</span><b>${esc(STOP[t.slug][3])}</b></button>`).join("")}</div>
- <button type="button" class="sky" aria-pressed="false" aria-label="Night"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><mask id="moon"><rect width="48" height="48" fill="#fff"/><circle class="bite" cx="60" cy="10" r="14" fill="#000"/></mask><g class="rays" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M24 3v5M24 40v5M3 24h5M40 24h5M9.2 9.2l3.5 3.5M35.3 35.3l3.5 3.5M38.8 9.2l-3.5 3.5M12.7 35.3l-3.5 3.5"/></g><circle class="orb" cx="24" cy="24" r="11" fill="currentColor" mask="url(#moon)"/></svg></button>
- <button type="button" class="ear" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19v10h7l10 8V11l-10 8z" fill="currentColor"/><g class="waves"><path d="M31 18c3 3.5 3 8.500 0 12"/><path d="M37 12.5c6 6.5 6 16.500 0 23"/></g><path class="mute" d="M32 19l10 10M42 19L32 29"/></svg></button>
- <button type="button" class="tomap">Map</button>
- <div class="tag" aria-hidden="true"><b>$100</b><span>as posted</span></div>
- <div class="hint" aria-hidden="true"></div>
- <div class="fee" role="status"></div>
- <p class="count" aria-hidden="true"></p>
- <ol class="stops">
-${TOOLS.map(stop).join("\n")}
- </ol>
- <nav class="dock" aria-label="Stations"><div class="line-grip" aria-hidden="true"></div>${TOOLS.map((t) => `<button type="button" aria-pressed="false" aria-controls="${STOP[t.slug][0]}"><span class="pin" aria-hidden="true">${t.n}</span><span>${STOP[t.slug][2]}</span></button>`).join("")}<button type="button" class="ticket" aria-expanded="false" aria-controls="slip"><span>Ticket</span><b>0/5</b></button></nav>
- <section class="slip" id="slip" aria-label="Your ticket" inert><div><header><h2>Your ticket</h2><button type="button" class="x" data-tear aria-label="Close the ticket">${CROSS}</button></header>
- <ol>${TOOLS.map((t) => `<li><span class="pin" aria-hidden="true">${t.n}</span><p><b></b><span class="what"></span></p><button type="button" aria-label="Try ${esc(t.name)}">Try it</button><a href="${GH}/${t.repo}" aria-label="${esc(t.name)} code">Code</a></li>`).join("")}</ol>
- <p class="fees"></p>
- <p class="real"><b></b><span><strong>The real number</strong><span class="how"></span></span></p>
- <a class="next" href="#"></a>
- <div class="do"><button type="button" data-take></button><button type="button" data-save>Save picture</button></div><p class="eg">Example numbers from this page.</p></div></section>
+<a class="skip" href="#tools">Skip to the list of tools</a>
+<main>
+<div class="stage">
+ ${["light", "dark"].map((n) => `<picture class="still ${n}"><source media="(max-width: 899px)" srcset="assets/first-tall-${n}.webp"><img src="assets/first-${n}.webp" alt="" ${n === "light" ? 'fetchpriority="high"' : 'loading="lazy"'}></picture>`).join("")}
+ <img class="whole" src="assets/instrument.webp" alt="The instrument: five modules, one for each tool, and a readout that says $38 is left of a posted $100" loading="lazy" width="1398" height="720">
+ <canvas id="bench" aria-hidden="true"></canvas>
+ <header class="bar"><a class="mark" href="./"><span class="long">${title}</span><span class="short">Trading lab</span></a><nav aria-label="Page"><a href="#tools">All tools</a><button type="button" data-statement>Statement</button><button type="button" class="icon" data-studio-switch aria-pressed="false" aria-label="Switch to the dark studio">${icon('<circle cx="10" cy="10" r="6.5"/><path d="M10 3.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/>')}</button><button type="button" class="icon" data-sound aria-pressed="false" aria-label="Sound">${icon('<path d="M3.500 8v4h3l4 3.500v-11L6.500 8z"/><path class="on" d="M13.500 7.500c1.300 1.500 1.300 3.500 0 5M15.800 5.500c2.300 2.700 2.300 6.300 0 9"/><path class="off" d="M13.500 8l4 4M17.500 8l-4 4"/>')}</button></nav></header>
+ <div class="title"><h1>The real number</h1><p>Five free tools to check what a trade is really worth.</p><div class="hands" data-for="readout">${press("run", "Run the trade")}<output></output></div></div>
+ <p class="hint" aria-hidden="true"><span class="why">A trade is posted as a $100 win.</span><span class="mouse">Slide a fader. Drag to turn, scroll to zoom.</span><span class="keys">Arrow keys change the tool. W A S D moves, Q E turns, R F tilts, + and − zoom.</span><span class="touch">Slide a fader. Drag to look round.</span></p>
+ ${TOOLS.map(cap).join("\n ")}
+ <button type="button" class="btn whole-view" data-whole tabindex="-1">Whole view</button>
+ <nav class="dock" aria-label="The five tools">${TOOLS.map((t, i) => `<button type="button" data-go="${i + 1}" aria-pressed="false" aria-label="${esc(t.name)}">${esc(t.name).replace("Hedge Fund", "Hedge&nbsp;Fund")}</button>`).join("")}</nav>
+ <aside class="paper" aria-label="Statement" inert><header><h2>Statement</h2><button type="button" class="btn icon" data-close aria-label="Close the statement">${CROSS}</button></header>
+  <p class="for">One example trade, with the settings on the instrument.</p>
+  <dl><div><dt>Posted win</dt><dd>$100</dd></div><div><dt>Spread</dt><dd data-line="spread"></dd></div><div><dt>Slippage</dt><dd data-line="slippage"></dd></div><div><dt>Fees</dt><dd data-line="fees"></dd></div><div><dt data-line="when"></dt><dd data-line="late"></dd></div><div class="sum"><dt>The real number</dt><dd data-line="real"></dd></div></dl>
+  <p data-why></p><p class="do"><a class="btn solid" data-next href="#"></a><button type="button" class="btn" data-copy="">Copy</button></p></aside>
+</div>
+<section class="tools" id="tools" aria-labelledby="tools-h"><h2 id="tools-h">The five tools</h2><p class="lede">Each one runs on your own machine. Free, open source, MIT licensed. No account and no API key.</p>
+<ol>${TOOLS.map(item).join("\n")}</ol></section>
 </main>
-<dialog class="booth"><div class="room"><header><button type="button" data-leave><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M12.500 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Island</button><p><span class="pin" aria-hidden="true"></span><b data-name></b></p><a data-tab target="_blank" rel="noopener" aria-label="Open in its own tab"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M8 4H4v12h12v-4M11 3h6v6M17 3l-8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><button type="button" class="get" data-how>Get it</button></header><div class="hall"></div></div></dialog>
-<footer>
- <p>Free, open source, MIT licensed. No account, no API key. Built by <a href="${GH}">Naim Katiman</a> in Kuala Lumpur.</p>
- <p>Research and education software. Results are modeled on public prices, not broker fills, and nothing here is financial advice.</p>
-</footer>
+<dialog class="booth"><div class="room"><header><button type="button" class="btn" data-leave>${icon('<path d="M12 5l-5 5 5 5"/>')}Back</button><b data-name></b><span><a class="btn icon" data-tab target="_blank" rel="noopener" aria-label="Open in its own tab">${icon('<path d="M8 4H4v12h12v-4M11 3h6v6M17 3l-8 8"/>')}</a><button type="button" class="btn solid" data-how>Run it yourself</button></span></header><div class="hall"></div></div></dialog>
+<footer><p>Built by <a href="${GH}">Naim Katiman</a> in Kuala Lumpur.</p><p>Research and education software. The instrument runs on example prices. The tools model their results, so they are not broker fills, and nothing here is financial advice.</p></footer>
 <script src="assets/tool.js" defer></script>
 </body>
 </html>

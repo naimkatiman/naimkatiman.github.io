@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-studio="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,43 +15,34 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="color-scheme" content="light dark">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#d9dbdb">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/fonts/barlow-400.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/fonts/barlow-500.woff2">
+<link rel="stylesheet" href="../assets/type.css">
 <link rel="stylesheet" href="../assets/tool.css">
+<script>try{document.documentElement.dataset.studio=localStorage.getItem("lab-studio")==="dark"?"dark":"light"}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"TradingRail","description":"Replay trading signals after spread, slippage and delay, measure what your broker really quoted, and fail a CI build when a strategy loses after costs. Browser, CLI and MCP. Local-first, places no orders.","url":"https://naimkatiman.github.io/trading/tradingrail/","applicationCategory":"FinanceApplication","operatingSystem":"Windows, macOS, Linux","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Naim Katiman","url":"https://github.com/naimkatiman"},"sameAs":["https://github.com/naimkatiman/tradingrail"]}</script>
 </head>
 <body>
 <a class="skip" href="#start">Skip to the start command</a>
-<nav class="route" aria-label="The five tools">
- <div class="wrap">
-  <a class="home" href="../">Open source trading lab</a>
-  <ol><li><a href="../mini-bloomberg/"><span class="pin">1</span><span class="lbl">Mini Bloomberg</span></a></li><li><a href="../mini-hedge-fund/"><span class="pin">2</span><span class="lbl">Mini Hedge Fund</span></a></li><li><a href="../tradingrail/" aria-current="page"><span class="pin">3</span><span class="lbl">TradingRail</span></a></li><li><a href="../holygrail/"><span class="pin">4</span><span class="lbl">Holy Grail</span></a></li><li><a href="../tradeclaw/"><span class="pin">5</span><span class="lbl">TradeClaw</span></a></li></ol>
+<div class="hero">
+<header class="bar"><a class="mark" href="../">Open source trading lab</a><div class="right"><button type="button" class="lamp" data-studio-switch aria-label="Switch to the dark studio" aria-pressed="false"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div>
+ <nav aria-label="The five tools" class="tabs"><ol class="dock"><li><a href="../mini-bloomberg/" aria-label="Mini Bloomberg">Mini Bloomberg</a></li><li><a href="../mini-hedge-fund/" aria-label="Mini Hedge Fund">Mini Hedge Fund</a></li><li><a href="../tradingrail/" aria-current="page" aria-label="TradingRail">TradingRail</a></li><li><a href="../holygrail/" aria-label="Holy Grail">Holy Grail</a></li><li><a href="../tradeclaw/" aria-label="TradeClaw">TradeClaw</a></li></ol></nav></header>
+<div class="wrap grid">
+ <div class="say">
+  <p class="tag"><b>TradingRail</b><span class="sep" aria-hidden="true">·</span>Cost checker, CI gate and MCP server</p>
+  <h1>Check whether a signal feed still makes money after costs.</h1>
+  <p class="lede">Replay signals after spread, slippage and delay, measure what your broker actually quoted, and stop a strategy that loses after costs before it reaches your account. In the browser, the terminal or an AI agent. Your files stay on your device.</p>
+  <div id="start"><div class="cmd"><pre tabindex="0" aria-label="TradingRail start command"><code>npx -y github:naimkatiman/tradingrail audit <span class="nw">--demo</span> XAUUSD <span class="nw">--format text</span></code></pre><button type="button" data-copy="npx -y github:naimkatiman/tradingrail audit --demo XAUUSD --format text" aria-label="Copy the TradingRail start command">Copy</button></div><p class="note">Needs git and Node.js 22 or newer. Zero dependencies, no account, places no orders. Free and MIT licensed.</p></div>
+  <div class="actions"><a class="btn solid" href="https://tradingrail.com/">Open TradingRail</a><a class="btn" href="https://github.com/naimkatiman/tradingrail">View the code on GitHub</a></div>
  </div>
-</nav>
-
-<header class="hero band">
- <div class="wrap grid">
-  <div class="legend">
-   <p class="tag"><span class="pin">3</span><span>TradingRail<span class="sep" aria-hidden="true">·</span>Cost checker, CI gate and MCP server</span></p>
-   <h1>Check whether a signal feed still makes money after costs.</h1>
-   <p class="lede">Replay signals after spread, slippage and delay, measure what your broker actually quoted, and stop a strategy that loses after costs before it reaches your account. In the browser, the terminal or an AI agent. Your files stay on your device.</p>
-   <div class="actions"><a class="btn primary" href="https://tradingrail.com/">Open TradingRail</a><a class="btn" href="https://github.com/naimkatiman/tradingrail">View the code on GitHub</a></div>
-   <ul class="facts"><li>Free and MIT licensed</li><li>No API key or account</li><li>Runs on your machine</li></ul>
-  </div>
-  <div class="media"><figure><video class="shot" data-motion src="demo.mp4" poster="signalproof.webp" width="960" height="600" muted loop playsinline preload="metadata" aria-label="SignalProof on a synthetic gold example drops from +44.75R to +36.69R when spread and slippage double, then Checkup, Strategy Lab and FX exposure"></video><figcaption>Synthetic gold example. Doubling spread and slippage takes the result from +44.75R to +36.69R. One R is the planned entry-to-stop distance.</figcaption></figure></div>
- </div>
-</header>
+ <div class="module" data-only="cost" data-name="TradingRail"><a href="../#cost"><img class="light" src="../assets/cost-light.webp" alt="" width="1040" height="960" fetchpriority="high"><img class="dark" src="../assets/cost-dark.webp" alt="" width="1040" height="960" loading="lazy"><span>See it on the instrument</span></a><p>Slide the three costs and see what is left of $100.</p></div>
+</div>
+</div>
 
 <main>
-<section class="band start" id="start" aria-labelledby="start-h">
- <div class="wrap">
-  <h2 id="start-h">Start it with one command</h2>
-  <div class="cmd"><pre><code>npx -y github:naimkatiman/tradingrail audit --demo XAUUSD --format text</code></pre><button type="button" data-copy="npx -y github:naimkatiman/tradingrail audit --demo XAUUSD --format text" aria-label="Copy the TradingRail start command">Copy</button></div>
-  <p class="note">Needs Node.js 22 or newer. Zero dependencies, no account, places no orders.</p>
- </div>
-</section>
+<section class="band" aria-labelledby="see-h"><div class="wrap"><h2 id="see-h">TradingRail at work</h2><figure><video class="shot" data-motion src="demo.mp4" poster="signalproof.webp" width="960" height="600" muted loop playsinline preload="metadata" aria-label="SignalProof on a synthetic gold example drops from +44.75R to +36.69R when spread and slippage double, then Checkup, Strategy Lab and FX exposure"></video><figcaption>Synthetic gold example. Doubling spread and slippage takes the result from +44.75R to +36.69R. One R is the planned entry-to-stop distance.</figcaption></figure></div></section>
 
 <section class="band" aria-labelledby="get-h">
  <div class="wrap">
@@ -61,7 +52,7 @@
  </div>
 </section>
 
-<section class="band" aria-labelledby="proof-h"><div class="wrap"><h2 id="proof-h">The answer in your terminal</h2><figure><div class="term"><div class="term-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span>npx -y github:naimkatiman/tradingrail audit --demo XAUUSD --format text</span></div><pre>TradingRail audit · XAUUSD · signals · synthetic data
+<section class="band proof" aria-labelledby="proof-h"><div class="wrap"><h2 id="proof-h">The answer in your terminal</h2><figure><div class="term"><div class="term-bar">npx -y github:naimkatiman/tradingrail audit --demo XAUUSD --format text</div><pre tabindex="0" aria-label="npx -y github:naimkatiman/tradingrail audit --demo XAUUSD --format text">TradingRail audit · XAUUSD · signals · synthetic data
 
   Verdict          PASS
   Signals scored   126  (win rate 61.1%)
@@ -71,7 +62,9 @@
   Per signal       +0.355 R
   Max drawdown     12.30 R
   Profit factor    2.00
-  Holdout (unseen) +14.78 R over 38 signals</pre></div><figcaption>Point it at your own price and signal files, or turn a Telegram channel export into a signal file with the telegram command.</figcaption></figure></div></section>
+  Holdout (unseen) +14.78 R over 38 signals
+  Luck test        Unlikely to be luck: no-edge signals look
+                   this good at most 0.8% of the time</pre></div><figcaption>The example is synthetic, and the output is shortened. Point it at your own price and signal files, or turn a Telegram channel export into a signal file with the telegram command.</figcaption></figure></div></section>
 
 <section class="band limits" aria-labelledby="lim-h">
  <div class="wrap">
@@ -82,8 +75,8 @@
 
 <section class="band next" aria-labelledby="next-h">
  <div class="wrap">
-  <h2 id="next-h">Next on the route</h2>
-  <a class="nextcard" href="../holygrail/"><span class="pin">4</span><span><b>Holy Grail</b><span>Replay published signals at the price you could actually act on.</span></span></a>
+  <h2 id="next-h">Next tool</h2>
+  <a class="go" href="../holygrail/"><span><img class="light" src="../assets/replay-light.webp" alt="" width="1040" height="960" loading="lazy"><img class="dark" src="../assets/replay-dark.webp" alt="" width="1040" height="960" loading="lazy"></span><span><b>Holy Grail</b><span>Replay published signals at the price you could actually act on.</span></span></a>
   <p><a href="../">See all five tools on one page</a></p>
  </div>
 </section>
@@ -91,7 +84,7 @@
 
 <footer class="band">
  <div class="wrap">
-  <p>Research and education software. Results are modeled on public prices, not broker fills, and nothing here is financial advice.</p>
+  <p>Research and education software. Results are modeled, some of them on example prices, and are not broker fills. Nothing here is financial advice.</p>
   <p>Built by <a href="https://github.com/naimkatiman">Naim Katiman</a> in Kuala Lumpur<span class="sep" aria-hidden="true">·</span><a href="https://github.com/naimkatiman/tradingrail">TradingRail on GitHub</a><span class="sep" aria-hidden="true">·</span><a href="https://github.com/naimkatiman/tradingrail/issues">Report a problem</a></p>
  </div>
 </footer>

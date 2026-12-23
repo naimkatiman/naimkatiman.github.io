@@ -1,0 +1,15 @@
+{
+  "name": "trading-pages",
+  "private": true,
+  "type": "module",
+  "description": "Build and test tools of the trading pages. The pages themselves load nothing from here.",
+  "scripts": {
+    "build": "node bundle.mjs && node build.mjs",
+    "check": "node check.mjs http://localhost:8080/trading/"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.65.1",
+    "three": "0.188.0"
+  }
+}

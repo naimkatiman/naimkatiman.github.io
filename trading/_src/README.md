@@ -1,0 +1,56 @@
+# The trading pages
+
+`/trading/` is one instrument with five modules, one for each tool, and a readout that shows what is left of a posted $100.
+Folders that start with `_` are not published by GitHub Pages, so this folder is source only.
+
+## See it
+
+Any static server works, from the root of the repo:
+
+```
+npx http-server -p 8080 -c-1
+```
+
+Then open `http://localhost:8080/trading/`. Opening the file directly does not work: browsers block modules there, and the page falls back to the list.
+
+## Change it
+
+| To change | Edit | Then run |
+|---|---|---|
+| Words, commands and links of the tools | `tools.mjs` | `node trading/_src/build.mjs` |
+| The landing page around the instrument | `home.mjs`, `app/app.css` | `node trading/_src/bundle.mjs && node trading/_src/build.mjs` |
+| The tool pages | `build.mjs`, `../assets/tool.css` | `node trading/_src/build.mjs` |
+| The instrument | `app/` | `node trading/_src/bundle.mjs` |
+| Colours and typeface of every page | `../assets/type.css` | nothing |
+
+`bundle.mjs` needs three.js and esbuild in the versions that `package.json` in this folder names. `npm install` here gets them. Without that it looks in the folder that `LAB_TOOLS` names, or in `_tools` beside this repo. `check.mjs` and `pictures.mjs` use Playwright from this folder too. Run `npx playwright install chromium` here once for its browser. Without `npm install` they look in the folder that `LAB_PLAYWRIGHT` names, or in `~/.100x`.
+
+After a change to how the instrument looks, draw its pictures again (first view, tool pages, share cards) while a server runs:
+
+```
+node trading/_src/pictures.mjs http://localhost:8080/trading/
+```
+
+## Where things are
+
+- `app/core/` holds every rule and number, without any drawing. `statement.js` is the sum behind the big readout.
+- `app/modules/` holds the six modules: three by two on a wide window, two by three on a tall one, one column on a phone. `kit.js` has the parts they share: plate, readout, keys and faders.
+- `app/studio.js` is the light: two soft lamps measured on the graphics chip, a light studio and a dark one.
+- `app/hands.js` decides who gets a press: a control, the camera or the page. `app/probe.js` answers the checks.
+- `app/camera.js` turns, zooms and moves the view. `app/page.js` is everything in HTML.
+- State goes one way: a hand or a key changes it in `main.js`, and every module and line of text reads it.
+
+Red means money taken and nothing else.
+
+## Check it
+
+```
+node verify/every.mjs                                             every value of the sums
+node verify/statement.mjs                                         every reachable state
+node trading/_src/build.mjs --check                               pages up to date, no missing file
+node trading/_src/check.mjs http://localhost:8080/trading/        real mouse, touch and keyboard, about two minutes
+node trading/_src/check.mjs http://localhost:8080/trading/ phone  one part: sums hands camera start phone plain tools sizes low
+node trading/_src/check.mjs http://localhost:8080/trading/ speed  frame time, on a quiet machine
+```
+
+The island that was here before is in the tag `trading-v21`.

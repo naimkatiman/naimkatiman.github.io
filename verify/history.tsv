@@ -1,0 +1,95 @@
+ts	id	event	commit	hash	note	result
+2026-12-23T03:23:54Z	real-number	add	c7f19d9	2e1212cf58a247e2	The real number is $100 less spread, slippage, delay and the late loss in every reachable state, setting one thing changes nothing else, and $100 is always in reach	unchecked
+2026-12-23T03:23:55Z	real-number-values	add	c7f19d9	88ec638f14863d1b	The same sum holds for every whole value of all four settings, on time wins $100, and only the last two entries are stopped out	unchecked
+2026-12-23T03:23:58Z	honest-wins	add	c7f19d9	eb85c6df72d9852a	Honest wins are the nine posted wins less the faulty ones checked, for all 4096 sets, and each finding names what is wrong with that call	unchecked
+2026-12-23T03:24:00Z	race-names-a-winner	add	c7f19d9	9440e0e2b0eadcb3	The side named ahead ends with more cents, by the gap shown, and both sides match a plain ledger with a 0.1% fee on every buy and sell	unchecked
+2026-12-23T03:24:00Z	market-day	add	c7f19d9	d45b496dcfc979de	Every move is a tenth of a percent between -4 and 4, and no day is favoured	unchecked
+2026-12-23T03:24:01Z	real-number	run	c7f19d9	2e1212cf58a247e2	exit 1, 5.2 s	broken
+2026-12-23T03:24:07Z	real-number-values	run	c7f19d9	88ec638f14863d1b	exit 0, 0.8 s	holds
+2026-12-23T03:24:07Z	honest-wins	run	c7f19d9	eb85c6df72d9852a	exit 0, 0.4 s	holds
+2026-12-23T03:24:08Z	race-names-a-winner	run	c7f19d9	9440e0e2b0eadcb3	exit 0, 2.8 s	holds
+2026-12-23T03:24:11Z	market-day	run	c7f19d9	d45b496dcfc979de	exit 0, 0.4 s	holds
+2026-12-23T03:24:36Z	real-number	run	c7f19d9	2e1212cf58a247e2	exit 0, 2.9 s	holds
+2026-12-23T03:24:40Z	waived-trading-src-app-booth-js	waive	c7f19d9		Drawing and input only. Every rule and number is in app/core; real mouse, touch and keyboard input is checked by trading/_src/check.mjs	waived
+2026-12-23T03:24:40Z	waived-trading-src-app-camera-js	waive	c7f19d9		Drawing and input only. Every rule and number is in app/core; real mouse, touch and keyboard input is checked by trading/_src/check.mjs	waived
+2026-12-23T03:24:40Z	waived-trading-src-app-main-js	waive	c7f19d9		Drawing and input only. Every rule and number is in app/core; real mouse, touch and keyboard input is checked by trading/_src/check.mjs	waived
+2026-12-23T03:24:40Z	waived-trading-src-app-page-js	waive	c7f19d9		Drawing and input only. Every rule and number is in app/core; real mouse, touch and keyboard input is checked by trading/_src/check.mjs	waived
+2026-12-23T03:24:40Z	waived-trading-src-app-parts-js	waive	c7f19d9		Drawing and input only. Every rule and number is in app/core; real mouse, touch and keyboard input is checked by trading/_src/check.mjs	waived
+2026-12-23T03:24:40Z	waived-trading-src-app-sound-js	waive	c7f19d9		Drawing and input only. Every rule and number is in app/core; real mouse, touch and keyboard input is checked by trading/_src/check.mjs	waived
+2026-12-23T03:24:40Z	waived-trading-src-app-studio-js	waive	c7f19d9		Drawing and input only. Every rule and number is in app/core; real mouse, touch and keyboard input is checked by trading/_src/check.mjs	waived
+2026-12-23T03:24:40Z	waived-trading-src-app-modules-audit-js	waive	c7f19d9		Drawing and input only. Every rule and number is in app/core; real mouse, touch and keyboard input is checked by trading/_src/check.mjs	waived
+2026-12-23T03:24:40Z	waived-trading-src-app-modules-cost-js	waive	c7f19d9		Drawing and input only. Every rule and number is in app/core; real mouse, touch and keyboard input is checked by trading/_src/check.mjs	waived
+2026-12-23T03:24:40Z	waived-trading-src-app-modules-kit-js	waive	c7f19d9		Drawing and input only. Every rule and number is in app/core; real mouse, touch and keyboard input is checked by trading/_src/check.mjs	waived
+2026-12-23T03:24:40Z	waived-trading-src-app-modules-look-js	waive	c7f19d9		Drawing and input only. Every rule and number is in app/core; real mouse, touch and keyboard input is checked by trading/_src/check.mjs	waived
+2026-12-23T03:24:40Z	waived-trading-src-app-modules-race-js	waive	c7f19d9		Drawing and input only. Every rule and number is in app/core; real mouse, touch and keyboard input is checked by trading/_src/check.mjs	waived
+2026-12-23T03:24:40Z	waived-trading-src-app-modules-readout-js	waive	c7f19d9		Drawing and input only. Every rule and number is in app/core; real mouse, touch and keyboard input is checked by trading/_src/check.mjs	waived
+2026-12-23T03:24:40Z	waived-trading-src-app-modules-replay-js	waive	c7f19d9		Drawing and input only. Every rule and number is in app/core; real mouse, touch and keyboard input is checked by trading/_src/check.mjs	waived
+2026-12-23T03:24:40Z	waived-trading-assets-tool-js	waive	c7f19d9		Drawing and input only. Every rule and number is in app/core; real mouse, touch and keyboard input is checked by trading/_src/check.mjs	waived
+2026-12-23T03:24:44Z	waived-trading-src-build-mjs	waive	c7f19d9		Page templates, copy, build and test scripts. build.mjs --check fails when a page is out of date or a file is missing	waived
+2026-12-23T03:24:44Z	waived-trading-src-bundle-mjs	waive	c7f19d9		Page templates, copy, build and test scripts. build.mjs --check fails when a page is out of date or a file is missing	waived
+2026-12-23T03:24:44Z	waived-trading-src-home-mjs	waive	c7f19d9		Page templates, copy, build and test scripts. build.mjs --check fails when a page is out of date or a file is missing	waived
+2026-12-23T03:24:44Z	waived-trading-src-tools-mjs	waive	c7f19d9		Page templates, copy, build and test scripts. build.mjs --check fails when a page is out of date or a file is missing	waived
+2026-12-23T03:24:44Z	waived-trading-src-pictures-mjs	waive	c7f19d9		Page templates, copy, build and test scripts. build.mjs --check fails when a page is out of date or a file is missing	waived
+2026-12-23T03:24:44Z	waived-trading-src-check-mjs	waive	c7f19d9		Page templates, copy, build and test scripts. build.mjs --check fails when a page is out of date or a file is missing	waived
+2026-12-23T03:24:44Z	waived-trading-src-demos-mjs	waive	c7f19d9		Page templates, copy, build and test scripts. build.mjs --check fails when a page is out of date or a file is missing	waived
+2026-12-23T03:24:46Z	waived-trading-app-app-js	waive	c7f19d9		Built output. The first is made from the source here, the rest are copies of the two tools' own builds	waived
+2026-12-23T03:24:46Z	waived-trading-mini-bloomberg-demo-assets-stage-c77oob3j-js	waive	c7f19d9		Built output. The first is made from the source here, the rest are copies of the two tools' own builds	waived
+2026-12-23T03:24:46Z	waived-trading-mini-bloomberg-demo-assets-index-2s6wcwu-js	waive	c7f19d9		Built output. The first is made from the source here, the rest are copies of the two tools' own builds	waived
+2026-12-23T03:24:46Z	waived-trading-mini-bloomberg-demo-assets-snapshot-crrhhlil-js	waive	c7f19d9		Built output. The first is made from the source here, the rest are copies of the two tools' own builds	waived
+2026-12-23T03:24:46Z	waived-trading-mini-hedge-fund-demo-static-app-js	waive	c7f19d9		Built output. The first is made from the source here, the rest are copies of the two tools' own builds	waived
+2026-12-23T03:24:46Z	waived-trading-mini-hedge-fund-demo-static-scene-js	waive	c7f19d9		Built output. The first is made from the source here, the rest are copies of the two tools' own builds	waived
+2026-12-23T03:25:10Z	honest-wins	mutate	c7f19d9	eb85c6df72d9852a	killed 31, survived 9, invalid 0. 40 planted of 123 possible, seed 1. Report in verify/mutation/honest-wins.txt	killed 31 of 40
+2026-12-23T03:26:06Z	race-names-a-winner	mutate	c7f19d9	9440e0e2b0eadcb3	killed 29, survived 11, invalid 0. 40 planted of 104 possible, seed 1. Report in verify/mutation/race-names-a-winner.txt	killed 29 of 40
+2026-12-23T03:26:47Z	market-day	mutate	c7f19d9	d45b496dcfc979de	killed 6, survived 34, invalid 0. 40 planted of 341 possible, seed 1. Report in verify/mutation/market-day.txt	killed 6 of 40
+2026-12-23T03:27:03Z	real-number-values	mutate	c7f19d9	88ec638f14863d1b	killed 15, survived 25, invalid 0. 40 planted of 99 possible, seed 1. Report in verify/mutation/real-number-values.txt	killed 15 of 40
+2026-12-23T03:28:14Z	real-number	mutate	c7f19d9	2e1212cf58a247e2	killed 19, survived 21, invalid 0. 40 planted of 222 possible, seed 1. Report in verify/mutation/real-number.txt	killed 19 of 40
+2026-12-23T04:37:10Z	real-number-values	mutate	ac8ec38	7c801d629073f012	killed 5, survived 5, invalid 0. 10 planted of 99 possible, seed 1. Report in verify/mutation/real-number-values.txt	killed 5 of 10
+2026-12-23T04:45:53Z	real-number	mutate	ac8ec38	50b196c25f701311	killed 6 (2 by a timeout), survived 4, invalid 0. 10 planted of 222 possible, seed 1. Report in verify/mutation/real-number.txt	killed 6 of 10
+2026-12-23T04:46:36Z	real-number	run	edd206a	50b196c25f701311	exit 0, 3.6 s	holds
+2026-12-23T04:46:40Z	real-number	sync	edd206a	50b196c25f701311	the three costs now share one range of 0 to 40; the case was changed first and read again	holds
+2026-12-23T04:46:41Z	real-number-values	run	edd206a	7c801d629073f012	exit 0, 0.4 s	holds
+2026-12-23T04:46:41Z	real-number-values	sync	edd206a	7c801d629073f012	the three costs now share one range of 0 to 40; the case was changed first and read again	holds
+2026-12-23T04:48:32Z	real-number-values	mutate	fe73648	7c801d629073f012	killed 10 (2 by a timeout), survived 4, invalid 0. 14 planted of 25 possible, seed 1. Report in verify/mutation/real-number-values.txt	killed 10 of 14
+2026-12-23T04:49:35Z	real-number-values	run	fe73648	7c801d629073f012	exit 0, 18.4 s	holds
+2026-12-23T04:50:00Z	real-number-values	sync	fe73648	7c801d629073f012	added the start, the example and the way money is written	holds
+2026-12-23T06:37:17Z	real-number	run	bf252e2	6b0349555d14db81	exit 0, 2.8 s	holds
+2026-12-23T06:37:21Z	real-number	sync	bf252e2	6b0349555d14db81	Delay was renamed to Fees, key and label. The sum, the limits and the example are the same	holds
+2026-12-23T06:37:22Z	real-number-values	run	bf252e2	f8bcb7e7363cd47d	exit 0, 0.5 s	holds
+2026-12-23T06:37:23Z	real-number-values	sync	bf252e2	f8bcb7e7363cd47d	Delay was renamed to Fees, key and label. The sum, the limits and the example are the same	holds
+2026-12-23T06:38:02Z	real-number	amend	1e74f85	6b0349555d14db81	was {"property":"The real number is $100 less spread, slippage, delay and the late loss in every reachable state, setting one thing changes nothing else, and $100 is always in reach","covers":"trading/_src/app/core/statement.js,trading/_src/app/core/replay.js,trading/_src/app/core/audit.js","command":"node verify/statement.mjs","level":"exhaustive"} evidence: The fader Delay is named Fees since commit 23d7fbc, the promise is the same	unchecked
+2026-12-23T06:38:03Z	real-number-values	amend	1e74f85	f8bcb7e7363cd47d	was {"property":"The same sum holds for every whole value of all four settings, on time wins $100, and only the last two entries are stopped out","covers":"trading/_src/app/core/statement.js,trading/_src/app/core/replay.js","command":"node verify/every.mjs sum","level":"exhaustive"} evidence: The fader Delay is named Fees since commit 23d7fbc, the promise is the same	unchecked
+2026-12-23T06:38:28Z	real-number-values	mutate	1e74f85	f8bcb7e7363cd47d	killed 58, survived 41, invalid 0. 99 planted. Report in verify/mutation/real-number-values.txt	killed 58 of 99
+2026-12-23T06:40:50Z	real-number	mutate	1e74f85	6b0349555d14db81	killed 13, survived 11, invalid 0. 24 planted of 25 possible, seed 3. Report in verify/mutation/real-number.txt	killed 13 of 24
+2026-12-23T06:41:14Z	real-number	run	1e74f85	6b0349555d14db81	exit 0, 2.7 s	holds
+2026-12-23T06:41:18Z	real-number-values	run	1e74f85	f8bcb7e7363cd47d	exit 0, 0.4 s	holds
+2026-12-23T06:41:19Z	honest-wins	run	1e74f85	eb85c6df72d9852a	exit 0, 0.3 s	holds
+2026-12-23T06:41:20Z	race-names-a-winner	run	1e74f85	9440e0e2b0eadcb3	exit 0, 1 s	holds
+2026-12-23T06:41:22Z	market-day	run	1e74f85	d45b496dcfc979de	exit 0, 0.9 s	holds
+2026-12-23T06:41:57Z	real-number	mutate	634642c	6b0349555d14db81	killed 16, survived 10, invalid 0. 26 planted. Report in verify/mutation/real-number.txt	killed 16 of 26
+2026-12-23T06:43:01Z	real-number	mutate	634642c	6b0349555d14db81	killed 9, survived 0, invalid 0. 9 planted. Report in verify/mutation/real-number.txt	killed 9 of 9
+2026-12-23T06:43:15Z	real-number-values	run	634642c	f8bcb7e7363cd47d	exit 0, 0.7 s	holds
+2026-12-23T06:43:17Z	honest-wins	run	634642c	eb85c6df72d9852a	exit 0, 0.9 s	holds
+2026-12-23T06:43:20Z	race-names-a-winner	run	634642c	9440e0e2b0eadcb3	exit 0, 1.6 s	holds
+2026-12-23T06:43:22Z	market-day	run	634642c	d45b496dcfc979de	exit 0, 0.4 s	holds
+2026-12-23T07:33:54Z	race-names-a-winner	amend	4cac99c	70d358e956669c77	was {"property":"The side named ahead ends with more cents, by the gap shown, and both sides match a plain ledger with a 0.1% fee on every buy and sell","covers":"trading/_src/app/core/race.js","command":"node verify/every.mjs race","level":"sampled"} evidence: Review finding 6: about one race in 4,100 ended level and had no winner to call. A race that ends level is now passed over.	unchecked
+2026-12-23T07:33:54Z	race-names-a-winner	run	4cac99c	70d358e956669c77	exit 0, 0.4 s	holds
+2026-12-23T07:34:31Z	race-names-a-winner	mutate	4cac99c	70d358e956669c77	killed 12 (3 by a timeout), survived 3, invalid 0. 15 planted. Report in verify/mutation/race-names-a-winner.txt	killed 12 of 15
+2026-12-23T07:35:20Z	race-names-a-winner	mutate	ccff3aa	70d358e956669c77	killed 11 (2 by a timeout), survived 0, invalid 0. 11 planted. Report in verify/mutation/race-names-a-winner.txt	killed 11 of 11
+2026-12-23T07:35:20Z	race-names-a-winner	run	ccff3aa	70d358e956669c77	exit 0, 0.4 s	holds
+2026-12-23T08:30:11Z	real-number	run	40054f3	894f438d07f97988	exit 0, 1.3 s	holds
+2026-12-23T08:30:13Z	real-number	sync	40054f3	894f438d07f97988	Read the change: line breaks from the formatter only (40054f3), the built app was byte for byte the same	holds
+2026-12-23T08:30:14Z	real-number-values	run	40054f3	5a7bf3cb8fb30fa1	exit 0, 0.3 s	holds
+2026-12-23T08:30:15Z	real-number-values	sync	40054f3	5a7bf3cb8fb30fa1	Read the change: line breaks from the formatter only (40054f3), the built app was byte for byte the same	holds
+2026-12-23T08:30:15Z	honest-wins	run	40054f3	fa1f23b5494466d8	exit 0, 0.2 s	holds
+2026-12-23T08:30:16Z	honest-wins	sync	40054f3	fa1f23b5494466d8	Read the change: line breaks from the formatter only (40054f3), the built app was byte for byte the same	holds
+2026-12-23T08:30:17Z	race-names-a-winner	run	40054f3	5bac66fd2827d3f0	exit 0, 0.6 s	holds
+2026-12-23T08:30:18Z	race-names-a-winner	sync	40054f3	5bac66fd2827d3f0	Read the change: line breaks from the formatter only (40054f3), the built app was byte for byte the same	holds
+2026-12-23T08:30:18Z	market-day	run	40054f3	e05faeff665f6e72	exit 0, 0.2 s	holds
+2026-12-23T08:30:19Z	market-day	sync	40054f3	e05faeff665f6e72	Read the change: line breaks from the formatter only (40054f3), the built app was byte for byte the same	holds
+2026-12-23T08:30:19Z	waived-trading-src-app-hands-js	waive	40054f3		Drawing and input only. Every rule and number is in app/core; real mouse, touch and keyboard input is checked by trading/_src/check.mjs	waived
+2026-12-23T08:30:19Z	waived-trading-src-app-probe-js	waive	40054f3		Drawing and input only. Every rule and number is in app/core; real mouse, touch and keyboard input is checked by trading/_src/check.mjs	waived
+2026-12-23T08:30:30Z	real-number	run	09a779c	894f438d07f97988	exit 0, 1.3 s	holds
+2026-12-23T08:30:31Z	real-number-values	run	09a779c	5a7bf3cb8fb30fa1	exit 0, 0.2 s	holds
+2026-12-23T08:30:32Z	honest-wins	run	09a779c	fa1f23b5494466d8	exit 0, 0.2 s	holds
+2026-12-23T08:30:32Z	race-names-a-winner	run	09a779c	5bac66fd2827d3f0	exit 0, 0.6 s	holds
+2026-12-23T08:30:32Z	market-day	run	09a779c	e05faeff665f6e72	exit 0, 0.2 s	holds

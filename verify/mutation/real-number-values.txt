@@ -1,0 +1,159 @@
+$ node verify/every.mjs sum
+mutate real-number-values
+files trading/_src/app/core/replay.js, trading/_src/app/core/statement.js
+planted 99 edits, every one this command can make here.
+killed    58. The check failed on a planted defect.
+survived  41. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     58 of 99 caught of the defects that ran, 58.6%.
+
+survivors. Each is a defect the check did not notice.
+  trading/_src/app/core/replay.js:4  number: 9 becomes 10
+  trading/_src/app/core/replay.js:4  number: 4 becomes 5
+  trading/_src/app/core/replay.js:4  number: 8 becomes 9
+  trading/_src/app/core/replay.js:4  number: 16 becomes 17
+  trading/_src/app/core/replay.js:4  number: 58 becomes 59
+  trading/_src/app/core/replay.js:5  number: 11 becomes 12
+  trading/_src/app/core/replay.js:5  number: 26 becomes 27
+  trading/_src/app/core/replay.js:5  number: 26 becomes 27
+  trading/_src/app/core/replay.js:5  number: 26 becomes 27
+  trading/_src/app/core/replay.js:5  number: 40 becomes 41
+  trading/_src/app/core/replay.js:5  number: 45 becomes 46
+  trading/_src/app/core/replay.js:5  number: 43 becomes 44
+  trading/_src/app/core/replay.js:5  number: 46 becomes 47
+  trading/_src/app/core/replay.js:5  number: 60 becomes 61
+  trading/_src/app/core/replay.js:5  number: 55 becomes 56
+  trading/_src/app/core/replay.js:5  number: 59 becomes 60
+  trading/_src/app/core/replay.js:5  number: 76 becomes 77
+  trading/_src/app/core/replay.js:5  number: 68 becomes 69
+  trading/_src/app/core/replay.js:5  number: 80 becomes 81
+  trading/_src/app/core/replay.js:5  number: 74 becomes 75
+  trading/_src/app/core/replay.js:5  number: 76 becomes 77
+  trading/_src/app/core/replay.js:5  number: 97 becomes 98
+  trading/_src/app/core/replay.js:5  number: 84 becomes 85
+  trading/_src/app/core/replay.js:5  number: 90 becomes 91
+  trading/_src/app/core/replay.js:5  number: 126 becomes 127
+  trading/_src/app/core/replay.js:5  number: 39 becomes 40
+  trading/_src/app/core/replay.js:5  number: 42 becomes 43
+  trading/_src/app/core/replay.js:5  number: 49 becomes 50
+  trading/_src/app/core/replay.js:6  arithmetic: - becomes +
+  trading/_src/app/core/replay.js:6  number: 1 becomes 0
+  trading/_src/app/core/replay.js:7  number: 5 becomes 6
+  trading/_src/app/core/replay.js:9  number: 0 becomes 1
+  trading/_src/app/core/replay.js:14  compare: < becomes <=
+  trading/_src/app/core/replay.js:15  compare: <= becomes <
+  trading/_src/app/core/replay.js:16  compare: >= becomes >
+  trading/_src/app/core/replay.js:18  throw: delete throw new Error("the example path always reaches its target or its stop");
+  trading/_src/app/core/replay.js:18  throw: throw new Error("the example path always reaches its target or its stop"); becomes return n;
+  trading/_src/app/core/statement.js:11  number: 0 becomes 1
+  trading/_src/app/core/statement.js:14  boolean: true becomes false
+  trading/_src/app/core/statement.js:14  compare: === becomes !==
+  trading/_src/app/core/statement.js:15  number: 0 becomes 1
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  trading/_src/app/core/replay.js:4  number: 9 becomes 10
+  survived  trading/_src/app/core/replay.js:4  number: 4 becomes 5
+  killed    trading/_src/app/core/replay.js:4  number: 0 becomes 1. exit 1
+  killed    trading/_src/app/core/replay.js:4  number: 10 becomes 11. exit 1
+  killed    trading/_src/app/core/replay.js:4  number: 19 becomes 20. exit 1
+  killed    trading/_src/app/core/replay.js:4  number: 17 becomes 18. exit 1
+  killed    trading/_src/app/core/replay.js:4  number: 26 becomes 27. exit 1
+  killed    trading/_src/app/core/replay.js:4  number: 34 becomes 35. exit 1
+  killed    trading/_src/app/core/replay.js:4  number: 32 becomes 33. exit 1
+  killed    trading/_src/app/core/replay.js:4  number: 40 becomes 41. exit 1
+  killed    trading/_src/app/core/replay.js:4  number: 48 becomes 49. exit 1
+  killed    trading/_src/app/core/replay.js:4  number: 46 becomes 47. exit 1
+  killed    trading/_src/app/core/replay.js:4  number: 54 becomes 55. exit 1
+  killed    trading/_src/app/core/replay.js:4  number: 59 becomes 60. exit 1
+  killed    trading/_src/app/core/replay.js:4  number: 58 becomes 59. exit 1
+  killed    trading/_src/app/core/replay.js:4  number: 56 becomes 57. exit 1
+  killed    trading/_src/app/core/replay.js:4  number: 64 becomes 65. exit 1
+  killed    trading/_src/app/core/replay.js:4  number: 62 becomes 63. exit 1
+  killed    trading/_src/app/core/replay.js:4  number: 60 becomes 61. exit 1
+  killed    trading/_src/app/core/replay.js:4  number: 77 becomes 78. exit 1
+  killed    trading/_src/app/core/replay.js:4  number: 73 becomes 74. exit 1
+  survived  trading/_src/app/core/replay.js:4  number: 8 becomes 9
+  survived  trading/_src/app/core/replay.js:4  number: 16 becomes 17
+  survived  trading/_src/app/core/replay.js:4  number: 58 becomes 59
+  survived  trading/_src/app/core/replay.js:5  number: 11 becomes 12
+  survived  trading/_src/app/core/replay.js:5  number: 26 becomes 27
+  survived  trading/_src/app/core/replay.js:5  number: 26 becomes 27
+  survived  trading/_src/app/core/replay.js:5  number: 26 becomes 27
+  survived  trading/_src/app/core/replay.js:5  number: 40 becomes 41
+  survived  trading/_src/app/core/replay.js:5  number: 45 becomes 46
+  survived  trading/_src/app/core/replay.js:5  number: 43 becomes 44
+  survived  trading/_src/app/core/replay.js:5  number: 46 becomes 47
+  survived  trading/_src/app/core/replay.js:5  number: 60 becomes 61
+  survived  trading/_src/app/core/replay.js:5  number: 55 becomes 56
+  survived  trading/_src/app/core/replay.js:5  number: 59 becomes 60
+  survived  trading/_src/app/core/replay.js:5  number: 76 becomes 77
+  survived  trading/_src/app/core/replay.js:5  number: 68 becomes 69
+  survived  trading/_src/app/core/replay.js:5  number: 80 becomes 81
+  survived  trading/_src/app/core/replay.js:5  number: 74 becomes 75
+  survived  trading/_src/app/core/replay.js:5  number: 76 becomes 77
+  survived  trading/_src/app/core/replay.js:5  number: 97 becomes 98
+  survived  trading/_src/app/core/replay.js:5  number: 84 becomes 85
+  survived  trading/_src/app/core/replay.js:5  number: 90 becomes 91
+  survived  trading/_src/app/core/replay.js:5  number: 126 becomes 127
+  killed    trading/_src/app/core/replay.js:5  number: 99 becomes 100. exit 1
+  survived  trading/_src/app/core/replay.js:5  number: 39 becomes 40
+  survived  trading/_src/app/core/replay.js:5  number: 42 becomes 43
+  survived  trading/_src/app/core/replay.js:5  number: 49 becomes 50
+  survived  trading/_src/app/core/replay.js:6  arithmetic: - becomes +
+  survived  trading/_src/app/core/replay.js:6  number: 1 becomes 0
+  killed    trading/_src/app/core/replay.js:7  number: 2 becomes 3. exit 1
+  killed    trading/_src/app/core/replay.js:7  number: 100 becomes 101. exit 1
+  killed    trading/_src/app/core/replay.js:7  number: 50 becomes 51. exit 1
+  survived  trading/_src/app/core/replay.js:7  number: 5 becomes 6
+  killed    trading/_src/app/core/replay.js:7  number: 18 becomes 19. exit 1
+  killed    trading/_src/app/core/replay.js:9  number: 0 becomes 1. exit 1
+  survived  trading/_src/app/core/replay.js:9  number: 0 becomes 1
+  killed    trading/_src/app/core/replay.js:13  arithmetic: + becomes -. exit 1
+  killed    trading/_src/app/core/replay.js:14  arithmetic: + becomes -. exit 1
+  killed    trading/_src/app/core/replay.js:14  number: 1 becomes 0. exit 1
+  survived  trading/_src/app/core/replay.js:14  compare: < becomes <=
+  killed    trading/_src/app/core/replay.js:15  condition: LOW[j] <= STOP becomes true. exit 1
+  killed    trading/_src/app/core/replay.js:15  condition: LOW[j] <= STOP becomes false. exit 1
+  survived  trading/_src/app/core/replay.js:15  compare: <= becomes <
+  killed    trading/_src/app/core/replay.js:15  arithmetic: - becomes +. exit 1
+  killed    trading/_src/app/core/replay.js:15  boolean: false becomes true. exit 1
+  killed    trading/_src/app/core/replay.js:16  condition: HIGH[j] >= TARGET becomes true. exit 1
+  killed    trading/_src/app/core/replay.js:16  condition: HIGH[j] >= TARGET becomes false. exit 1
+  survived  trading/_src/app/core/replay.js:16  compare: >= becomes >
+  killed    trading/_src/app/core/replay.js:16  arithmetic: - becomes +. exit 1
+  killed    trading/_src/app/core/replay.js:16  boolean: true becomes false. exit 1
+  survived  trading/_src/app/core/replay.js:18  throw: delete throw new Error("the example path always reaches its target or its stop");
+  survived  trading/_src/app/core/replay.js:18  throw: throw new Error("the example path always reaches its target or its stop"); becomes return n;
+  killed    trading/_src/app/core/replay.js:21  arithmetic: - becomes +. exit 1
+  killed    trading/_src/app/core/statement.js:6  number: 100 becomes 101. exit 1
+  killed    trading/_src/app/core/statement.js:7  number: 40 becomes 41. exit 1
+  killed    trading/_src/app/core/statement.js:7  number: 40 becomes 41. exit 1
+  killed    trading/_src/app/core/statement.js:7  number: 40 becomes 41. exit 1
+  killed    trading/_src/app/core/statement.js:8  number: 0 becomes 1. exit 1
+  killed    trading/_src/app/core/statement.js:8  number: 0 becomes 1. exit 1
+  killed    trading/_src/app/core/statement.js:8  number: 0 becomes 1. exit 1
+  killed    trading/_src/app/core/statement.js:8  number: 0 becomes 1. exit 1
+  killed    trading/_src/app/core/statement.js:8  boolean: false becomes true. exit 1
+  killed    trading/_src/app/core/statement.js:9  number: 12 becomes 13. exit 1
+  killed    trading/_src/app/core/statement.js:9  number: 7 becomes 8. exit 1
+  killed    trading/_src/app/core/statement.js:9  number: 11 becomes 12. exit 1
+  killed    trading/_src/app/core/statement.js:9  number: 6 becomes 7. exit 1
+  killed    trading/_src/app/core/statement.js:11  number: 0 becomes 1. exit 1
+  survived  trading/_src/app/core/statement.js:11  number: 0 becomes 1
+  survived  trading/_src/app/core/statement.js:14  boolean: true becomes false
+  survived  trading/_src/app/core/statement.js:14  compare: === becomes !==
+  survived  trading/_src/app/core/statement.js:15  number: 0 becomes 1
+  killed    trading/_src/app/core/statement.js:18  arithmetic: + becomes -. exit 1
+  killed    trading/_src/app/core/statement.js:18  arithmetic: + becomes -. exit 1
+  killed    trading/_src/app/core/statement.js:19  arithmetic: - becomes +. exit 1
+  killed    trading/_src/app/core/statement.js:19  arithmetic: - becomes +. exit 1
+  killed    trading/_src/app/core/statement.js:21  compare: < becomes <=. exit 1
+  killed    trading/_src/app/core/statement.js:21  number: 0 becomes 1. exit 1
+  killed    trading/_src/app/core/statement.js:21  arithmetic: + becomes -. exit 1
