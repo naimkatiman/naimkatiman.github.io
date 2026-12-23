@@ -117,7 +117,7 @@ ${["barlow-400", "barlow-500"].map((f) => `<link rel="preload" as="font" type="f
   <p class="tag"><b>${esc(t.name)}</b><span class="sep" aria-hidden="true">·</span>${esc(t.tag)}</p>
   <h1>${esc(t.headline)}</h1>
   <p class="lede">${esc(t.lede)}</p>
-  <div id="start">${copyBlock(t.cmd, t.name)}<p class="note">${esc(t.cmdNote)} Free and MIT licensed.</p></div>
+  <div id="start">${copyBlock(t.cmd, t.name)}<p class="note">${esc(t.cmdNote)} Free and MIT licensed.</p>${t.smoke ? `<p class="tested" data-tested="${t.slug}" hidden></p>` : ""}</div>
   <div class="actions">${actions}</div>
  </div>
  <div class="module" data-only="${id}" data-name="${esc(t.name)}"><a href="../#${id}">${drawn(id, true)}<span>See it on the instrument</span></a><p>${esc(MODULE[t.slug][1])}</p></div>

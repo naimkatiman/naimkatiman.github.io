@@ -1,0 +1,89 @@
+name: Start commands
+# Every morning, run each tool page's start command exactly as printed, in an empty folder on fresh
+# Linux, macOS and Windows machines. The tool pages show the result beside the command, and an issue
+# opens when one stops working.
+on:
+  schedule:
+    - cron: "0 22 * * *" # 06:00 Kuala Lumpur
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["trading/_src/tools.mjs", "trading/_src/smoke*.mjs", ".github/workflows/start-commands.yml"]
+  pull_request:
+    paths: ["trading/_src/tools.mjs", "trading/_src/smoke*.mjs", ".github/workflows/start-commands.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: start-commands-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  run:
+    name: ${{ matrix.tool }} on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        tool: [mini-bloomberg, mini-hedge-fund, tradingrail, holygrail, tradeclaw]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run the start command as a visitor would
+        shell: bash
+        run: node trading/_src/smoke.mjs "${{ matrix.tool }}" "result-${{ matrix.tool }}-${{ matrix.os }}.json"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: result-${{ matrix.tool }}-${{ matrix.os }}
+          path: result-${{ matrix.tool }}-${{ matrix.os }}.json
+          if-no-files-found: ignore
+          retention-days: 7
+  publish:
+    # Pull requests only run the check. The daily run, a manual run and main publish what the pages show.
+    needs: run
+    if: always() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          path: results
+      - name: Fold the results
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node trading/_src/smoke-report.mjs results /tmp/start-commands.json /tmp/issue.md
+      - name: Publish them to the status branch the pages read
+        run: |
+          cd "$(mktemp -d)"
+          cp /tmp/start-commands.json .
+          git init -q -b status
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add start-commands.json
+          git commit -qm "Start commands checked ${{ github.run_id }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" status
+      - name: Open, update or close the issue
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="A start command on a tool page stopped working"
+          open=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if grep -q "did not work" /tmp/issue.md; then
+            if [ -n "$open" ]; then gh issue comment "$open" --body-file /tmp/issue.md
+            else gh issue create --title "$title" --body-file /tmp/issue.md; fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "$(cat /tmp/issue.md)"
+          fi
