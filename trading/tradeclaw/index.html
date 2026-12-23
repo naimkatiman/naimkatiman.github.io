@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="../assets/tool.css">
 <script>try{document.documentElement.dataset.studio=localStorage.getItem("lab-studio")==="dark"?"dark":"light"}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"TradeClaw","description":"Replay every call in a Telegram signal channel export and compare the results as posted with what a follower filling 60 seconds later gets, after costs. Flags missing stops, edits and deleted posts. Nothing uploaded.","url":"https://naimkatiman.github.io/trading/tradeclaw/","applicationCategory":"FinanceApplication","operatingSystem":"Windows, macOS, Linux","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Naim Katiman","url":"https://github.com/naimkatiman"},"sameAs":["https://github.com/naimkatiman/tradeclaw"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I need a Telegram export?","acceptedAnswer":{"@type":"Answer","text":"Not for a public channel. Pass its link, such as t.me/channelname, in place of --demo and the audit reads the newest posts. Private channels and invite links need an export."}},{"@type":"Question","name":"What does as a follower mean?","acceptedAnswer":{"@type":"Answer","text":"Each call is replayed at the price someone copying it 60 seconds later could get, after costs. That is usually where a channel's results fall apart."}},{"@type":"Question","name":"Is my file uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Only a symbol and a time window go out, to fetch candles from Binance or Yahoo Finance."}},{"@type":"Question","name":"Could a good result be luck?","acceptedAnswer":{"@type":"Answer","text":"It might be. A channel with no skill ends above zero about half the time, so the report says could be luck until luck alone would explain the result less than 5% of the time."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#start">Skip to the start command</a>
@@ -69,6 +70,13 @@ Red flags
 </section>
 
 <section class="band proof" aria-labelledby="proof-h"><div class="wrap"><h2 id="proof-h">It holds its own signals to the same standard</h2><figure><img class="shot" src="ledger.webp" width="1280" height="800" alt="The tradeclaw.win homepage: one dot per resolved signal after modeled costs, most of them below zero" loading="lazy"><figcaption>TradeClaw also runs its own signal engine and publishes every result. Its average modeled trade lost after costs, and the ledger shows that openly.</figcaption></figure></div></section>
+
+<section class="band faq" aria-labelledby="faq-h">
+ <div class="wrap">
+  <h2 id="faq-h">Questions people ask</h2>
+  <dl><div><dt>Do I need a Telegram export?</dt><dd>Not for a public channel. Pass its link, such as t.me/channelname, in place of --demo and the audit reads the newest posts. Private channels and invite links need an export.</dd></div><div><dt>What does as a follower mean?</dt><dd>Each call is replayed at the price someone copying it 60 seconds later could get, after costs. That is usually where a channel&#39;s results fall apart.</dd></div><div><dt>Is my file uploaded anywhere?</dt><dd>No. Only a symbol and a time window go out, to fetch candles from Binance or Yahoo Finance.</dd></div><div><dt>Could a good result be luck?</dt><dd>It might be. A channel with no skill ends above zero about half the time, so the report says could be luck until luck alone would explain the result less than 5% of the time.</dd></div></dl>
+ </div>
+</section>
 
 <section class="band limits" aria-labelledby="lim-h">
  <div class="wrap">

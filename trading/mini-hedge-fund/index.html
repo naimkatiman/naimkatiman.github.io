@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="../assets/tool.css">
 <script>try{document.documentElement.dataset.studio=localStorage.getItem("lab-studio")==="dark"?"dark":"light"}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mini Hedge Fund","description":"Two simple strategies trade $10,000 of paper money on live prices of Bitcoin, Ether, Solana and a gold token, against buy-and-hold, with fees and slippage charged. Plain Python, no keys, no packages to install.","url":"https://naimkatiman.github.io/trading/mini-hedge-fund/","applicationCategory":"FinanceApplication","operatingSystem":"Windows, macOS, Linux","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Naim Katiman","url":"https://github.com/naimkatiman"},"sameAs":["https://github.com/naimkatiman/mini-hedge-fund"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I need to use a terminal?","acceptedAnswer":{"@type":"Answer","text":"No. Download the ZIP from GitHub, unzip it and double-click start.bat on Windows or start.command on a Mac."}},{"@type":"Question","name":"Is any real money involved?","acceptedAnswer":{"@type":"Answer","text":"No. The fund trades $10,000 of paper money and never connects to a broker or exchange account."}},{"@type":"Question","name":"Something didn't start. What now?","acceptedAnswer":{"@type":"Answer","text":"Run python3 fund.py --doctor. It checks Python, the folder, the port, the clock and each price source, and changes nothing."}},{"@type":"Question","name":"Can I try my own settings?","acceptedAnswer":{"@type":"Answer","text":"Yes. Under the replay table, Try your own settings replays a daily robot with your rules beside its usual ones and holding, and splits the replay in half to show settings fitted to one stretch of prices."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#start">Skip to the start command</a>
@@ -57,6 +58,13 @@ python3 fund.py" aria-label="Copy the Mini Hedge Fund start command">Copy</butto
 </section>
 
 <section class="band proof" aria-labelledby="proof-h"><div class="wrap"><h2 id="proof-h">One short test tells you almost nothing</h2><figure><img class="shot" src="long-replay.svg" width="1200" height="630" alt="Both strategies against buy-and-hold over 6 days, 3 weeks, 3 months and 1.5 years on real Kraken prices" loading="lazy"><figcaption>The same rules replayed over four periods on real Kraken prices, 22 Dec 2026. A green bar beat holding. Holding fell in three of the four, so a green bar can still be a loss. In rising markets the two robots have made less than holding. Run python3 fund.py --long-replay for today&#39;s table.</figcaption></figure></div></section>
+
+<section class="band faq" aria-labelledby="faq-h">
+ <div class="wrap">
+  <h2 id="faq-h">Questions people ask</h2>
+  <dl><div><dt>Do I need to use a terminal?</dt><dd>No. Download the ZIP from GitHub, unzip it and double-click start.bat on Windows or start.command on a Mac.</dd></div><div><dt>Is any real money involved?</dt><dd>No. The fund trades $10,000 of paper money and never connects to a broker or exchange account.</dd></div><div><dt>Something didn&#39;t start. What now?</dt><dd>Run python3 fund.py --doctor. It checks Python, the folder, the port, the clock and each price source, and changes nothing.</dd></div><div><dt>Can I try my own settings?</dt><dd>Yes. Under the replay table, Try your own settings replays a daily robot with your rules beside its usual ones and holding, and splits the replay in half to show settings fitted to one stretch of prices.</dd></div></dl>
+ </div>
+</section>
 
 <section class="band limits" aria-labelledby="lim-h">
  <div class="wrap">

@@ -49,6 +49,26 @@ function proof(t) {
   return `<section class="band proof" aria-labelledby="proof-h"><div class="wrap"><h2 id="proof-h">${esc(t.proofTitle)}</h2>${body}</div></section>`;
 }
 
+// The questions on a page, in the form search engines read.
+const faqLd = (t) => ({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: t.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+});
+
+// A sitemap and robots file at the root of the site, so search engines find every tool page.
+function sitemap() {
+  const urls = [
+    `${SITE}/trading/`,
+    ...TOOLS.flatMap((t) => [
+      `${SITE}/trading/${t.slug}/`,
+      ...(t.open?.href === "demo/" ? [`${SITE}/trading/${t.slug}/demo/`] : []),
+    ]),
+  ];
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc></url>`).join("\n")}\n</urlset>\n`;
+}
+const ROBOTS = `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`;
+
 function page(t) {
   const i = TOOLS.indexOf(t);
   const next = TOOLS[(i + 1) % TOOLS.length];
@@ -106,6 +126,7 @@ ${["barlow-400", "barlow-500"].map((f) => `<link rel="preload" as="font" type="f
 <link rel="stylesheet" href="../assets/tool.css">
 <script>try{document.documentElement.dataset.studio=localStorage.getItem("lab-studio")==="dark"?"dark":"light"}catch(e){}</script>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
+${t.faq ? `<script type="application/ld+json">${JSON.stringify(faqLd(t))}</script>` : ""}
 </head>
 <body>
 <a class="skip" href="#start">Skip to the start command</a>
@@ -145,7 +166,18 @@ ${["barlow-400", "barlow-500"].map((f) => `<link rel="preload" as="font" type="f
 </section>
 
 ${proof(t)}
-
+${
+  t.faq
+    ? `
+<section class="band faq" aria-labelledby="faq-h">
+ <div class="wrap">
+  <h2 id="faq-h">Questions people ask</h2>
+  <dl>${t.faq.map(([q, a]) => `<div><dt>${esc(q)}</dt><dd>${esc(a)}</dd></div>`).join("")}</dl>
+ </div>
+</section>
+`
+    : ""
+}
 <section class="band limits" aria-labelledby="lim-h">
  <div class="wrap">
   <h2 id="lim-h">What it does not do</h2>
@@ -175,6 +207,15 @@ ${proof(t)}
 }
 
 let bad = 0;
+for (const [name, body] of [
+  ["sitemap.xml", sitemap()],
+  ["robots.txt", ROBOTS],
+]) {
+  const out = join(ROOT, "..", name);
+  if (!check) writeFileSync(out, body);
+  else if (!existsSync(out) || readFileSync(out, "utf8") !== body)
+    (console.error(`out of date: ${name} (run node trading/_src/build.mjs)`), bad++);
+}
 {
   const out = join(ROOT, "index.html"),
     html = home(TOOLS, esc);

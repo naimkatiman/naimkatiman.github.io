@@ -51,8 +51,8 @@ export const TOOLS = [
         "Open it in the morning and see your biggest watchlist moves, alerts that fired and how your holdings did. Holdings stay in your browser.",
       ],
       [
-        "Alerts on your phone",
-        "Price alerts and a short morning brief through the free ntfy app or a Telegram bot you create. Off until you turn it on.",
+        "Your watchlist on your phone",
+        "Type phone to see your watchlist on any phone on your home Wi-Fi, view only, or get price alerts and a morning brief through ntfy or Telegram. Off until you turn it on.",
       ],
     ],
     gallery: [
@@ -62,6 +62,21 @@ export const TOOLS = [
         "Bursa Malaysia",
       ],
       ["curve.webp", "Ninety days of the US Treasury yield curve drawn as a surface", "US yield curve"],
+    ],
+    faq: [
+      [
+        "Is it really free?",
+        "Yes. It is MIT licensed, needs no account and no API key, and every data source it uses is free.",
+      ],
+      [
+        "What if a price source is down?",
+        "It falls back to CNBC's public quotes for symbols Yahoo misses or has only an old price for. If both fail, it shows clearly labelled demo data and never passes off an old price as live.",
+      ],
+      [
+        "Can I see my watchlist on my phone?",
+        "Yes. Type phone in the command bar and scan the code. A phone on the same home Wi-Fi gets your watchlist and alerts, and can only look, never change anything.",
+      ],
+      ["Can I trade from it?", "No. It shows markets and places no orders."],
     ],
     limits: [
       "Free sources are delayed and unofficial. Don't trade off them.",
@@ -122,6 +137,24 @@ export const TOOLS = [
       ],
     ],
     gallery: [],
+    faq: [
+      [
+        "Do I need to use a terminal?",
+        "No. Download the ZIP from GitHub, unzip it and double-click start.bat on Windows or start.command on a Mac.",
+      ],
+      [
+        "Is any real money involved?",
+        "No. The fund trades $10,000 of paper money and never connects to a broker or exchange account.",
+      ],
+      [
+        "Something didn't start. What now?",
+        "Run python3 fund.py --doctor. It checks Python, the folder, the port, the clock and each price source, and changes nothing.",
+      ],
+      [
+        "Can I try my own settings?",
+        "Yes. Under the replay table, Try your own settings replays a daily robot with your rules beside its usual ones and holding, and splits the replay in half to show settings fitted to one stretch of prices.",
+      ],
+    ],
     limits: [
       "Paper money only. It never connects to a broker or exchange account.",
       "Results use public prices with modeled fees and slippage, not real fills.",
@@ -165,7 +198,7 @@ export const TOOLS = [
     features: [
       [
         "Checkup for your own trades",
-        "Bring an MT5 report or a trades CSV and see which hours, sizes and charges cost you money.",
+        "Bring an MT5 report, an MT4 Detailed Statement or a trades CSV and see which hours, sizes and charges cost you money.",
       ],
       [
         "Telegram channel check",
@@ -185,6 +218,24 @@ export const TOOLS = [
         "checkup.webp",
         "TraderDNA checkup showing net result by entry hour, with the 04:00 to 08:00 UTC window losing money",
         "Checkup by entry hour",
+      ],
+    ],
+    faq: [
+      [
+        "Which trading statements does it read?",
+        "An MT5 Positions report, an MT4 Detailed Statement or a trades CSV. Everything is read in your browser and never uploaded.",
+      ],
+      [
+        "Is a positive result proof of an edge?",
+        "No. A strategy with no edge still ends above zero about half the time, so every audit runs a luck test and says PASS, UNPROVEN or LOSES AFTER COSTS.",
+      ],
+      [
+        "Does it place orders or need my broker login?",
+        "No. It reads files and quotes you give it and places no orders.",
+      ],
+      [
+        "Can it stop a bad strategy in CI?",
+        "Yes. Its GitHub Action fails the build when a strategy loses after costs, and the init command sets it up.",
       ],
     ],
     limits: [
@@ -257,6 +308,20 @@ export const TOOLS = [
       ["Works offline", "Download one self-contained HTML file, or use Lite mode on machines without WebGL."],
     ],
     gallery: [],
+    faq: [
+      [
+        "Do I need to install anything?",
+        "No. Open it in your browser, or run npm start from a clone with Node.js 22.13 or newer. No packages are installed.",
+      ],
+      [
+        "Will my files leave my computer?",
+        "No. Everything runs in your browser, with no login and no broker connection.",
+      ],
+      [
+        "How is it related to TradingRail?",
+        "Holy Grail is the original browser workbench. Its command line, CI gate and agent tools continue in TradingRail.",
+      ],
+    ],
     limits: [
       "The included examples use artificial price paths.",
       "A sum of R is not an account return, and not every cost is modeled.",
@@ -316,6 +381,24 @@ export const TOOLS = [
       ],
     ],
     gallery: [],
+    faq: [
+      [
+        "Do I need a Telegram export?",
+        "Not for a public channel. Pass its link, such as t.me/channelname, in place of --demo and the audit reads the newest posts. Private channels and invite links need an export.",
+      ],
+      [
+        "What does as a follower mean?",
+        "Each call is replayed at the price someone copying it 60 seconds later could get, after costs. That is usually where a channel's results fall apart.",
+      ],
+      [
+        "Is my file uploaded anywhere?",
+        "No. Only a symbol and a time window go out, to fetch candles from Binance or Yahoo Finance.",
+      ],
+      [
+        "Could a good result be luck?",
+        "It might be. A channel with no skill ends above zero about half the time, so the report says could be luck until luck alone would explain the result less than 5% of the time.",
+      ],
+    ],
     limits: [
       "Prices come from free public sources, not your broker's feed.",
       "The demo channel is invented. Run it on a real export for a real answer.",
