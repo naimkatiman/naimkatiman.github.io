@@ -107,3 +107,34 @@ for (const a of document.querySelectorAll("a[data-probe]")) {
     })
     .catch(() => {});
 }
+
+// Every morning a check runs this page's start command on fresh Linux, macOS and Windows machines.
+// Its answer sits beside the command. With no answer, or one older than two days, nothing is shown.
+const tested = document.querySelector("[data-tested]");
+if (tested) {
+  fetch("https://raw.githubusercontent.com/naimkatiman/naimkatiman.github.io/status/start-commands.json", { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((s) => {
+      const mine = s?.tools?.[tested.dataset.tested];
+      const age = s ? Date.now() - Date.parse(s.at) : Infinity;
+      if (!mine || !Object.keys(mine.os).length || !(age < 2 * 864e5)) return;
+      const hours = Math.round(age / 36e5);
+      const when = hours < 1 ? "less than an hour ago" : hours === 1 ? "an hour ago" : `${hours} hours ago`;
+      const list = (a) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a.at(-1)}`);
+      const order = ["Linux", "macOS", "Windows"];
+      const good = order.filter((o) => mine.os[o]?.ok),
+        bad = order.filter((o) => mine.os[o] && !mine.os[o].ok);
+      tested.textContent = bad.length
+        ? `${good.length ? `This command worked on ${list(good)} in today's check, but not on ${list(bad)}.` : `This command did not work in today's check.`} `
+        : `This exact command ran clean ${when} on fresh ${list(good)} machines. `;
+      tested.classList.toggle("bad", bad.length > 0);
+      if (s.run) {
+        const a = document.createElement("a");
+        a.href = s.run;
+        a.textContent = "See the check";
+        tested.append(a);
+      }
+      tested.hidden = false;
+    })
+    .catch(() => {});
+}

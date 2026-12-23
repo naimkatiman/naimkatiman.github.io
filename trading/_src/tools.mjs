@@ -19,6 +19,8 @@ export const TOOLS = [
     repo: "mini-bloomberg",
     cmd: "npx github:naimkatiman/mini-bloomberg",
     cmdNote: "Needs git and Node.js 20 or newer. It builds once, then opens in your browser.",
+    // How the daily check knows the start command works: a page that answers, or what it prints.
+    smoke: { serves: 5173, timeout: 900 },
     open: { href: "demo/", label: "Try the demo in your browser", short: "Try the demo" },
     media: {
       video: "tour.mp4",
@@ -81,6 +83,8 @@ export const TOOLS = [
     repo: "mini-hedge-fund",
     cmd: "git clone https://github.com/naimkatiman/mini-hedge-fund\ncd mini-hedge-fund\npython3 fund.py",
     cmdNote: "Needs git and Python 3.10 or newer. On Windows type py instead of python3. No internet? Add --demo.",
+    // How the daily check knows the start command works: a page that answers, or what it prints.
+    smoke: { serves: 8765, timeout: 300 },
     open: { href: "demo/", label: "Try the demo in your browser", short: "Try the demo" },
     media: {
       img: "dashboard.webp",
@@ -139,6 +143,8 @@ export const TOOLS = [
     repo: "tradingrail",
     cmd: "npx -y github:naimkatiman/tradingrail audit --demo XAUUSD --format text",
     cmdNote: "Needs git and Node.js 22 or newer. Zero dependencies, no account, places no orders.",
+    // How the daily check knows the start command works: a page that answers, or what it prints.
+    smoke: { expect: ["Verdict", "Net after costs  +44.75 R"], timeout: 300 },
     open: { href: "https://tradingrail.com/", label: "Open TradingRail" },
     media: {
       video: "demo.mp4",
@@ -201,6 +207,8 @@ export const TOOLS = [
     repo: "holygrail",
     cmd: "git clone https://github.com/naimkatiman/holygrail\ncd holygrail\nnpm start",
     cmdNote: "Needs git and Node.js 22.13 or newer, no package installs. Opens on http://127.0.0.1:4173.",
+    // How the daily check knows the start command works: a page that answers, or what it prints.
+    smoke: { serves: 4173, timeout: 300 },
     open: {
       href: "https://naimkatiman.github.io/holygrail/",
       label: "Open Holy Grail in your browser",
@@ -269,6 +277,8 @@ export const TOOLS = [
     repo: "tradeclaw",
     cmd: "git clone --depth 1 https://github.com/naimkatiman/tradeclaw\nnode tradeclaw/packages/signal-audit/bin/audit.mjs --demo",
     cmdNote: "Needs Node.js 18.17 or newer, no installs. Swap --demo for your channel's result.json export.",
+    // How the daily check knows the start command works: a page that answers, or what it prints.
+    smoke: { expect: ["As posted", "Red flags"], timeout: 600 },
     open: {
       href: "https://tradeclaw.win/track-record",
       label: "See TradeClaw's own track record",
