@@ -1,0 +1,11 @@
+# made by 100x verify mutate
+# command: node verify/every.mjs sum
+# defect: trading/_src/app/core/replay.js:4 number: 0 becomes 1
+# exit: 1
+# digest: 1d98212210c3f008
+FAIL  real-number-values. a planted defect made the check fail at trading/_src/app/core/replay.js:4: number: 0 becomes 1 (exit 1)
+FAIL  the real number is $100 less every line, for every setting there is  1309499 settings
+FAIL  it starts with nothing taken and no call checked, and the example leaves $38
+PASS  money is written with its sign in front, and zero has none
+PASS  the faders end where the case says
+FAIL  on time wins $100, and only the last two entries are stopped out

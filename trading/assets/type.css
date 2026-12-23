@@ -1,0 +1,8 @@
+/* Barlow by Jeremy Tribby, SIL Open Font License, see fonts/OFL.txt. The colours are shared by the landing page and the tool pages. */
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fonts/barlow-500.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:500;font-display:swap;src:url(fonts/barlow-semi-condensed-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-semi-condensed-600.woff2) format("woff2")}
+:root{color-scheme:light;--studio:#d9dbdb;--studio2:#c3c6c7;--sheet:#eceded;--ink:#17191b;--soft:#4e5457;--line:#17191b26;--red:#c22c10;--solid:#17191b;--onsolid:#f1f0ea;--glass:#0b0c0e;--digit:#f1f0ea;--dim:#a3a8aa}
+:root[data-studio=dark]{color-scheme:dark;--studio:#1b1d1f;--studio2:#0e0f10;--sheet:#222528;--ink:#eeede8;--soft:#a7acae;--line:#eeede826;--red:#ff6a48;--solid:#eeede8;--onsolid:#17191b}

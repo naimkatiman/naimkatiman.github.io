@@ -1,0 +1,93 @@
+$ node verify/every.mjs days
+mutate market-day
+files trading/_src/app/core/market.js
+planted 40 of 341 possible edits (sampled, seed 1, at most 40).
+killed    6. The check failed on a planted defect.
+survived  34. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     6 of 40 caught of the defects that ran, 15%.
+
+survivors. Each is a defect the check did not notice.
+  trading/_src/app/core/market.js:4  word: "Ether" becomes "Gold"
+  trading/_src/app/core/market.js:4  word: "Bitcoin" becomes "Gold"
+  trading/_src/app/core/market.js:4  word: "Bitcoin" becomes "XAU"
+  trading/_src/app/core/market.js:4  word: "XAU" becomes "Gold"
+  trading/_src/app/core/market.js:5  word: "OIL" becomes "Gold"
+  trading/_src/app/core/market.js:5  word: "goods" becomes "ETH"
+  trading/_src/app/core/market.js:5  word: "goods" becomes "coins"
+  trading/_src/app/core/market.js:5  word: "goods" becomes "Bitcoin"
+  trading/_src/app/core/market.js:5  word: "Tech" becomes "ETH"
+  trading/_src/app/core/market.js:5  word: "shares" becomes "Gold"
+  trading/_src/app/core/market.js:5  word: "Chips" becomes "coins"
+  trading/_src/app/core/market.js:5  word: "CHIP" becomes "Gold"
+  trading/_src/app/core/market.js:5  number: 1.8 becomes 2.8
+  trading/_src/app/core/market.js:6  word: "Banks" becomes "Ether"
+  trading/_src/app/core/market.js:6  word: "Banks" becomes "ETH"
+  trading/_src/app/core/market.js:6  word: "shares" becomes "ETH"
+  trading/_src/app/core/market.js:6  word: "shares" becomes "coins"
+  trading/_src/app/core/market.js:6  number: 1.0 becomes 2
+  trading/_src/app/core/market.js:6  word: "HLTH" becomes "coins"
+  trading/_src/app/core/market.js:6  word: "shares" becomes "BTC"
+  trading/_src/app/core/market.js:6  number: 0.8 becomes 1.8
+  trading/_src/app/core/market.js:6  word: "shares" becomes "coins"
+  trading/_src/app/core/market.js:6  word: "Property" becomes "ETH"
+  trading/_src/app/core/market.js:7  word: "Euro" becomes "ETH"
+  trading/_src/app/core/market.js:7  word: "EUR" becomes "Gold"
+  trading/_src/app/core/market.js:7  word: "money" becomes "Gold"
+  trading/_src/app/core/market.js:7  word: "Yen" becomes "Ether"
+  trading/_src/app/core/market.js:7  word: "money" becomes "coins"
+  trading/_src/app/core/market.js:7  word: "money" becomes "BTC"
+  trading/_src/app/core/market.js:7  word: "Ringgit" becomes "Bitcoin"
+  trading/_src/app/core/market.js:7  word: "MYR" becomes "coins"
+  trading/_src/app/core/market.js:7  word: "MYR" becomes "BTC"
+  trading/_src/app/core/market.js:7  word: "money" becomes "coins"
+  trading/_src/app/core/market.js:17  number: 15 becomes 16
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  trading/_src/app/core/market.js:4  word: "Ether" becomes "Gold"
+  survived  trading/_src/app/core/market.js:4  word: "Bitcoin" becomes "Gold"
+  survived  trading/_src/app/core/market.js:4  word: "Bitcoin" becomes "XAU"
+  survived  trading/_src/app/core/market.js:4  word: "XAU" becomes "Gold"
+  survived  trading/_src/app/core/market.js:5  word: "OIL" becomes "Gold"
+  survived  trading/_src/app/core/market.js:5  word: "goods" becomes "ETH"
+  survived  trading/_src/app/core/market.js:5  word: "goods" becomes "coins"
+  survived  trading/_src/app/core/market.js:5  word: "goods" becomes "Bitcoin"
+  survived  trading/_src/app/core/market.js:5  word: "Tech" becomes "ETH"
+  survived  trading/_src/app/core/market.js:5  word: "shares" becomes "Gold"
+  survived  trading/_src/app/core/market.js:5  word: "Chips" becomes "coins"
+  survived  trading/_src/app/core/market.js:5  word: "CHIP" becomes "Gold"
+  survived  trading/_src/app/core/market.js:5  number: 1.8 becomes 2.8
+  survived  trading/_src/app/core/market.js:6  word: "Banks" becomes "Ether"
+  survived  trading/_src/app/core/market.js:6  word: "Banks" becomes "ETH"
+  survived  trading/_src/app/core/market.js:6  word: "shares" becomes "ETH"
+  survived  trading/_src/app/core/market.js:6  word: "shares" becomes "coins"
+  survived  trading/_src/app/core/market.js:6  number: 1.0 becomes 2
+  survived  trading/_src/app/core/market.js:6  word: "HLTH" becomes "coins"
+  survived  trading/_src/app/core/market.js:6  word: "shares" becomes "BTC"
+  survived  trading/_src/app/core/market.js:6  number: 0.8 becomes 1.8
+  survived  trading/_src/app/core/market.js:6  word: "shares" becomes "coins"
+  survived  trading/_src/app/core/market.js:6  word: "Property" becomes "ETH"
+  survived  trading/_src/app/core/market.js:7  word: "Euro" becomes "ETH"
+  survived  trading/_src/app/core/market.js:7  word: "EUR" becomes "Gold"
+  survived  trading/_src/app/core/market.js:7  word: "money" becomes "Gold"
+  survived  trading/_src/app/core/market.js:7  word: "Yen" becomes "Ether"
+  survived  trading/_src/app/core/market.js:7  word: "money" becomes "coins"
+  survived  trading/_src/app/core/market.js:7  word: "money" becomes "BTC"
+  survived  trading/_src/app/core/market.js:7  word: "Ringgit" becomes "Bitcoin"
+  survived  trading/_src/app/core/market.js:7  word: "MYR" becomes "coins"
+  survived  trading/_src/app/core/market.js:7  word: "MYR" becomes "BTC"
+  survived  trading/_src/app/core/market.js:7  word: "money" becomes "coins"
+  killed    trading/_src/app/core/market.js:12  number: 10 becomes 11. exit 1
+  killed    trading/_src/app/core/market.js:17  number: 0 becomes 1. exit 1
+  survived  trading/_src/app/core/market.js:17  number: 15 becomes 16
+  killed    trading/_src/app/core/market.js:17  number: 0 becomes 1. exit 1
+  killed    trading/_src/app/core/market.js:17  arithmetic: / becomes *. exit 1
+  killed    trading/_src/app/core/market.js:18  arithmetic: + becomes -. exit 1
+  killed    trading/_src/app/core/market.js:18  number: 2 becomes 3. exit 1

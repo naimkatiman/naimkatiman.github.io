@@ -1,0 +1,9 @@
+# made by 100x verify mutate
+# command: node verify/every.mjs days
+# defect: trading/_src/app/core/market.js:12 number: 10 becomes 11
+# exit: 1
+# digest: 8e60c87e09368278
+FAIL  market-day. a planted defect made the check fail at trading/_src/app/core/market.js:12: number: 10 becomes 11 (exit 1)
+PASS  5000 days: every move is a tenth of a percent between -4 and 4
+PASS  no day is favoured: the mean over 5000 days is within 0.05%  -0.000%
+FAIL  a pushed post stops at the ends

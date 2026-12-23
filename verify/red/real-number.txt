@@ -1,0 +1,42 @@
+# made by 100x verify mutate
+# command: node verify/statement.mjs
+# defect: trading/_src/app/core/statement.js:11 number: 0 becomes 1
+# exit: 1
+# digest: dc7ab7d69e3edf41
+FAIL  real-number. a planted defect made the check fail at trading/_src/app/core/statement.js:11: number: 0 becomes 1 (exit 1)
+Model the statement: three costs, the entry step and four of the twelve calls. 2160 states, 79920 transitions, deepest path 8.
+Exhaustive. Every reachable state was visited, so a pass is a proof for this model and these bounds.
+  assumes each cost and the entry step are tried at eight values; every whole value of all four is covered by verify/every.mjs
+  assumes four calls stand for twelve: an honest win, an edited win, a late win and a loss; all 4096 sets are covered by verify/every.mjs
+  assumes one hand at a time, in one tab, and every step that stays possible is eventually taken
+pass  inv:the-sum. 2160 states checked, exhaustive
+pass  inv:the-lines-add-up. 2160 states checked, exhaustive
+pass  inv:in-range. 2160 states checked, exhaustive
+pass  inv:wins-only-fall. 2160 states checked, exhaustive
+pass  guard:set spread. 17280 enabled and refused cases agree with the implementation, exhaustive
+FAIL  post:set spread. spread must be the nearest whole dollar in range (and 4319 more). Steps: set spread(-7).
+pass  pinned:set spread. spread pinned on 2000 of 17280 transitions. Each was asked against up to 8 other values, a sample and not a proof
+pass  values:set spread. tried [-7,0,0.5,1,39.6,40,41,"x"]. They are not all numbers, so zero, a negative and a fraction are not asked for
+pass  guard:set slippage. 17280 enabled and refused cases agree with the implementation, exhaustive
+FAIL  post:set slippage. slippage must be the nearest whole dollar in range (and 4319 more). Steps: set slippage(-7).
+pass  pinned:set slippage. slippage pinned on 2000 of 17280 transitions. Each was asked against up to 8 other values, a sample and not a proof
+pass  values:set slippage. tried [-7,0,0.5,1,39.6,40,41,"x"]. They are not all numbers, so zero, a negative and a fraction are not asked for
+pass  guard:set fees. 17280 enabled and refused cases agree with the implementation, exhaustive
+FAIL  post:set fees. fees must be the nearest whole dollar in range (and 4319 more). Steps: set fees(-7).
+pass  pinned:set fees. fees pinned on 2000 of 17280 transitions. Each was asked against up to 8 other values, a sample and not a proof
+pass  values:set fees. tried [-7,0,0.5,1,39.6,40,41,"x"]. They are not all numbers, so zero, a negative and a fraction are not asked for
+pass  guard:set the entry step. 17280 enabled and refused cases agree with the implementation, exhaustive
+pass  post:set the entry step. 17280 transitions checked, exhaustive
+pass  pinned:set the entry step. late pinned on 2000 of 17280 transitions. Each was asked against up to 10 other values, a sample and not a proof
+pass  values:set the entry step. tried [-3,0,0.5,6,16.6,18,19,"x"]. They are not all numbers, so zero, a negative and a fraction are not asked for
+pass  guard:check a call. 19440 enabled and refused cases agree with the implementation, every refusal the state back as it was, exhaustive
+pass  post:check a call. 8640 transitions checked, exhaustive
+pass  pinned:check a call. checked pinned on 2000 of 8640 transitions. Each was asked against up to 8 other values, a sample and not a proof, and the model holds more values of checked than the 8 it was asked with
+pass  values:check a call. tried [0,2,3,7,11.5,12,13,-1,-2]
+pass  guard:reset. 2160 enabled and refused cases agree with the implementation, exhaustive
+FAIL  post:reset. reset must clear the three costs (and 2159 more). Steps: reset.
+pass  pinned:reset. every transition was already rejected by a postcondition or an invariant, so no field was asked about
+pass  pure. no apply changed its input
+pass  deadlock. every state has a step or is a stopping point, exhaustive
+pass  coverage. every step was possible somewhere, 6 of 6
+pass  live:a-hundred-is-in-reach. holds from 2160 states under strong fairness, exhaustive

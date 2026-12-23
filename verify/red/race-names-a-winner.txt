@@ -1,0 +1,10 @@
+# made by 100x verify mutate
+# command: node verify/every.mjs race
+# defect: trading/_src/app/core/race.js:36 arithmetic: - becomes +
+# exit: 1
+# digest: 20fdf2fc219834da
+FAIL  race-names-a-winner. a planted defect made the check fail at trading/_src/app/core/race.js:36: arithmetic: - becomes + (exit 1)
+FAIL  one cent decides, on either side, and nothing else does
+FAIL  a level race is passed over: seeds 5006, 5064 and 10836 end level, and the next seed is taken
+FAIL  2000 races: the one named ahead has more cents, by the gap shown  0 level to the cent, smallest other gap $9.00
+PASS  2000 races: both sides match a plain ledger with 0.1% taken at every buy and sell
