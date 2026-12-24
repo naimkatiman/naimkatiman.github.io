@@ -1,11 +1,11 @@
 {
   "days": 0.0,
-  "fund_return_pct": 0.0,
-  "benchmark_return_pct": -0.31,
-  "gap_points": 0.31,
-  "equity": 10000.0,
-  "trades": 0,
-  "updated": "2026-12-22T20:27:33Z",
+  "fund_return_pct": -0.06,
+  "benchmark_return_pct": -0.38,
+  "gap_points": 0.32,
+  "equity": 9993.87,
+  "trades": 2,
+  "updated": "2026-12-24T05:31:54Z",
   "mode": "demo",
-  "long_replay_verdict": "No strategy beat buy-and-hold in most periods tested (best: Mean Reversion, 1 of 4). A good short replay can be luck."
+  "long_replay_verdict": "Neither strategy beat buy-and-hold in any period tested, up to 1.5 years. That is a common, honest result: simple rules rarely beat holding after fees."
 }

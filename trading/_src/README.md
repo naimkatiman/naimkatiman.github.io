@@ -62,5 +62,5 @@ The island that was here before is in the tag `trading-v21`.
 The trading pages (`trading/`) and their checks (`verify/`) are [MIT licensed](../LICENSE). These parts keep the terms of their own authors:
 
 - The Barlow typeface in `assets/fonts/`: SIL Open Font License 1.1, in `assets/fonts/OFL.txt`.
-- three.js, inside `app/app.js` and the Mini Hedge Fund demo: MIT, by the three.js authors.
-- The two copies of tools in `mini-bloomberg/demo/` and `mini-hedge-fund/demo/`: the licence of their own repositories, both MIT. The Inter and JetBrains Mono typefaces inside them are under the SIL Open Font License 1.1.
+- three.js, inside `app/app.js` and the Mini Bloomberg demo: MIT, by the three.js authors.
+- The two copies of tools in `mini-bloomberg/demo/` and `mini-hedge-fund/demo/`: the licence of their own repositories, both MIT. The typefaces inside them (Inter, JetBrains Mono and Barlow) are under the SIL Open Font License 1.1.

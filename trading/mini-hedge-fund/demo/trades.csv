@@ -1,1 +1,3 @@
 ﻿id,time,strategy,symbol,side,qty,price,notional,fee,realized_pnl,reason
+1,2026-12-24T05:20:42Z,breakout1d,ETH,buy,0.55898001,1496.122359,836.3,2.1744,,joined a move that started on 2026-12-19
+2,2026-12-24T05:20:42Z,trend1d,SOL,buy,9.99748002,58.471493,584.57,1.5199,,joined a move that started on 2026-12-15
