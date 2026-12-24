@@ -9,7 +9,7 @@ import { makeProbe } from "./probe.js";
 import { sound } from "./sound.js";
 import { START, EXAMPLE, setCost, setLate, setChecked, statement, usd } from "./core/statement.js";
 import { MINUTES } from "./core/replay.js";
-import { readout } from "./modules/readout.js";
+import { readout, left } from "./modules/readout.js";
 import { look } from "./modules/look.js";
 import { raceModule } from "./modules/race.js";
 import { cost } from "./modules/cost.js";
@@ -85,7 +85,7 @@ async function start() {
     if (next === state) return;
     state = next;
     for (const m of modules) m.set();
-    if (still()) for (const i of [0, 3, 4]) modules[i].settle(); // the readout and the two modules that change it
+    if (still()) for (const i of [0, 1, 2]) modules[i].settle(); // the readout and the two modules that change it
     page.show(state);
     try {
       if (!intro && (only < 0 || used.size)) sessionStorage.setItem(KEEP, JSON.stringify(state));
@@ -98,6 +98,7 @@ async function start() {
     sound,
     still,
     go: (i) => focus(i),
+    refit: () => refit(),
     theme: (n) => dress(n),
     change: (f) => change(f),
     held: (on) => {
@@ -165,13 +166,14 @@ async function start() {
     run: () => runAgain(),
     controls: page.controls,
     openStatement: () => page.statement(true),
+    telling: () => !!intro || state === START, // before the opening and during a run the settings are not the visitor's
   };
   let intro = null,
     asleep = false,
     roaming = false;
   const modules = [];
-  modules.push(readout(ctx), look(ctx), raceModule(ctx), cost(ctx), replay(ctx), audit(ctx));
-  const [money, posts] = modules,
+  modules.push(readout(ctx), cost(ctx), replay(ctx), look(ctx), raceModule(ctx), audit(ctx)); // in the order of tools.mjs
+  const [money, , , posts] = modules,
     only = modules.findIndex((m, i) => i && m.id === new URLSearchParams(location.search).get("only"));
   const bench = new THREE.Group();
   scene.add(bench);
@@ -180,7 +182,6 @@ async function start() {
   mark("modules");
   // ---- the chassis is cut to fit: three by two on a wide window, two by three on a tall one, one column on a phone
   let cols = 0,
-    seq = [1, 2, 3, 4, 5], // the tools in the order they stand in
     chassis = null,
     at = -1;
   const lamp = { to: 0, spot: new THREE.Vector4(0, 0, 99, 99) };
@@ -195,22 +196,17 @@ async function start() {
     lone = 0;
     const rows = 6 / n;
     const fresh = studio.cover(n === 1);
-    // on a tall or a low window the costs sit right beside the readout they change
-    const slot = n === 1 || low ? [0, 3, 4, 1, 2, 5] : n === 2 ? [0, 1, 3, 2, 4, 5] : [0, 1, 2, 3, 4, 5];
     modules.forEach((m, i) => {
-      const s = slot[i],
-        x = ((s % n) - (n - 1) / 2) * MW,
-        z = (Math.floor(s / n) - (rows - 1) / 2) * MD;
+      const x = ((i % n) - (n - 1) / 2) * MW,
+        z = (Math.floor(i / n) - (rows - 1) / 2) * MD;
       m.root.position.set(x, 0, z);
       boxes[i] = new THREE.Box3(
         new THREE.Vector3(x - MW / 2, 0, z - MD / 2),
         new THREE.Vector3(x + MW / 2, 0.5, z + MD / 2),
       );
     });
-    seq = [1, 2, 3, 4, 5].sort((a, b) => slot[a] - slot[b]);
-    page.order(seq);
     cut(n * MW + 0.62, rows * MD + 0.62);
-    boxes.pair = boxes[0].clone().union(boxes[3]);
+    boxes.pair = boxes[0].clone().union(boxes[1]);
     boxes.pair.min.x -= 0.3;
     boxes.pair.max.x += 0.3;
     boxes.pair.max.y = 0.9;
@@ -278,7 +274,7 @@ async function start() {
   const SIDE = () => (cols === 3 ? [-0.07, 0.6] : [-0.05, 0.4]),
     NEAR = () => (cols === 3 ? [-0.06, 0.52] : [0, 0.4]);
   const HOME = () => (cols === 1 || low ? boxes.pair : boxes.all); // a phone starts close enough to read
-  const SHOWN = (i) => (i === 3 && cols < 3 ? boxes.pair : boxes[i]); // on a tall window the costs come with the number they change
+  const SHOWN = (i) => (i === 1 && cols < 3 ? boxes.pair : boxes[i]); // on a tall window the costs come with the number they change
   function light(now) {
     const { spot, dim } = shared,
       b = at > 0 ? SHOWN(at) : null;
@@ -308,18 +304,39 @@ async function start() {
     spot.value.lerp(lamp.spot, e);
     return true;
   }
-  let framed = 0; // the height the view of a tool was last framed for
+  let framed = 0, // the height the view of a tool was last framed for
+    pose = null, // and where the camera stood for it
+    there = false, // it has arrived there since
+    stale = false; // the caption changed while a hand or a run was busy
+  const stand = (p) => {
+    pose = p;
+    view.reach(p.target);
+    return p;
+  };
   function focus(i, seconds) {
     if (root.classList.contains("flat")) return;
     at = i;
     framed = H;
+    there = stale = false;
     endIntro(true);
-    const s = page.safe(i >= 0, cols),
+    const s = page.safe(i >= 0, cols, i),
       p = i < 0 ? view.frame(HOME(), ...SIDE(), s) : view.frame(SHOWN(i), ...NEAR(), s);
     if (i < 0) view.home(p, HOME() === boxes.pair ? view.frame(boxes.all, ...SIDE(), s).dist : p.dist);
-    view.go(p, seconds);
+    view.go(stand(p), seconds);
     light();
     page.at(i);
+  }
+  // The caption of the tool in view got higher or lower. The module moves into the free room, still seen from the side
+  // the visitor chose. A hand or a run comes first, and a view that was moved or zoomed stays.
+  function refit() {
+    stale = at > 0 && !page.snug(at);
+    if (!stale || intro || hands.holding || root.classList.contains("turning")) return;
+    stale = false;
+    const s = page.safe(true, cols, at),
+      v = view.now(),
+      [turn, tilt] = there ? [v.turn, v.tilt] : NEAR();
+    if (there && (Math.abs(v.dist / pose.dist - 1) > 0.05 || v.target.distanceTo(pose.target) > 0.5)) return;
+    view.go(stand(view.frame(SHOWN(at), turn, tilt, s)));
   }
   function size() {
     if (root.classList.contains("flat")) return;
@@ -349,7 +366,7 @@ async function start() {
     if (at < 0) {
       if (!(same && roaming)) view.put(p);
     } else if (!bar) {
-      view.put(view.frame(SHOWN(at), ...NEAR(), page.safe(true, cols)));
+      view.put(stand(view.frame(SHOWN(at), ...NEAR(), page.safe(true, cols, at))));
       framed = H;
     }
     if (fresh && root.classList.contains("ready")) studio.fill(small ? 32 : 48);
@@ -392,7 +409,7 @@ async function start() {
     if (scrollY > innerHeight * 0.5) return;
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
       const d = e.key === "ArrowRight" ? 1 : -1;
-      focus(at < 0 ? seq[d > 0 ? 0 : 4] : seq[(seq.indexOf(at) + d + 5) % 5]);
+      focus(at < 0 ? (d > 0 ? 1 : 5) : ((at - 1 + d + 5) % 5) + 1);
       e.preventDefault();
       return;
     }
@@ -435,12 +452,13 @@ async function start() {
           end,
           () => {
             money.take(null);
-            page.tell(took.length ? `${usd(t.real)} is left.` : "Nothing is taken. All $100 is left.");
+            page.tell(took.length ? left(t.real) + "." : "Nothing is taken. All $100 is left.");
           },
         ],
         [end + 1.5, () => endIntro()],
       ],
     };
+    for (const m of modules) m.set(); // the example key waits until the run is over
     wake();
   }
   function openScene() {
@@ -523,6 +541,7 @@ async function start() {
       real = Math.min(0.3, raw);
     last = ms; // the opening and the camera keep to the clock, also when frames are few
     if (asleep || document.hidden || scrollY > H) return;
+    if (stale) refit();
     if (!awake && studio.settled) {
       slow = 0;
       warm = 5;
@@ -551,6 +570,19 @@ async function start() {
     renderer.render(scene, view.cam);
     awake = moving || flying || glide || glow || hands.holding;
     if (only < 0) {
+      if (at > 0 && !intro && !view.gliding) {
+        // the visitor moved on from the tool: its caption goes, and the way back to the whole view comes
+        // where the free room is off the middle of the window, the camera aims beside the module to show it whole
+        const { min, max } = SHOWN(at).clone().expandByPoint(pose.target),
+          t = view.now().target,
+          out = t.x < min.x - 0.5 || t.x > max.x + 0.5 || t.z < min.z - 0.5 || t.z > max.z + 0.5;
+        if (!out) there = true;
+        else if (there) {
+          at = -1;
+          light();
+          page.at(-1);
+        }
+      }
       const p = view.now(),
         h = view.homeView,
         off =

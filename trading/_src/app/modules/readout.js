@@ -4,6 +4,9 @@ import { kit } from "./kit.js";
 import { block, glass, digits, words, RED, DIGIT, DIM, MW, MD } from "../parts.js";
 import { statement, usd } from "../core/statement.js";
 
+// what the big number means, in words
+export const left = (real) =>
+  real > 0 ? `${usd(real)} is left` : real ? `The win loses ${usd(-real)}` : "Nothing is left";
 const W = 7.1,
   D = 4.74,
   LEAN = 0.23;
@@ -95,11 +98,12 @@ export function readout(ctx) {
     },
     ran() {
       k.caps[0].set("Run again");
-      ui.say(`${usd(statement(ctx.S()).real)} is left of the posted $100`);
+      ui.run.textContent = "Run again";
     },
     set() {
       const t = statement(ctx.S());
       for (const p of parts) shown[p].to = t[p];
+      ui.say(left(t.real));
     },
     tick(dt) {
       const busy = k.tick(dt);

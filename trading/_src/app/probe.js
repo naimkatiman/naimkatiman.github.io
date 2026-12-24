@@ -4,7 +4,7 @@ import { statement } from "./core/statement.js";
 
 export function makeProbe(lab) {
   const { studio, renderer, scene, view, hands, focus, modules, change, wake, boxes, page, canvas } = lab,
-    [, posts] = modules,
+    posts = modules[3],
     root = document.documentElement;
   const onScreen = (v) => {
     const p = v.project(view.cam),

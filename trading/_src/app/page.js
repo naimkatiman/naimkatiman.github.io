@@ -5,15 +5,17 @@ import { MINUTES } from "./core/replay.js";
 
 const $ = (q, el = document) => el.querySelector(q),
   $$ = (q, el = document) => [...el.querySelectorAll(q)];
-export function makePage({ sound, still, go, theme, held }) {
+export function makePage({ sound, still, go, refit, theme, held }) {
   const root = document.documentElement,
     caps = $$(".cap"),
     dock = $$(".dock [data-go]"),
     paper = $(".paper"),
     hint = $(".hint"),
     title = $(".title"),
-    wide = matchMedia("(min-width: 900px)");
+    wide = matchMedia("(min-width: 900px)"),
+    broad = matchMedia("(min-width: 900px) and (min-height: 561px) and (min-aspect-ratio: 5/3)"); // most laptops: the heading moves into the bar
   let at = -1,
+    fitted = 0, // the height of the caption the view was framed for
     opener = null;
   const booth = makeBooth({ still: matchMedia("(prefers-reduced-motion: reduce)"), changed: (on) => held(on) });
 
@@ -42,6 +44,9 @@ export function makePage({ sound, still, go, theme, held }) {
       go(at);
     });
   }); // the module moves up to make room
+  // a caption that grows, for a keyboard or a start command, never covers the number it changes
+  const grown = new ResizeObserver(() => refit());
+  caps.forEach((c) => grown.observe(c));
   $$("[data-show]").forEach((b) =>
     b.addEventListener("click", (e) => {
       scrollTo({ top: 0, behavior: still() ? "auto" : "smooth" });
@@ -94,10 +99,10 @@ export function makePage({ sound, still, go, theme, held }) {
       t.costs <= 0 && t.late <= 0
         ? [5, "Nothing was taken here. Check whether a real channel is this clean"]
         : t.costs === t.late
-          ? [3, "Costs and being late took the same. Check your own signals after costs"]
+          ? [1, "Costs and being late took the same. Check your own signals after costs"]
           : t.costs > t.late
-            ? [3, "Costs took the most. Check your own signals after costs"]
-            : [4, "Being late took the most. Replay your own calls at the price you got"];
+            ? [1, "Costs took the most. Check your own signals after costs"]
+            : [2, "Being late took the most. Replay your own calls at the price you got"];
     $("[data-why]", paper).textContent = why + " with " + caps[i - 1].dataset.tool + ".";
     const a = $("[data-next]", paper),
       src = $(".try", caps[i - 1]);
@@ -164,13 +169,7 @@ export function makePage({ sound, still, go, theme, held }) {
       root.classList.toggle("opening", text !== null);
       if (text === null) return;
       $(".why", hint).textContent = text;
-      hint.classList.toggle("on", at < 0);
-    },
-    // the names in the bar stand in the order of the modules
-    order(seq) {
-      const bar = $(".dock"),
-        now = $$("[data-go]", bar).map((b) => +b.dataset.go);
-      if (now.join() !== seq.join()) bar.append(...seq.map((i) => dock[i - 1]));
+      hint.classList.add("on");
     },
     studio: set,
     start() {
@@ -201,8 +200,10 @@ export function makePage({ sound, still, go, theme, held }) {
       if (i >= 0) hint.classList.remove("on");
       if (inside) (i > 0 ? caps[i - 1] : dock[was - 1])?.focus({ preventScroll: true }); // a caption that leaves hands the focus on
     },
+    // the view was framed for the caption as it stands now
+    snug: (i) => Math.abs(caps[i - 1].offsetHeight - fitted) <= 4,
     // the part of the window that is free for the instrument, in pixels
-    safe(close, cols) {
+    safe(close, cols, i) {
       const w = root.clientWidth - (paper.classList.contains("on") && root.clientWidth >= 1100 ? 420 : 0),
         h = $(".stage").clientHeight,
         m = wide.matches ? w * 0.045 : 12,
@@ -213,7 +214,9 @@ export function makePage({ sound, still, go, theme, held }) {
         return side
           ? { l: w * 0.33, r: w - m, t: bar, b: h - foot }
           : cols === 3
-            ? { l: m, r: w - m, t: title.offsetTop + title.offsetHeight + 2, b: h - foot - 34 }
+            ? broad.matches
+              ? { l: m, r: w - m, t: 54, b: h - 34 } // the front of the case runs behind the names
+              : { l: m, r: w - m, t: title.offsetTop + title.offsetHeight + 2, b: h - foot - 34 }
             : ((top) => {
                 const b = h - foot - 34,
                   tall = w < 600 ? b - top : (w - 2 * m) * 1.34,
@@ -221,9 +224,9 @@ export function makePage({ sound, still, go, theme, held }) {
                 return { l: m, r: w - m, t, b: Math.min(b, t + tall) };
               })(title.offsetTop + title.offsetHeight + 14);
       }
+      fitted = caps[i - 1].offsetHeight;
       if (cols === 3 && h < 560) return { l: w * 0.36, r: w - 16, t: bar + 6, b: h - foot - 4 };
-      const open = caps.find((c) => c.classList.contains("open")),
-        cap = open ? open.offsetHeight - 24 : Math.max(...caps.map((c) => $(".row", c).offsetHeight));
+      const cap = fitted - 2;
       return { l: m, r: w - m, t: bar + 14, b: h - foot - cap - 24 };
     },
     // the native controls of one module, and one quiet voice for screen readers

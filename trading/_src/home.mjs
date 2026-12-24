@@ -17,7 +17,7 @@ const range = (c, label, min, max, step = 1) =>
 const press = (c, label) => `<button type="button" data-c="${c}">${label}</button>`;
 const HANDS = {
   look: `<label>Market<select data-c="pick">${MARKETS.map(([n], i) => `<option value="${i}">${n}</option>`).join("")}</select></label>${range("push", "Move, percent", -LIMIT, LIMIT, 0.1)}${press("newday", "New day")}`,
-  test: press("strategy", "Run, strategy wins") + press("hold", "Run, holding wins"),
+  test: press("strategy", "Bet strategy") + press("hold", "Bet holding"),
   cost:
     range("spread", "Spread", 0, COSTS.spread) +
     range("slippage", "Slippage", 0, COSTS.slippage) +
@@ -48,7 +48,7 @@ export function home(TOOLS, esc) {
   const cap = (t) => {
     const [id, line] = MODULE[t.slug];
     return `<section class="cap" id="${id}" data-tool="${esc(t.name)}" aria-label="${esc(t.name)}" tabindex="-1" inert>
-  <div class="row"><div class="who"><h2>${esc(t.name)}</h2><p>${esc(line)}</p></div>${id === "cost" || id === "replay" ? '<p class="net">The real number <b></b></p>' : ""}<div class="acts"><a class="btn solid try" href="${link(t)}">${esc(t.open.short || t.open.label)}</a><button type="button" class="btn" data-get aria-expanded="false" aria-controls="${id}-more">Run it yourself</button><button type="button" class="btn icon" data-home aria-label="Back to the whole view">${CROSS}<span>Whole view</span></button></div></div>
+  <div class="row"><div class="who"><h2>${esc(t.name)}</h2><p>${esc(line)}</p></div>${id === "cost" || id === "replay" ? '<p class="net">The real number <b></b></p>' : ""}<div class="acts"><a class="btn solid try" href="${link(t)}">${esc(t.open.short || t.open.label)}</a><button type="button" class="btn" data-get aria-expanded="false" aria-controls="${id}-more"><span>Run it<span class="tail"> yourself</span></span></button><button type="button" class="btn icon" data-home aria-label="Back to the whole view">${CROSS}<span>Whole view</span></button></div></div>
   <div class="hands" data-for="${id}">${HANDS[id]}<output></output></div>
   <div class="more" id="${id}-more" hidden>${cmd(t)}<p class="need">${need(t)}. <a href="${t.slug}/">How it works</a> <a href="${GH}/${t.repo}">Code</a></p>${send(t)}</div>
  </section>`;
@@ -90,7 +90,7 @@ ${["barlow-500", "barlow-semi-condensed-500", "barlow-semi-condensed-600"].map((
 <main>
 <div class="stage">
  ${["light", "dark"].map((n) => `<picture class="still ${n}"><source media="(max-width: 899px)" srcset="assets/first-tall-${n}.webp"><img src="assets/first-${n}.webp" alt="" ${n === "light" ? 'fetchpriority="high"' : 'loading="lazy"'}></picture>`).join("")}
- <img class="whole" src="assets/instrument.webp" alt="The instrument: five modules, one for each tool, and a readout that says $38 is left of a posted $100" loading="lazy" width="1398" height="720">
+ <picture><source media="(max-width: 599px)" srcset="assets/instrument-tall.webp" width="780" height="1100"><img class="whole" src="assets/instrument.webp" alt="The instrument: five modules, one for each tool, and a readout that says $38 is left of a posted $100" loading="lazy" width="1398" height="720"></picture>
  <canvas id="bench" aria-hidden="true"></canvas>
  <header class="bar"><a class="mark" href="./"><span class="long">${title}</span><span class="short">Trading lab</span></a><nav aria-label="Page"><a href="#tools">All tools</a><button type="button" data-statement>Statement</button><button type="button" class="icon" data-studio-switch aria-pressed="false" aria-label="Switch to the dark studio">${icon('<circle cx="10" cy="10" r="6.5"/><path d="M10 3.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/>')}</button><button type="button" class="icon" data-sound aria-pressed="false" aria-label="Sound">${icon('<path d="M3.500 8v4h3l4 3.500v-11L6.500 8z"/><path class="on" d="M13.500 7.500c1.300 1.500 1.300 3.500 0 5M15.800 5.500c2.300 2.700 2.300 6.300 0 9"/><path class="off" d="M13.500 8l4 4M17.500 8l-4 4"/>')}</button></nav></header>
  <div class="title"><h1>The real number</h1><p>Five free tools to check what a trade is really worth.</p><div class="hands" data-for="readout">${press("run", "Run the trade")}<output></output></div></div>
@@ -106,7 +106,7 @@ ${["barlow-500", "barlow-semi-condensed-500", "barlow-semi-condensed-600"].map((
 <section class="tools" id="tools" aria-labelledby="tools-h"><h2 id="tools-h">The five tools</h2><p class="lede">Each one runs on your own machine. Free, open source, MIT licensed. No account and no API key.</p>
 <ol>${TOOLS.map(item).join("\n")}</ol></section>
 </main>
-<dialog class="booth"><div class="room"><header><button type="button" class="btn" data-leave>${icon('<path d="M12 5l-5 5 5 5"/>')}Back</button><b data-name></b><span><a class="btn icon" data-tab target="_blank" rel="noopener" aria-label="Open in its own tab">${icon('<path d="M8 4H4v12h12v-4M11 3h6v6M17 3l-8 8"/>')}</a><button type="button" class="btn solid" data-how>Run it yourself</button></span></header><div class="hall"></div></div></dialog>
+<dialog class="booth"><div class="room"><header><button type="button" class="btn" data-leave>${icon('<path d="M12 5l-5 5 5 5"/>')}Back</button><b data-name></b><span><a class="btn icon" data-tab target="_blank" rel="noopener" aria-label="Open in its own tab">${icon('<path d="M8 4H4v12h12v-4M11 3h6v6M17 3l-8 8"/>')}</a><button type="button" class="btn solid" data-how><span>Run it<span class="tail"> yourself</span></span></button></span></header><div class="hall"></div></div></dialog>
 <footer><p>Built by <a href="${GH}">Naim Katiman</a> in Kuala Lumpur.</p><p>Research and education software. The instrument runs on example prices. The tools model their results, so they are not broker fills, and nothing here is financial advice.</p></footer>
 <script src="assets/tool.js" defer></script>
 </body>

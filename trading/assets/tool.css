@@ -67,7 +67,7 @@ thead th{color:var(--soft);font-size:16px}tbody th{font-weight:600;white-space:n
 .next a.go{display:grid;grid-template-columns:200px minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center;padding:16px 0;border-block:1px solid var(--line);text-decoration:none}
 .next .go img{display:block;width:100%;height:auto}.next .go b{display:block;font-weight:500;font-size:clamp(26px,2.4vw,34px);line-height:1.15}.next .go:hover b{text-decoration:underline;text-decoration-thickness:1px}
 .next .go span span{color:var(--soft)}.next p{margin-top:20px;font-weight:500}.next p a{display:inline-flex;align-items:center;min-height:44px}
-footer{padding:32px max(4.5vw,16px) 40px;background:var(--glass);color:var(--dim);font-size:17px}footer p{max-width:70ch}footer p+p{margin-top:8px}footer a{display:inline-block;padding:4px 0}
+footer{padding:32px max(4.5vw,16px) 40px;background:var(--glass);color:var(--dim);font-size:17px}footer p{max-width:70ch}footer p+p{margin-top:8px}footer a{display:inline-block;padding:4px 0}@media(pointer:coarse){footer a{padding:10px 0;min-height:44px}}
 
 @media(min-width:1081px){.bar .tabs{order:1;margin-left:auto}.bar .right{order:2}}
 @media(max-width:1080px){.bar{flex-wrap:wrap}.bar .tabs{width:100%}.dock li{flex:1}.dock a{padding:0 6px}}

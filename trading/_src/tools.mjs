@@ -6,163 +6,6 @@ export const GH = "https://github.com/naimkatiman";
 
 export const TOOLS = [
   {
-    slug: "mini-bloomberg",
-    n: 1,
-    name: "Mini Bloomberg",
-    tag: "Market terminal",
-    step: "Look",
-    title: "Mini Bloomberg: a free 3D market terminal you run in one command",
-    description:
-      "A 3D-first market terminal: market map, yield curve, world sessions and Bursa Malaysia, driven by typed commands. Free, open source, no API keys. Start it with one npx command.",
-    headline: "See the whole market at a glance.",
-    lede: "A 3D-first market terminal you run with one command. A market map, the US yield curve, world sessions and Bursa Malaysia, all driven by typed commands. Free public data, no API keys, no account.",
-    repo: "mini-bloomberg",
-    cmd: "npx github:naimkatiman/mini-bloomberg",
-    cmdNote: "Needs git and Node.js 20 or newer. It builds once, then opens in your browser.",
-    // How the daily check knows the start command works: a page that answers, or what it prints.
-    smoke: { serves: 5173, timeout: 900 },
-    open: { href: "demo/", label: "Try the demo in your browser", short: "Try the demo" },
-    media: {
-      video: "tour.mp4",
-      poster: "city.webp",
-      w: 1120,
-      h: 708,
-      alt: "The market map turns into a 3D city and the camera flies over it, towers rising with gains and sinking with losses",
-      caption: "Type tour and the market map becomes a city you fly over. Recorded on the built-in demo data.",
-    },
-    proofTitle: "Type what you want to see",
-    proof: {
-      kind: "terminal",
-      label: "Command bar examples",
-      text: "NVDA                   chart and headlines for one stock\nshow me banks          highlight the banks on the map\ntop losers             biggest fallers today\ncompare aapl msft      two charts on one axis\nalert btc above 100k   desktop or phone alert\nmalaysia               switch to Bursa Malaysia in ringgit\nbrief                  what changed since you last looked",
-      note: "Bloomberg-style codes or plain English. No AI key needed.",
-    },
-    features: [
-      [
-        "Market map in 2D or 3D",
-        "101 large caps sized by market cap and coloured by today's move. Press 3D and towers rise with gains and sink below the glass with losses.",
-      ],
-      [
-        "Bursa Malaysia built in",
-        "The 39 biggest Bursa names in ringgit, with KLCI, USD/MYR, palm oil, Brent and gold, DOSM releases and Bank Negara rate dates.",
-      ],
-      [
-        "Since you last looked",
-        "Open it in the morning and see your biggest watchlist moves, alerts that fired and how your holdings did. Holdings stay in your browser.",
-      ],
-      [
-        "Your watchlist on your phone",
-        "Type phone to see your watchlist on any phone on your home Wi-Fi, view only, or get price alerts and a morning brief through ntfy or Telegram. Off until you turn it on.",
-      ],
-    ],
-    gallery: [
-      [
-        "bursa.webp",
-        "Bursa Malaysia market map: the biggest Bursa names sized by market cap in ringgit",
-        "Bursa Malaysia",
-      ],
-      ["curve.webp", "Ninety days of the US Treasury yield curve drawn as a surface", "US yield curve"],
-    ],
-    faq: [
-      [
-        "Is it really free?",
-        "Yes. It is MIT licensed, needs no account and no API key, and every data source it uses is free.",
-      ],
-      [
-        "What if a price source is down?",
-        "It falls back to CNBC's public quotes for symbols Yahoo misses or has only an old price for. If both fail, it shows clearly labelled demo data and never passes off an old price as live.",
-      ],
-      [
-        "Can I see my watchlist on my phone?",
-        "Yes. Type phone in the command bar and scan the code. A phone on the same home Wi-Fi gets your watchlist and alerts, and can only look, never change anything.",
-      ],
-      ["Can I trade from it?", "No. It shows markets and places no orders."],
-    ],
-    limits: [
-      "Free sources are delayed and unofficial. Don't trade off them.",
-      "No licensed real-time exchange data, no order execution, no messaging network.",
-      "An independent project, not affiliated with Bloomberg L.P.",
-    ],
-  },
-  {
-    slug: "mini-hedge-fund",
-    n: 2,
-    name: "Mini Hedge Fund",
-    tag: "Paper-trading fund",
-    step: "Test",
-    title: "Mini Hedge Fund: does a simple strategy beat buy-and-hold?",
-    description:
-      "Two simple strategies trade $10,000 of paper money on live prices of Bitcoin, Ether, Solana and a gold token, against buy-and-hold, with fees and slippage charged. Plain Python, no keys, no packages to install.",
-    headline: "Find out if a simple strategy beats buy-and-hold.",
-    lede: "Two simple strategies trade $10,000 of paper money on live prices of Bitcoin, Ether, Solana and a gold token, side by side with just buying and holding. No account, no API key, no packages to install.",
-    repo: "mini-hedge-fund",
-    cmd: "git clone https://github.com/naimkatiman/mini-hedge-fund\ncd mini-hedge-fund\npython3 fund.py",
-    cmdNote: "Needs git and Python 3.10 or newer. On Windows type py instead of python3. No internet? Add --demo.",
-    // How the daily check knows the start command works: a page that answers, or what it prints.
-    smoke: { serves: 8765, timeout: 300 },
-    open: { href: "demo/", label: "Try the demo in your browser", short: "Try the demo" },
-    media: {
-      img: "dashboard.webp",
-      w: 1440,
-      h: 900,
-      alt: "Mini Hedge Fund dashboard on made-up demo prices: the fund is 5.71 percent behind buy-and-hold, with a 3D bar for each and a line chart of the gap",
-      caption:
-        "The dashboard leads with one number: how far ahead of or behind buy-and-hold the fund is. Here it is behind, and it says so. The picture and the browser demo show an earlier version on made-up prices.",
-    },
-    proofTitle: "One short test tells you almost nothing",
-    proof: {
-      kind: "image",
-      src: "long-replay.svg",
-      w: 1200,
-      h: 630,
-      alt: "Both strategies against buy-and-hold over 6 days, 3 weeks, 3 months and 1.5 years on real Kraken prices",
-      note: "The same rules replayed over four periods on real Kraken prices, 22 Dec 2026. A green bar beat holding. Holding fell in three of the four, so a green bar can still be a loss. In rising markets the two robots have made less than holding. Run python3 fund.py --long-replay for today's table.",
-    },
-    features: [
-      [
-        "An answer in 10 seconds",
-        "A replay of about 1.5 years on real daily prices straight away, so you see a result before the live fund has made a trade.",
-      ],
-      [
-        "Does it hold up?",
-        "The same code on 15-minute, hourly and 4-hour candles too, each against buy-and-hold, with a plain verdict.",
-      ],
-      [
-        "A live forward test",
-        "The paper fund trades once a day on prices it has never seen and survives restarts. That is the real test of any backtest.",
-      ],
-      [
-        "Costs always charged",
-        "Fees and slippage on every trade. A feed outage shows as an outage, never as made-up prices.",
-      ],
-    ],
-    gallery: [],
-    faq: [
-      [
-        "Do I need to use a terminal?",
-        "No. Download the ZIP from GitHub, unzip it and double-click start.bat on Windows or start.command on a Mac.",
-      ],
-      [
-        "Is any real money involved?",
-        "No. The fund trades $10,000 of paper money and never connects to a broker or exchange account.",
-      ],
-      [
-        "Something didn't start. What now?",
-        "Run python3 fund.py --doctor. It checks Python, the folder, the port, the clock and each price source, and changes nothing.",
-      ],
-      [
-        "Can I try my own settings?",
-        "Yes. Under the replay table, Try your own settings replays a daily robot with your rules beside its usual ones and holding, and splits the replay in half to show settings fitted to one stretch of prices.",
-      ],
-    ],
-    limits: [
-      "Paper money only. It never connects to a broker or exchange account.",
-      "Results use public prices with modeled fees and slippage, not real fills.",
-      "Gold is the PAXG token, which is not the spot gold price.",
-      "Two simple strategies, not a recommendation to trade them.",
-    ],
-  },
-  {
     slug: "tradingrail",
     n: 3,
     name: "TradingRail",
@@ -326,6 +169,163 @@ export const TOOLS = [
       "The included examples use artificial price paths.",
       "A sum of R is not an account return, and not every cost is modeled.",
       "Holy Grail is the original 21-version workbench. Its command-line and agent tools continue in TradingRail.",
+    ],
+  },
+  {
+    slug: "mini-bloomberg",
+    n: 1,
+    name: "Mini Bloomberg",
+    tag: "Market terminal",
+    step: "Look",
+    title: "Mini Bloomberg: a free 3D market terminal you run in one command",
+    description:
+      "A 3D-first market terminal: market map, yield curve, world sessions and Bursa Malaysia, driven by typed commands. Free, open source, no API keys. Start it with one npx command.",
+    headline: "See the whole market at a glance.",
+    lede: "A 3D-first market terminal you run with one command. A market map, the US yield curve, world sessions and Bursa Malaysia, all driven by typed commands. Free public data, no API keys, no account.",
+    repo: "mini-bloomberg",
+    cmd: "npx github:naimkatiman/mini-bloomberg",
+    cmdNote: "Needs git and Node.js 20 or newer. It builds once, then opens in your browser.",
+    // How the daily check knows the start command works: a page that answers, or what it prints.
+    smoke: { serves: 5173, timeout: 900 },
+    open: { href: "demo/", label: "Try the demo in your browser", short: "Try the demo" },
+    media: {
+      video: "tour.mp4",
+      poster: "city.webp",
+      w: 1120,
+      h: 708,
+      alt: "The market map turns into a 3D city and the camera flies over it, towers rising with gains and sinking with losses",
+      caption: "Type tour and the market map becomes a city you fly over. Recorded on the built-in demo data.",
+    },
+    proofTitle: "Type what you want to see",
+    proof: {
+      kind: "terminal",
+      label: "Command bar examples",
+      text: "NVDA                   chart and headlines for one stock\nshow me banks          highlight the banks on the map\ntop losers             biggest fallers today\ncompare aapl msft      two charts on one axis\nalert btc above 100k   desktop or phone alert\nmalaysia               switch to Bursa Malaysia in ringgit\nbrief                  what changed since you last looked",
+      note: "Bloomberg-style codes or plain English. No AI key needed.",
+    },
+    features: [
+      [
+        "Market map in 2D or 3D",
+        "101 large caps sized by market cap and coloured by today's move. Press 3D and towers rise with gains and sink below the glass with losses.",
+      ],
+      [
+        "Bursa Malaysia built in",
+        "The 39 biggest Bursa names in ringgit, with KLCI, USD/MYR, palm oil, Brent and gold, DOSM releases and Bank Negara rate dates.",
+      ],
+      [
+        "Since you last looked",
+        "Open it in the morning and see your biggest watchlist moves, alerts that fired and how your holdings did. Holdings stay in your browser.",
+      ],
+      [
+        "Your watchlist on your phone",
+        "Type phone to see your watchlist on any phone on your home Wi-Fi, view only, or get price alerts and a morning brief through ntfy or Telegram. Off until you turn it on.",
+      ],
+    ],
+    gallery: [
+      [
+        "bursa.webp",
+        "Bursa Malaysia market map: the biggest Bursa names sized by market cap in ringgit",
+        "Bursa Malaysia",
+      ],
+      ["curve.webp", "Ninety days of the US Treasury yield curve drawn as a surface", "US yield curve"],
+    ],
+    faq: [
+      [
+        "Is it really free?",
+        "Yes. It is MIT licensed, needs no account and no API key, and every data source it uses is free.",
+      ],
+      [
+        "What if a price source is down?",
+        "It falls back to CNBC's public quotes for symbols Yahoo misses or has only an old price for. If both fail, it shows clearly labelled demo data and never passes off an old price as live.",
+      ],
+      [
+        "Can I see my watchlist on my phone?",
+        "Yes. Type phone in the command bar and scan the code. A phone on the same home Wi-Fi gets your watchlist and alerts, and can only look, never change anything.",
+      ],
+      ["Can I trade from it?", "No. It shows markets and places no orders."],
+    ],
+    limits: [
+      "Free sources are delayed and unofficial. Don't trade off them.",
+      "No licensed real-time exchange data, no order execution, no messaging network.",
+      "An independent project, not affiliated with Bloomberg L.P.",
+    ],
+  },
+  {
+    slug: "mini-hedge-fund",
+    n: 2,
+    name: "Mini Hedge Fund",
+    tag: "Paper-trading fund",
+    step: "Test",
+    title: "Mini Hedge Fund: does a simple strategy beat buy-and-hold?",
+    description:
+      "Two simple strategies trade $10,000 of paper money on live prices of Bitcoin, Ether, Solana and a gold token, against buy-and-hold, with fees and slippage charged. Plain Python, no keys, no packages to install.",
+    headline: "Find out if a simple strategy beats buy-and-hold.",
+    lede: "Two simple strategies trade $10,000 of paper money on live prices of Bitcoin, Ether, Solana and a gold token, side by side with just buying and holding. No account, no API key, no packages to install.",
+    repo: "mini-hedge-fund",
+    cmd: "git clone https://github.com/naimkatiman/mini-hedge-fund\ncd mini-hedge-fund\npython3 fund.py",
+    cmdNote: "Needs git and Python 3.10 or newer. On Windows type py instead of python3. No internet? Add --demo.",
+    // How the daily check knows the start command works: a page that answers, or what it prints.
+    smoke: { serves: 8765, timeout: 300 },
+    open: { href: "demo/", label: "Try the demo in your browser", short: "Try the demo" },
+    media: {
+      img: "dashboard.webp",
+      w: 1440,
+      h: 900,
+      alt: "Mini Hedge Fund dashboard on made-up demo prices: the fund is 5.71 percent behind buy-and-hold, with a 3D bar for each and a line chart of the gap",
+      caption:
+        "The dashboard leads with one number: how far ahead of or behind buy-and-hold the fund is. Here it is behind, and it says so. The picture and the browser demo show an earlier version on made-up prices.",
+    },
+    proofTitle: "One short test tells you almost nothing",
+    proof: {
+      kind: "image",
+      src: "long-replay.svg",
+      w: 1200,
+      h: 630,
+      alt: "Both strategies against buy-and-hold over 6 days, 3 weeks, 3 months and 1.5 years on real Kraken prices",
+      note: "The same rules replayed over four periods on real Kraken prices, 22 Dec 2026. A green bar beat holding. Holding fell in three of the four, so a green bar can still be a loss. In rising markets the two robots have made less than holding. Run python3 fund.py --long-replay for today's table.",
+    },
+    features: [
+      [
+        "An answer in 10 seconds",
+        "A replay of about 1.5 years on real daily prices straight away, so you see a result before the live fund has made a trade.",
+      ],
+      [
+        "Does it hold up?",
+        "The same code on 15-minute, hourly and 4-hour candles too, each against buy-and-hold, with a plain verdict.",
+      ],
+      [
+        "A live forward test",
+        "The paper fund trades once a day on prices it has never seen and survives restarts. That is the real test of any backtest.",
+      ],
+      [
+        "Costs always charged",
+        "Fees and slippage on every trade. A feed outage shows as an outage, never as made-up prices.",
+      ],
+    ],
+    gallery: [],
+    faq: [
+      [
+        "Do I need to use a terminal?",
+        "No. Download the ZIP from GitHub, unzip it and double-click start.bat on Windows or start.command on a Mac.",
+      ],
+      [
+        "Is any real money involved?",
+        "No. The fund trades $10,000 of paper money and never connects to a broker or exchange account.",
+      ],
+      [
+        "Something didn't start. What now?",
+        "Run python3 fund.py --doctor. It checks Python, the folder, the port, the clock and each price source, and changes nothing.",
+      ],
+      [
+        "Can I try my own settings?",
+        "Yes. Under the replay table, Try your own settings replays a daily robot with your rules beside its usual ones and holding, and splits the replay in half to show settings fitted to one stretch of prices.",
+      ],
+    ],
+    limits: [
+      "Paper money only. It never connects to a broker or exchange account.",
+      "Results use public prices with modeled fees and slippage, not real fills.",
+      "Gold is the PAXG token, which is not the spot gold price.",
+      "Two simple strategies, not a recommendation to trade them.",
     ],
   },
   {

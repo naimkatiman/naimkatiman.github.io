@@ -1,5 +1,5 @@
 // Checks the page with real input:  node trading/_src/check.mjs <address of /trading/> [part ...]
-// Parts: sums, hands, camera, start, phone, plain, tools, sizes, low, speed. Without a name all but speed run, two at a time; speed wants a quiet machine, so it runs alone.
+// Parts: sums, hands, camera, start, phone, plain, tools, sizes, low, fit, speed. Without a name all but speed run, two at a time; speed wants a quiet machine, so it runs alone.
 // Playwright comes from LAB_PLAYWRIGHT (a folder with a package.json that has it), by default ~/.100x.
 import { createRequire } from "node:module";
 import { existsSync } from "node:fs";
@@ -11,13 +11,16 @@ import { statement, START, setCost, setLate, setChecked } from "./app/core/state
 import { CALLS, POSTED_WINS, wins } from "./app/core/audit.js";
 
 const [base, ...only] = process.argv.slice(2);
-const ALL = ["sums", "hands", "camera", "start", "phone", "plain", "tools", "sizes", "low"],
+const ALL = ["sums", "hands", "camera", "start", "phone", "plain", "tools", "sizes", "low", "fit"],
   parts = only.length ? only : ALL;
 let bad = 0;
 const ok = (n, c, x = "") => {
   console.log((c ? "PASS " : "FAIL ") + n + (x === "" ? "" : "  [" + x + "]"));
   if (!c) bad++;
 };
+const told = (errs) =>
+  (errs.join().includes("ERR_CONNECTION_REFUSED") ? "the server turned a request away, use npx http-server: " : "") +
+  errs.join(" | ").slice(0, 300);
 const here = dirname(fileURLToPath(import.meta.url)),
   mine = existsSync(join(here, "node_modules", "playwright")) ? here : join(homedir(), ".100x");
 const { chromium } = createRequire(join(process.env.LAB_PLAYWRIGHT || mine, "package.json"))("playwright");
@@ -131,6 +134,11 @@ const look = async (p, i) => {
   await p.waitForFunction(() => !__lab.view.gliding);
   await p.waitForTimeout(60);
   await rest(p);
+  // Playwright scrolls the page to a button that still fades in, which a real mouse never does
+  await p.waitForFunction(() => {
+    const c = document.querySelector(".cap.on");
+    return !c || (getComputedStyle(c).opacity === "1" && !c.getAnimations().length);
+  });
 };
 const drag = async (p, a, b, steps = 8) => {
   await p.mouse.move(...a);
@@ -185,7 +193,7 @@ const PART = {
         (await p.evaluate(() => JSON.stringify(__lab.state))) === s0,
       );
     }
-    await look(p, 3);
+    await look(p, 1);
     {
       const a = await where(p, "fees");
       await drag(p, a, [a[0] + 900, a[1] - 40]);
@@ -211,8 +219,20 @@ const PART = {
         "the reset key clears the costs and nothing else",
         await p.evaluate(() => __lab.sum().costs === 0 && __lab.state.late === 6),
       );
+      const word = await p.evaluate(() => __lab.modules[1].caps[0].text);
+      await p.mouse.click(...r);
+      await p.waitForTimeout(80);
+      ok(
+        "then it offers the example, and a second press brings $38 back",
+        word === "Example" &&
+          (await real(p)) === 38 &&
+          (await p.evaluate(() => __lab.modules[1].caps[0].text)) === "Reset",
+        word + ", $" + (await real(p)),
+      );
+      await p.mouse.click(...r);
+      await p.waitForTimeout(80);
     }
-    await look(p, 4);
+    await look(p, 2);
     {
       const a = await where(p, "late");
       await drag(p, a, [a[0] - 700, a[1]]);
@@ -228,16 +248,16 @@ const PART = {
       await rest(p);
       await p.mouse.click(...(await where(p, "play")));
       await p.waitForTimeout(500);
-      ok("play runs the trade", await p.evaluate(() => __lab.modules[4].tick(0.001)));
-      await p.waitForFunction(() => __lab.modules[4].caps[0].text === "Again", null, { timeout: 8000 }).catch(() => {});
-      ok("and leaves its result lit", await p.evaluate(() => __lab.modules[4].caps[0].text === "Again"));
+      ok("play runs the trade", await p.evaluate(() => __lab.modules[2].tick(0.001)));
+      await p.waitForFunction(() => __lab.modules[2].caps[0].text === "Again", null, { timeout: 8000 }).catch(() => {});
+      ok("and leaves its result lit", await p.evaluate(() => __lab.modules[2].caps[0].text === "Again"));
     }
-    await look(p, 1);
+    await look(p, 3);
     {
-      const m0 = await p.evaluate(() => __lab.modules[1].moves.slice()),
+      const m0 = await p.evaluate(() => __lab.modules[3].moves.slice()),
         a = await where(p, "post3");
       await drag(p, [a[0], a[1] - 8], [a[0], a[1] + 82]);
-      const m1 = await p.evaluate(() => __lab.modules[1].moves.slice());
+      const m1 = await p.evaluate(() => __lab.modules[3].moves.slice());
       ok(
         "a post goes down under the hand, alone",
         m1[3] < m0[3] && m1.every((v, i) => i === 3 || v === m0[i]),
@@ -248,7 +268,7 @@ const PART = {
       await p.waitForTimeout(80);
       ok(
         "new day moves the whole market",
-        await p.evaluate((o) => __lab.modules[1].moves.filter((v, i) => v !== o[i]).length > 8, m1),
+        await p.evaluate((o) => __lab.modules[3].moves.filter((v, i) => v !== o[i]).length > 8, m1),
       );
     }
     await look(p, 5);
@@ -261,7 +281,7 @@ const PART = {
       await p.waitForFunction(() => __lab.state.checked.every(Boolean), null, { timeout: 6000 });
       ok("check all turns every call", true);
     }
-    await look(p, 2);
+    await look(p, 4);
     {
       await p.mouse.click(...(await where(p, "hold")));
       await p.waitForTimeout(700);
@@ -274,7 +294,7 @@ const PART = {
         await said(),
       );
     }
-    await look(p, 3);
+    await look(p, 1);
     ok(
       "the caption of a tool that changes it gives the real number",
       await p.evaluate(
@@ -290,7 +310,7 @@ const PART = {
     const one = await p.evaluate(() => [document.querySelector("#cost .more").hidden, __lab.info().at]);
     await p.keyboard.press("Escape");
     const two = await p.evaluate(() => __lab.info().at);
-    ok("Escape closes one thing at a time", one[0] && one[1] === 3 && two === -1, [...one, two].join(" "));
+    ok("Escape closes one thing at a time", one[0] && one[1] === 1 && two === -1, [...one, two].join(" "));
     ok(
       "the statement says what the machine says",
       await p.evaluate(() => {
@@ -309,7 +329,7 @@ const PART = {
         );
       }),
     );
-    ok("no errors in the console", !p.errs.length, p.errs.join(" | ").slice(0, 300));
+    ok("no errors in the console", !p.errs.length, told(p.errs));
   },
   // the first seconds, with a visitor who does not wait
   async start() {
@@ -322,8 +342,11 @@ const PART = {
         return p;
       };
     {
-      const p = await cold();
+      const p = await cold(),
+        name = () => p.evaluate(() => __lab.modules[1].caps[0].text),
+        first = await name();
       await p.waitForTimeout(700);
+      ok("from the first moment on the key says Reset", first === "Reset" && (await name()) === "Reset", first);
       await p.evaluate(() => document.querySelector('[data-c="reset"]').click());
       await p.waitForTimeout(3200);
       ok(
@@ -373,6 +396,21 @@ const PART = {
           (await p.evaluate(() => JSON.stringify(__lab.state))) === s0,
         c.seen,
       );
+      const said = async (late) => {
+        await p.evaluate((v) => {
+          const f = document.querySelector('[data-c="late"]');
+          f.value = v;
+          f.dispatchEvent(new Event("input"));
+        }, late);
+        await p.waitForTimeout(450);
+        return p.locator('.hands[data-for="readout"] output').textContent();
+      };
+      const w = [await said(0), await said(18)];
+      ok(
+        "the line for a screen reader follows every change, also below zero",
+        w[0] === "$81 is left" && w[1] === "The win loses $142",
+        w.join(", "),
+      );
       await p.close();
     }
     {
@@ -401,7 +439,7 @@ const PART = {
       });
       ok("a window that turns during the opening is framed again", r < 0.05, r.toFixed(3));
       await p.evaluate(() => __lab.settle());
-      ok("a race called during the opening is counted", (await p.evaluate(() => __lab.modules[2].score)) === 1);
+      ok("a race called during the opening is counted", (await p.evaluate(() => __lab.modules[4].score)) === 1);
       await p.close();
     }
     {
@@ -428,7 +466,7 @@ const PART = {
       const p = await cold();
       await p.evaluate(() => {
         __lab.settle();
-        __lab.focus(3, 0.01);
+        __lab.focus(1, 0.01);
         __lab.renderer.forceContextLoss();
       });
       await p.waitForTimeout(1200);
@@ -611,7 +649,7 @@ const PART = {
       Math.abs(f.x) <= 12.5 && Math.abs(f.z) <= 7.5,
       `${f.x.toFixed(1)}, ${f.z.toFixed(1)}`,
     );
-    await p.locator(".dock button").nth(2).click();
+    await p.locator(".dock button").nth(0).click();
     await p.waitForTimeout(1500);
     ok("the dock brings up TradingRail", (await p.locator("#cost.on").count()) === 1);
     const box = await p.locator("#cost").boundingBox(),
@@ -619,7 +657,7 @@ const PART = {
     ok("the caption covers at most 15% of the window", share <= 0.15, (share * 100).toFixed(1) + "%");
     {
       const s = [];
-      for (const [i, id] of ["look", "test", "cost", "replay", "audit"].entries()) {
+      for (const [i, id] of ["cost", "replay", "look", "test", "audit"].entries()) {
         await look(p, i + 1);
         await p.waitForTimeout(700);
         await p.locator(`#${id} [data-get]`).click();
@@ -631,7 +669,7 @@ const PART = {
         Math.max(...s) <= 0.15,
         s.map((v) => (v * 100).toFixed(1)).join(", ") + "%",
       );
-      await look(p, 3);
+      await look(p, 1);
     }
     await p.keyboard.press("ArrowRight");
     await p.waitForTimeout(1400);
@@ -665,7 +703,7 @@ const PART = {
     await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await p.locator("[data-studio-switch]").click();
     ok("the dark studio switches on", await p.evaluate(() => document.documentElement.dataset.studio === "dark"));
-    await p.locator(".dock button").nth(0).click();
+    await p.locator(".dock button").nth(2).click();
     await p.waitForTimeout(1400);
     await p.locator("#look .try").click();
     const fr = await p
@@ -686,19 +724,19 @@ const PART = {
     await p.locator('.bar a[href="#tools"]').click();
     await p.waitForTimeout(1500);
     ok("and All tools still leads to the list", (await p.evaluate(() => scrollY)) > 500);
-    ok("no errors in the console", !p.errs.length, p.errs.join(" | ").slice(0, 300));
+    ok("no errors in the console", !p.errs.length, told(p.errs));
   },
   async phone() {
     const p = await open(await browser(), PHONE),
       { T, swipe } = await fingers(p);
     ok("no sideways scroll", (await over(p)) <= 0);
     ok(
-      "the names in the bar stand in the order of the modules",
+      "the bar, the list and the modules have one order",
       await p.evaluate(() => {
-        const z = [...document.querySelectorAll(".dock [data-go]")].map(
-          (b) => __lab.modules[+b.dataset.go].root.position.z,
-        );
-        return z.every((v, i) => !i || v > z[i - 1]);
+        const bar = [...document.querySelectorAll(".dock [data-go]")],
+          z = bar.map((b) => __lab.modules[+b.dataset.go].root.position.z),
+          list = [...document.querySelectorAll(".tools .tool")].map((e) => e.dataset.tool);
+        return z.every((v, i) => !i || v > z[i - 1]) && bar.every((b, i) => b.ariaLabel === list[i]);
       }),
     );
     for (const w of [320, 360, 390]) {
@@ -742,7 +780,7 @@ const PART = {
         await p.waitForTimeout(260);
         if ((await p.evaluate(() => scrollY)) > 60) went++;
         await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-        await p.waitForTimeout(120);
+        await p.waitForTimeout(600);
       }
       ok(
         "a thumb that swipes up scrolls the page, and changes nothing",
@@ -775,7 +813,7 @@ const PART = {
     const face = await where(p, "fees");
     await p.touchscreen.tap(face[0] - 110, face[1] + 22);
     await p.waitForTimeout(1500);
-    ok("a tap on the face of a module brings it up", (await p.evaluate(() => __lab.info().at)) === 3);
+    ok("a tap on the face of a module brings it up", (await p.evaluate(() => __lab.info().at)) === 1);
     await p.evaluate(() => {
       __lab.focus(-1, 0.01);
     });
@@ -814,10 +852,10 @@ const PART = {
     await p.waitForTimeout(1500);
     ok(
       "and a tap there on a control brings its module up",
-      (await p.evaluate(() => __lab.info().at)) === 3,
+      (await p.evaluate(() => __lab.info().at)) === 1,
       "module " + (await p.evaluate(() => __lab.info().at)),
     );
-    await look(p, 3);
+    await look(p, 1);
     const f = await where(p, "fees");
     await swipe(f, [f[0] + 90, f[1]]);
     ok(
@@ -846,15 +884,16 @@ const PART = {
     await p.waitForTimeout(500);
     ok("a phone opens the statement from the bar", await p.locator(".paper.on [data-line=real]").isVisible());
     await p.locator(".paper [data-close]").tap();
-    await look(p, 3);
+    await look(p, 1);
     await p.locator("#cost [data-get]").tap();
     ok("the start command is one tap away", await p.locator("#cost .cmd").isVisible());
+    await p.locator("#cost [data-get]").tap();
     const shares = [];
     for (const [i, id] of [
-      [1, "look"],
-      [2, "test"],
-      [3, "cost"],
-      [4, "replay"],
+      [1, "cost"],
+      [2, "replay"],
+      [3, "look"],
+      [4, "test"],
       [5, "audit"],
     ]) {
       await look(p, i);
@@ -867,6 +906,46 @@ const PART = {
       Math.max(...shares) <= 0.28,
       shares.map((s) => (s * 100).toFixed(1)).join(", ") + "%",
     );
+    for (const [w, h] of [
+      [375, 667],
+      [390, 664],
+      [360, 640],
+    ]) {
+      await p.setViewportSize({ width: w, height: h });
+      await p.waitForTimeout(250);
+      await p.evaluate(() => (__lab.focus(-1, 0.01), __lab.settle()));
+      await p.waitForTimeout(150);
+      await p.touchscreen.tap(...(await where(p, "run")));
+      await p.waitForTimeout(250);
+      ok(
+        `${w} by ${h}: a tap on Run the trade runs it`,
+        (await p.locator("html.opening").count()) === 1 && !(await p.locator(".paper.on").count()),
+      );
+      await rest(p);
+    }
+    await p.evaluate(() => __lab.focus(4, 0.01));
+    await p.waitForTimeout(500);
+    await p.locator("#test .try").tap();
+    await p.waitForTimeout(700);
+    for (const w of [390, 360]) {
+      await p.setViewportSize({ width: w, height: 740 });
+      const t = await p.evaluate(() => {
+        const r = [...document.querySelectorAll(".room header .btn")].map((e) => [e, e.getBoundingClientRect()]);
+        return r.every(
+          ([e, q], i) =>
+            q.width >= 43.5 &&
+            q.right <= innerWidth &&
+            e.scrollWidth <= e.clientWidth + 1 &&
+            (!i || q.left >= r[i - 1][1].right),
+        );
+      });
+      ok(`${w} px: the bar over a demo is whole, with targets of 44 px`, t);
+    }
+    await p.locator("[data-leave]").tap();
+    await p.waitForTimeout(600);
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.waitForTimeout(250);
+    await look(p, 1);
     const small = await p.evaluate(() =>
       [...document.querySelectorAll(".bar a,.bar button,.dock button,.cap.on .btn,.cap.on .cmd button")]
         .map((e) => [e.textContent.trim() || e.ariaLabel, e.getBoundingClientRect()])
@@ -874,7 +953,7 @@ const PART = {
         .map(([t, r]) => `${t} ${r.width | 0}x${r.height | 0}`),
     );
     ok("every target is at least 44 px", !small.length, small.join(", "));
-    ok("no errors in the console", !p.errs.length, p.errs.join(" | ").slice(0, 300));
+    ok("no errors in the console", !p.errs.length, told(p.errs));
   },
   async plain() {
     const b = await browser(["--disable-gpu", "--disable-3d-apis"]),
@@ -892,6 +971,23 @@ const PART = {
       v.flat && v.cmds === 5 && v.code === 5 && v.names === 5,
       JSON.stringify(v),
     );
+    for (const [w, h] of [
+      [1366, 650],
+      [1000, 590],
+    ]) {
+      await p.setViewportSize({ width: w, height: h });
+      await p.waitForTimeout(150);
+      const u = await p.evaluate(() => {
+        const size = (q) => parseFloat(getComputedStyle(document.querySelector(q)).fontSize),
+          seen = (q) => document.querySelector(q).checkVisibility({ visibilityProperty: true });
+        return { h1: size(".title h1"), h2: size(".tools h2"), mark: seen(".mark"), line: seen(".title p") };
+      });
+      ok(
+        `and at ${w} by ${h} its heading leads, with the name of the site and the line below it`,
+        u.h1 >= 40 && u.mark && u.line,
+        JSON.stringify(u),
+      );
+    }
     const q = await open(await browser(), { ...WIDE, reducedMotion: "reduce" });
     const at = () =>
         q.evaluate(() => {
@@ -900,7 +996,7 @@ const PART = {
         }),
       gap = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
     const s0 = await at();
-    await q.locator(".dock button").nth(3).click();
+    await q.locator(".dock button").nth(1).click();
     await q.waitForTimeout(80);
     const s1 = await at();
     await q.waitForTimeout(300);
@@ -911,7 +1007,7 @@ const PART = {
       `moved ${gap(s0, s1).toFixed(1)}, then ${later.toExponential(1)}`,
     );
     // by keyboard alone: from the dock into the module's own controls
-    await q.locator(".dock button").nth(2).focus();
+    await q.locator(".dock button").nth(0).focus();
     await q.keyboard.press("Enter");
     await q.waitForTimeout(150);
     const seen = new Set();
@@ -941,7 +1037,7 @@ const PART = {
     await q.keyboard.press("Escape");
     ok(
       "Escape works from a fader and hands the focus to the dock",
-      await q.evaluate(() => __lab.info().at === -1 && document.activeElement.dataset.go === "3"),
+      await q.evaluate(() => __lab.info().at === -1 && document.activeElement.dataset.go === "1"),
     );
     {
       const s = await b.newContext({ ...WIDE, javaScriptEnabled: false }),
@@ -955,7 +1051,7 @@ const PART = {
           (await j.locator("button:visible").count()) === 0,
       );
     }
-    ok("no errors in the console", !q.errs.length, q.errs.join(" | ").slice(0, 300));
+    ok("no errors in the console", !q.errs.length, told(q.errs));
   },
   async tools() {
     const c = await (await browser()).newContext({ viewport: { width: 1440, height: 900 } }),
@@ -1053,12 +1149,77 @@ const PART = {
         r.over <= 0 && r.l >= -2 && r.r <= w + 2 && r.b <= r.dock + 2 && r.t > 30,
         `x ${r.l | 0} to ${r.r | 0}, y ${r.t | 0} to ${r.b | 0}, dock ${r.dock | 0}`,
       );
+      if (w >= 1280)
+        ok(
+          `${w} by ${h}: the instrument spans at least 72% of the window`,
+          (r.r - r.l) / w >= 0.72,
+          (((r.r - r.l) / w) * 100).toFixed(0) + "%",
+        );
+    }
+    // the button for a keyboard stands clear of the bar, in the first view and beside a tool
+    for (const i of [-1, 1]) {
+      await p.setViewportSize({ width: 1366, height: 650 });
+      await p.waitForTimeout(300);
+      await p.evaluate((i) => (__lab.focus(i, 0.01), __lab.settle()), i);
+      await p.locator("[data-sound]").focus();
+      await p.keyboard.press("Tab");
+      await p.waitForTimeout(450);
+      const r = await p.evaluate(() => {
+        const e = document.activeElement,
+          q = e.getBoundingClientRect(),
+          on = document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2);
+        return { c: e.dataset.c, top: q.top, clear: !on?.closest(".bar") };
+      });
+      ok(
+        `${i < 0 ? "in the first view" : "beside a tool"} the keyboard's Run the trade stands under the bar`,
+        r.c === "run" && r.top >= 72 && r.clear,
+        JSON.stringify(r),
+      );
+      await p.evaluate(() => (document.activeElement.blur(), __lab.focus(-1, 0.01), __lab.settle()));
+    }
+    // the first screen has room for its words: nothing in the bar lies over anything else
+    for (const [w, h] of [
+      [1920, 950],
+      [1366, 650],
+      [1240, 700],
+      [1100, 640],
+      [900, 562],
+    ]) {
+      await p.setViewportSize({ width: w, height: h });
+      await p.waitForTimeout(600);
+      const hit = await p.evaluate(() => {
+        __lab.settle();
+        const seen = [
+          ".mark",
+          ".title h1",
+          ".title p",
+          ...[1, 2, 3, 4].map((n) => `.bar nav > :nth-child(${n})`),
+          ".dock",
+          ".hint",
+        ]
+          .map((q) => [q, document.querySelector(q)])
+          .filter(([, e]) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }))
+          .map(([q, e]) => {
+            const g = document.createRange();
+            g.selectNodeContents(e);
+            return [q, q === ".dock" ? e.getBoundingClientRect() : g.getBoundingClientRect()];
+          });
+        const bad = [];
+        seen.forEach(([a, r], i) =>
+          seen.slice(i + 1).forEach(([b, s]) => {
+            if (r.left < s.right - 1 && s.left < r.right - 1 && r.top < s.bottom - 1 && s.top < r.bottom - 1)
+              bad.push(a + " on " + b);
+          }),
+        );
+        return [...bad, ...seen.filter(([, r]) => r.left < 0 || r.right > innerWidth).map(([q]) => q + " cut")];
+      });
+      ok(`${w} by ${h}: no words over each other`, !hit.length, hit.join(", "));
     }
   },
   // a tool in view keeps its place above the caption while the window gets lower, and a phone on its side can be used
   async low() {
     const p = await open(await browser(), { viewport: { width: 1280, height: 900 } });
-    await look(p, 3);
+    await look(p, 1);
     const gap = () =>
       p.evaluate(() => {
         const b = __lab.where("reset");
@@ -1074,6 +1235,48 @@ const PART = {
       (await gap()) > 60,
       (await gap()).toFixed(0) + " px",
     );
+    // a caption that grows, for the keyboard or a start command, leaves the number of its module in view
+    {
+      const k = await open(await browser()),
+        room = (id, key) =>
+          k.evaluate(
+            ([id, key]) => document.querySelector("#" + id).getBoundingClientRect().top - __lab.where(key)[1],
+            [id, key],
+          );
+      await look(k, 4);
+      await k.locator("#test [data-get]").click();
+      await k.waitForTimeout(1500);
+      const a = await room("test", "hold");
+      await look(k, 1);
+      await k.locator('[data-c="spread"]').focus();
+      await k.keyboard.press("ArrowRight");
+      await k.waitForTimeout(1500);
+      const c = await room("cost", "reset");
+      ok("a caption that grows leaves the number in view", a > 25 && c > 50, `${a.toFixed(0)} and ${c.toFixed(0)} px`);
+      // the camera keys lead away from a tool: its caption goes and the way back comes
+      await k.evaluate(() => document.activeElement.blur());
+      await k.keyboard.down("d");
+      await k.waitForTimeout(1300);
+      await k.keyboard.up("d");
+      await k.waitForTimeout(500);
+      ok(
+        "moving on from a tool puts its caption away and offers the whole view",
+        !(await k.locator(".cap.on").count()) && (await k.locator(".whole-view").isVisible()),
+      );
+      await k.close();
+    }
+    {
+      const w = await open(await browser(), { viewport: { width: 926, height: 428 }, isMobile: true, hasTouch: true });
+      await look(w, 4);
+      await w.locator("#test [data-get]").tap();
+      await w.waitForTimeout(500);
+      const o = await w.locator("#test").boundingBox(),
+        words = await w.evaluate(() =>
+          ["#test .who p", "#test .try"].filter((q) => document.querySelector(q).checkVisibility()),
+        );
+      ok("on a large phone on its side the caption is whole", o.x >= 0 && !words.length, `left ${o.x | 0}, ${words}`);
+      await w.close();
+    }
     const side = { viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
     const q = await open(await browser(), side),
       { swipe } = await fingers(q),
@@ -1081,7 +1284,206 @@ const PART = {
     await swipe(a, [a[0] + 60, a[1]]);
     const got = await q.evaluate(() => [__lab.state.spread, ...__lab.tall()].map((v) => Math.round(v)));
     ok("on a phone on its side a fader slides in the first view", got[0] > 14, "$" + got[0]);
-    ok("and the number under the costs is at least 16 px tall", got[3] >= 16, got[3] + " px");
+    ok("and the number under the costs is at least 16 px tall", got[1] >= 16, got[1] + " px");
+  },
+  // the caption of a tool stays until the visitor moves on, whatever the window and whatever is open beside it
+  async fit() {
+    const NAMES = ["", "cost", "replay", "look", "test", "audit"],
+      b = await browser(),
+      on = (p) => p.evaluate(() => document.querySelector(".cap.on")?.id),
+      tap = async (p, i) => {
+        await p
+          .locator(".dock button")
+          .nth(i - 1)
+          .click();
+        await p.waitForTimeout(1500);
+      };
+    const wide = async () => {
+      const p = await open(b, { viewport: { width: 1366, height: 400 } });
+      for (const [w, h] of [
+        [1366, 400],
+        [1920, 500],
+      ]) {
+        await p.setViewportSize({ width: w, height: h });
+        await p.waitForTimeout(300);
+        const lost = [];
+        for (let i = 1; i < 6; i++) {
+          await tap(p, i);
+          if ((await on(p)) !== NAMES[i]) lost.push(NAMES[i]);
+        }
+        ok(`${w} by ${h}: every tool keeps its caption`, !lost.length, lost.join(", "));
+      }
+      // with the statement and a start command open
+      const lost = [];
+      for (const [w, h] of [
+        [1280, 600],
+        [1366, 650],
+      ]) {
+        await p.setViewportSize({ width: w, height: h });
+        await p.waitForTimeout(300);
+        await p.evaluate(() => __lab.focus(-1, 0.01));
+        await p.locator(".bar [data-statement]").click();
+        await p.waitForTimeout(500);
+        await tap(p, 2);
+        await p.locator("#replay [data-get]").click();
+        await p.waitForTimeout(1500);
+        if ((await on(p)) !== "replay" || !(await p.locator("#replay .cmd").isVisible())) lost.push(w + " by " + h);
+        await p.keyboard.press("Escape");
+        await p.waitForTimeout(400);
+      }
+      ok("a start command stays open beside the statement", !lost.length, lost.join(", "));
+      // the keyboard's controls under an open command
+      await p.evaluate(() => __lab.focus(-1, 0.01));
+      await p.waitForTimeout(300);
+      await tap(p, 2);
+      if (!(await p.locator("#replay .cmd").isVisible())) await p.locator("#replay [data-get]").click();
+      await p.locator('[data-c="late"]').focus();
+      await p.keyboard.press("ArrowRight");
+      await p.waitForTimeout(1500);
+      ok(
+        "and with the controls for a keyboard under it",
+        (await on(p)) === "replay" && (await p.evaluate(() => document.activeElement.dataset.c)) === "late",
+      );
+      await p.close();
+    };
+    // every button of every caption holds its words
+    const words = async () => {
+      const p = await open(b, { ...PHONE, viewport: { width: 640, height: 360 } }),
+        out = [];
+      for (const [w, h] of [
+        [640, 360],
+        [667, 375],
+        [740, 360],
+        [800, 360],
+        [844, 390],
+        [320, 568],
+        [360, 640],
+        [768, 1024],
+      ]) {
+        await p.setViewportSize({ width: w, height: h });
+        await p.waitForTimeout(250);
+        for (let i = 1; i < 6; i++) {
+          await look(p, i);
+          const bad = await p.evaluate(() =>
+            [...document.querySelectorAll(".cap.on .btn")]
+              .filter((e) => e.offsetWidth && e.textContent.trim())
+              .filter((e) => {
+                const g = document.createRange(),
+                  r = e.getBoundingClientRect();
+                g.selectNodeContents(e);
+                const t = g.getBoundingClientRect();
+                return t.width && (t.left < r.left + 2 || t.right > r.right - 2);
+              })
+              .map((e) => e.textContent.trim()),
+          );
+          if (bad.length) out.push(`${w} by ${h}: ${bad}`);
+        }
+      }
+      ok("every button of a caption holds its words", !out.length, out.join("; "));
+      await p.close();
+    };
+    const small = async () => {
+      const p = await open(b, { ...PHONE, viewport: { width: 375, height: 553 } }),
+        lost = [];
+      for (let i = 1; i < 6; i++) {
+        await p
+          .locator(".dock button")
+          .nth(i - 1)
+          .tap();
+        await p.waitForTimeout(1300);
+        await p.locator(`#${NAMES[i]} [data-get]`).tap();
+        await p.waitForTimeout(1300);
+        if ((await on(p)) !== NAMES[i] || !(await p.locator(`#${NAMES[i]} .cmd`).isVisible())) lost.push(NAMES[i]);
+      }
+      ok("375 by 553: a start command stays open on a short phone", !lost.length, lost.join(", "));
+      await p.close();
+    };
+    const hand = async () => {
+      const p = await open(b);
+      await p.evaluate(() => __lab.settle());
+      await p.locator(".dock button").nth(4).click();
+      await p.waitForTimeout(180);
+      await drag(p, [700, 300], [760, 310], 4);
+      await p.waitForTimeout(700);
+      ok("a drag during the glide to a tool keeps its caption", (await on(p)) === "audit", String(await on(p)));
+      // a sideways pull on a post turns the view, up and down moves the post
+      await p.evaluate(() => (__lab.focus(-1, 0.01), __lab.settle()));
+      await p.waitForTimeout(300);
+      const at = () => p.evaluate(() => [__lab.modules[3].moves.join(), __lab.view.now().turn]),
+        s0 = await at(),
+        q = await where(p, "post3");
+      await drag(p, q, [q[0] + 300, q[1] + 5], 14);
+      await p.waitForTimeout(400);
+      const s1 = await at();
+      ok(
+        "a sideways pull on a market turns the view and changes no market",
+        s0[0] === s1[0] && Math.abs(s1[1] - s0[1]) > 0.1,
+      );
+      await p.evaluate(() => (__lab.focus(-1, 0.01), __lab.settle()));
+      await p.waitForTimeout(300);
+      const r = await where(p, "post3");
+      await drag(p, r, [r[0] + 3, r[1] - 40]);
+      const s2 = await at();
+      ok("up or down moves the market", s2[0] !== s1[0] && Math.abs(s2[1] - s0[1]) < 0.02);
+      // a number that changes never moves the view, and a run in a narrow window plays to its end
+      const jumps = [];
+      for (const w of [900, 932]) {
+        await p.setViewportSize({ width: w, height: 700 });
+        await p.waitForTimeout(300);
+        await tap(p, 2);
+        await p.evaluate(() => {
+          window.moved = 0;
+          const v = __lab.view,
+            go = v.go;
+          v.go = (...a) => (window.moved++, go(...a));
+        });
+        for (let n = 0; n <= 18; n++) {
+          await p.evaluate((n) => {
+            const f = document.querySelector('[data-c="late"]');
+            f.value = n;
+            f.dispatchEvent(new Event("input"));
+          }, n);
+          await p.waitForTimeout(30);
+        }
+        jumps.push(await p.evaluate(() => window.moved));
+      }
+      ok(
+        "a number in a caption never moves the view",
+        jumps.every((n) => !n),
+        jumps.join(", "),
+      );
+      await p.setViewportSize({ width: 900, height: 900 });
+      await p.waitForTimeout(300);
+      await tap(p, 1);
+      await p.evaluate(() => document.querySelector('[data-c="run"]').click());
+      await p.waitForTimeout(2400);
+      ok("a run beside a tool in a narrow window plays on", (await p.locator("html.opening").count()) === 1);
+      // the line of a run beside the statement
+      const cut = [];
+      for (const [w, h] of [
+        [1000, 700],
+        [768, 1024],
+        [844, 390],
+        [1366, 400],
+      ]) {
+        await p.setViewportSize({ width: w, height: h });
+        await p.waitForTimeout(200);
+        await p.evaluate(() => (__lab.focus(-1, 0.01), __lab.settle()));
+        if (!(await p.locator(".paper.on").count())) await p.locator(".bar [data-statement]").click();
+        await p.waitForTimeout(450);
+        await p.evaluate(() => document.querySelector('[data-c="run"]').click());
+        await p.waitForTimeout(400);
+        const d = await p.evaluate(() => {
+          const a = document.querySelector(".hint").getBoundingClientRect(),
+            s = document.querySelector(".paper").getBoundingClientRect();
+          return [a.width, a.left, s.left - a.right].map(Math.round);
+        });
+        if (d[0] < 60 || d[1] < 0 || d[2] < 0) cut.push(`${w} by ${h}: ${d}`);
+      }
+      ok("beside the statement the line of a run is whole", !cut.length, cut.join("; "));
+      await p.close();
+    };
+    await Promise.all([wide(), small().then(words), hand()]);
   },
   async speed() {
     const p = await open(await browser([...GPU, "--disable-frame-rate-limit", "--disable-gpu-vsync"]));
@@ -1107,7 +1509,7 @@ const PART = {
       await p.mouse.up();
     };
     await run("turning the whole instrument", turn);
-    await look(p, 3);
+    await look(p, 1);
     await run("sliding a fader up close", async () => {
       const a = await where(p, "spread");
       await p.mouse.move(...a);

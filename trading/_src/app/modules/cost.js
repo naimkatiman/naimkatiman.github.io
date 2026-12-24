@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { kit, READ } from "./kit.js";
 import { block, digits, words, RED, DIGIT, DIM } from "../parts.js";
-import { COSTS, setCost, statement, usd, clearCosts } from "../core/statement.js";
+import { COSTS, EXAMPLE, setCost, setLate, statement, usd, clearCosts } from "../core/statement.js";
 
 const KINDS = ["spread", "slippage", "fees"],
   NAME = { spread: "Spread", slippage: "Slippage", fees: "Fees" };
@@ -30,7 +30,7 @@ export function cost(ctx) {
           g.moveTo(x, z - 0.17);
           g.lineTo(x, z - (big ? 0.31 : v % 5 ? 0.22 : 0.27));
           g.stroke();
-          if (big) words(g, String(v), x, z + 0.54, 0.35, { weight: 600, align: "center" });
+          if (big) words(g, String(v), x, z + 0.52, 0.35, { weight: 600, align: "center" });
         }
       }),
     keys: [{ id: "reset", text: "Reset", press: () => reset() }],
@@ -49,7 +49,7 @@ export function cost(ctx) {
     lineGeo = block(0.035, 0.38, 0.02, 0.01, 0.004),
     stem = block(0.16, 0.09, 0.4, 0.02, 0.01);
   const faders = KINDS.map((n, i) => {
-    const cap = k.add(capGeo, ctx.mats.knob, X0, 0.36, ZF[i]),
+    const cap = k.add(capGeo, ctx.mats.knob, X0, 0.3, ZF[i]),
       s = k.spr(0, 320, 0.9);
     k.add(lineGeo, ctx.mats.white, 0, 0.006, 0, cap);
     k.add(stem, ctx.mats.steel, 0, -0.42, 0, cap);
@@ -100,9 +100,18 @@ export function cost(ctx) {
     });
     return { cap, s, n };
   });
+  // with nothing left to reset, the key brings the example back
   function reset() {
+    const example = k.caps[0].text === "Example";
     ctx.used("cost");
-    ctx.change(clearCosts);
+    if (example)
+      ctx.change((q) =>
+        setLate(
+          KINDS.reduce((a, n) => setCost(a, n, EXAMPLE[n]), q),
+          EXAMPLE.late,
+        ),
+      );
+    else ctx.change(clearCosts);
     ctx.sound.thud();
   }
   ui.reset.addEventListener("click", () => {
@@ -112,7 +121,10 @@ export function cost(ctx) {
   let key = "";
   function set() {
     const t = statement(ctx.S()),
-      left = 100 - t.costs;
+      left = 100 - t.costs,
+      name = t.costs || ctx.telling() ? "Reset" : "Example";
+    k.caps[0].set(name);
+    if (ui.reset.textContent !== name) ui.reset.textContent = name;
     faders.forEach((f) => {
       f.s.to = ctx.S()[f.n] / COSTS[f.n];
       ui[f.n].value = ctx.S()[f.n];

@@ -25,18 +25,18 @@ export function makeHands({ canvas, root, modules, only, coarse, wake, app }) {
     return cast(((e.clientX - b.left) / b.width) * app.W, ((e.clientY - b.top) / b.height) * app.H);
   };
   const onBench = (r) => r.intersectPlane(bench, new THREE.Vector3());
-  // pixels per unit in the middle of the view; from too far away a finger cannot hit a control
+  // pixels per unit in the middle of the view; from too far away a finger cannot hit a control, except the wide key that runs the trade
   const scale = () => app.H / (2 * Math.tan((view.cam.fov * Math.PI) / 360) * view.now().dist);
   const pick = (e) => {
     aim(e);
     const h = ray.intersectObjects(grips, false)[0];
-    return h && !(coarse.matches && scale() < 30) ? h : null;
+    return h && (h.object.userData.grip.id === "run" || !(coarse.matches && scale() < 30)) ? h : null;
   };
   const far = (a, e) => Math.hypot(e.clientX - a.x0, e.clientY - a.y0);
 
   function take(hit, at) {
     const g = hit.object.userData.grip;
-    if (!g.key) app.settle(); // a control in the hand ends what plays by itself
+    if (!g.key && !g.upright) app.settle(); // a control in the hand ends what plays by itself
     view.controls.enabled = false;
     canvas.setPointerCapture(at.id);
     hold = { ...at, g, before: app.state, act: g.down(hit.point, view.cam) || {} };
@@ -106,11 +106,18 @@ export function makeHands({ canvas, root, modules, only, coarse, wake, app }) {
     if (hold?.id === e.pointerId) {
       hold.x = e.clientX;
       hold.y = e.clientY;
-      if (!hold.g.key) return hold.act.move?.(aim(e));
+      if (!hold.g.key && (!hold.g.upright || hold.sure)) return hold.act.move?.(aim(e));
       if (far(hold, e) <= SLOP) return;
-      // a press on a key that moves on is a turn of the view, or a scroll
-      const sideways = Math.abs(e.clientX - hold.x0) > Math.abs(e.clientY - hold.y0),
-        h = letGo();
+      const sideways = Math.abs(e.clientX - hold.x0) > Math.abs(e.clientY - hold.y0);
+      if (hold.g.upright && !sideways) {
+        // a post only goes up and down
+        app.settle();
+        hold.sure = true;
+        hold.before = app.state;
+        return hold.act.move?.(aim(e));
+      }
+      // a press on a key that moves on is a turn of the view, or a scroll; so is a post that is pulled sideways
+      const h = letGo();
       if (h.type === "mouse") lend({ ...h, x: h.x0, y: h.y0 });
       else if (sideways) lend(h);
       return;
@@ -175,6 +182,7 @@ export function makeHands({ canvas, root, modules, only, coarse, wake, app }) {
     key(e) {
       const k = e.key.toLowerCase();
       if (k.length !== 1 || !"wasdqerf+=-".includes(k)) return;
+      app.freed();
       down.set(e.code, k);
       wake();
     },
