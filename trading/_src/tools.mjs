@@ -111,7 +111,7 @@ export const TOOLS = [
     media: {
       img: "signalproof.webp",
       w: 1440,
-      h: 960,
+      h: 900,
       alt: "SignalProof on synthetic gold data: +57.35R before costs becomes +44.75R after 12.60R of costs",
       caption: "SignalProof on the synthetic gold example: 22% of the gross result goes to costs.",
     },
@@ -271,9 +271,9 @@ export const TOOLS = [
       img: "dashboard.webp",
       w: 1440,
       h: 900,
-      alt: "Mini Hedge Fund dashboard on made-up demo prices: the fund is 5.71 percent behind buy-and-hold, with a 3D bar for each and a line chart of the gap",
+      alt: "Mini Hedge Fund dashboard on made-up demo prices: an 18-month replay ends 18.09 percent behind buy-and-hold, with a line chart of the fund, holding and the gap between them",
       caption:
-        "The dashboard leads with one number: how far ahead of or behind buy-and-hold the fund is. Here it is behind, and it says so. The picture and the browser demo show an earlier version on made-up prices.",
+        "The dashboard leads with one number: how far ahead of or behind buy-and-hold the fund is. Here it is behind, and it says so. The picture and the browser demo use made-up prices.",
     },
     proofTitle: "One short test tells you almost nothing",
     proof: {
@@ -362,7 +362,7 @@ export const TOOLS = [
       src: "ledger.webp",
       w: 1280,
       h: 800,
-      alt: "The tradeclaw.win homepage: one dot per resolved signal after modeled costs, most of them below zero",
+      alt: "The tradeclaw.win homepage on 24 Dec 2026: the running total of its own signals stays near zero before modeled costs and falls steadily after them",
       note: "TradeClaw also runs its own signal engine and publishes every result. Its average modeled trade lost after costs, and the ledger shows that openly.",
     },
     features: [
