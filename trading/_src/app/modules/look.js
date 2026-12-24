@@ -53,10 +53,13 @@ export function look(ctx) {
         y0 = hit.y,
         v0 = moves[i];
       let last = v0;
-      select(i);
       return {
+        up(inside) {
+          if (inside) select(i);
+        },
         move(ray) {
           if (!ray.intersectPlane(plane, at)) return;
+          if (sel !== i || !asked) select(i);
           const v = move(v0 + (at.y - y0) / RISE);
           if (v !== last) {
             ctx.sound.tick(0.3 + Math.abs(v) / 8);
