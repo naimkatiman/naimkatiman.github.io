@@ -49,9 +49,9 @@ export function audit(ctx) {
       g.beginPath();
       mark.forEach((l) => l.forEach(([a, b], j) => (j ? g.lineTo(a, b) : g.moveTo(a, b))));
       g.stroke();
-      words(g, big, 20, small ? 268 : 312, small ? 68 : 88, { weight: 600, max: CW - 34 });
+      words(g, big, 20, small ? 252 : 312, small ? 74 : 88, { weight: 600, max: CW - 34 });
       g.globalAlpha = 0.9;
-      words(g, small, 20, 332, 60, { max: CW - 34 });
+      words(g, small, 20, 330, 74, { max: CW - 34 });
       g.globalAlpha = 1;
     };
     const tick = [
@@ -85,7 +85,7 @@ export function audit(ctx) {
       f ? WORD[f] : "Honest",
       f
         ? f === "nostop"
-          ? "no exit plan"
+          ? "no exit"
           : f === "edited"
             ? `+${q.edited - q.posted} min`
             : `${q.posted - q.entered} min`
@@ -124,7 +124,7 @@ export function audit(ctx) {
         return {
           up(inside) {
             hop.to = 0;
-            if (inside) flip(i);
+            if (inside) press(i);
           },
         };
       },
@@ -138,10 +138,14 @@ export function audit(ctx) {
     key = "";
   function flip(i, on = !ctx.S().checked[i]) {
     last = on ? i : null;
-    ctx.used("audit");
     ctx.change((s) => setChecked(s, i, on));
   }
+  function press(i) {
+    ctx.used("audit");
+    flip(i);
+  }
   function all() {
+    ctx.used("audit");
     const any = ctx.S().checked.some((v) => !v);
     queue = CALLS.map((_, i) => i)
       .filter((i) => ctx.S().checked[i] !== any)
@@ -156,7 +160,7 @@ export function audit(ctx) {
     k.caps[0].press();
     all();
   });
-  ui.call.forEach((b, i) => b.addEventListener("click", () => flip(i)));
+  ui.call.forEach((b, i) => b.addEventListener("click", () => press(i)));
   function set() {
     const s = ctx.S(),
       seen = s.checked.filter(Boolean).length,
@@ -184,8 +188,8 @@ export function audit(ctx) {
         last !== null && seen < 12 ? short(CALLS[last]) : seen ? `${seen} of 12 checked` : "Example channel",
         READ.w - 0.2,
         0.98,
-        0.34,
-        { align: "right", max: 1.95 },
+        0.4,
+        { align: "right", max: 2 },
       );
     });
     ui.say(`${n} of 12 wins${seen ? " still stand, " + seen + " checked" : ", as posted"}`);

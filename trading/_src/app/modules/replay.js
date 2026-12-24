@@ -58,9 +58,11 @@ export function replay(ctx) {
       g.stroke();
     }
     g.fillStyle = "#b5b9ba";
-    words(g, "Target +$100", 0.16, y(TARGET) - 0.07, 0.38);
-    words(g, "Posted price", w / 2 + 0.3, y(0) + 0.35, 0.38);
-    words(g, "Stop \u2212$50", 0.16, y(STOP) - 0.07, 0.38);
+    // past the hairline of the example, over the climb and under it, where nothing else stands
+    const free = x(POSTED + 6) + 7.3 / 2 + PX * 0.62 + 0.12;
+    words(g, "Target +$100", free, y(TARGET) - 0.07, 0.38);
+    words(g, "Stop \u2212$50", free, y(STOP) - 0.07, 0.38);
+    words(g, "Posted price", w / 2 + 0.78, y(0) + 0.35, 0.38);
   });
   const candles = CLOSE.map((c, i) => {
     const o = CLOSE[i - 1] ?? c - 4,
@@ -142,8 +144,8 @@ export function replay(ctx) {
     ctx.change((q) => setLate(q, n));
   };
   function play() {
+    ctx.used("replay"); // may end a run, and that settles this module
     clock = 0;
-    ctx.used("replay");
     ctx.wake();
   } // also with reduced motion: a playback that was asked for, and nothing else moves
   ui.late.addEventListener("input", () => choose(ui.late.value));
@@ -184,7 +186,7 @@ export function replay(ctx) {
       // the two lines add up to the number beside them
       const end = t.won ? TARGET : STOP,
         lost = end - t.usd;
-      words(g, n ? `${n * MINUTES} min late ${usd(-lost)}` : "On time", READ.w - 0.2, 0.53, 0.38, {
+      words(g, n ? `Entry ${usd(lost)} higher` : "On time", READ.w - 0.2, 0.53, 0.38, {
         align: "right",
         max: 2.6,
       });

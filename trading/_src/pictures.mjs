@@ -32,7 +32,7 @@ const save = (name, url) => {
   return url;
 };
 const phone = { deviceScaleFactor: 2, isMobile: true, hasTouch: true },
-  IDS = ["", "look", "test", "cost", "replay", "audit"],
+  IDS = ["", "cost", "replay", "look", "test", "audit"],
   pics = {};
 
 if (only === "cards") {
@@ -62,6 +62,12 @@ if (only === "cards") {
           await p.evaluate((theme) => __lab.picture(0, { opening: true, theme, fades: false }), theme),
         );
       await p.close();
+      const w = await open(390, 844, phone);
+      save(
+        "assets/instrument-tall.webp",
+        await w.evaluate(() => __lab.picture(0, { clip: { l: 0, r: 390, t: 170, b: 720 } })),
+      );
+      await w.close();
     })(),
     (async () => {
       const p = await open(1040, 960, { deviceScaleFactor: 1 });
@@ -83,7 +89,7 @@ if (only === "cards") {
 // the cards that a shared link shows
 const card = async (dir, name, line, pic, wide) => {
   const p = await (await b.newContext({ viewport: { width: 1200, height: 630 } })).newPage();
-  const html = `<!DOCTYPE html><link rel="stylesheet" href="${base}assets/type.css"><style>body{margin:0;width:1200px;height:630px;overflow:hidden;position:relative;font-family:Barlow;color:#17191b;background:radial-gradient(120% 90% at 50% 38%,#e4e6e6 0,#d9dbdb 46%,#c3c6c7 100%)}h1{font-weight:500;font-size:${wide ? 64 : 76}px;line-height:1;letter-spacing:-.025em;margin:0}p{margin:14px 0 0;font-size:30px;line-height:1.28;color:#4e5457}div{position:absolute;left:60px;${wide ? "top:44px" : "top:190px;width:430px"}}small{position:absolute;left:60px;top:48px;font-size:24px;font-weight:600}img{position:absolute;${wide ? "left:50px;top:150px;width:1100px" : "right:-30px;top:-10px;width:710px"}}</style>${wide ? "" : "<small>Open source trading lab</small>"}<div><h1>${name}</h1><p>${line}</p></div><img src="${pic}">`;
+  const html = `<!DOCTYPE html><link rel="stylesheet" href="${base}assets/type.css"><style>body{margin:0;width:1200px;height:630px;overflow:hidden;position:relative;font-family:Barlow;color:#17191b;background:radial-gradient(120% 90% at 50% 38%,#e4e6e6 0,#d9dbdb 46%,#c3c6c7 100%)}h1{font-weight:500;font-size:${wide ? 52 : 76}px;line-height:1;letter-spacing:-.025em;margin:0}p{margin:${wide ? "8px" : "14px"} 0 0;font-size:${wide ? 26 : 30}px;line-height:1.28;color:#4e5457}div{position:absolute;left:60px;${wide ? "top:28px" : "top:190px;width:430px"}}small{position:absolute;left:60px;top:48px;font-size:24px;font-weight:600}img{position:absolute;${wide ? "left:50%;top:118px;height:512px;transform:translateX(-50%)" : "right:-30px;top:-10px;width:710px"}}</style>${wide ? "" : "<small>Open source trading lab</small>"}<div><h1>${name}</h1><p>${line}</p></div><img src="${pic}">`;
   await p.route("**/card", (r) => r.fulfill({ contentType: "text/html", body: html }));
   await p.goto(base + "card");
   await p.evaluate(async () => {

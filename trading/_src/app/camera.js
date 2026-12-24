@@ -18,7 +18,8 @@ export function makeCamera(canvas, wake, still) {
   c.keyPanSpeed = 18;
   c.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
   const half = new THREE.Vector2(12, 7),
-    size = new THREE.Vector2(1, 1);
+    size = new THREE.Vector2(1, 1),
+    far = new THREE.Vector3(); // the last framed aim, which may lie past the edge
   let tween = null,
     homeDist = 60,
     homeView = null;
@@ -119,6 +120,9 @@ export function makeCamera(canvas, wake, still) {
       homeView = p;
       c.maxDistance = far * 1.18;
     },
+    reach(p) {
+      far.copy(p);
+    },
     stop() {
       tween = null;
     },
@@ -172,8 +176,8 @@ export function makeCamera(canvas, wake, still) {
         return true;
       }
       const moved = c.update(dt),
-        x = THREE.MathUtils.clamp(c.target.x, -half.x, half.x),
-        z = THREE.MathUtils.clamp(c.target.z, -half.y, half.y),
+        x = THREE.MathUtils.clamp(c.target.x, Math.min(-half.x, far.x), Math.max(half.x, far.x)),
+        z = THREE.MathUtils.clamp(c.target.z, Math.min(-half.y, far.z), Math.max(half.y, far.z)),
         y = -c.target.y;
       if (x !== c.target.x || z !== c.target.z || y) {
         cam.position.x += x - c.target.x;
