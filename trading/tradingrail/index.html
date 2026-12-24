@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="../assets/tool.css">
 <script>try{document.documentElement.dataset.studio=localStorage.getItem("lab-studio")==="dark"?"dark":"light"}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"TradingRail","description":"Replay trading signals after spread, slippage and delay, measure what your broker really quoted, and fail a CI build when a strategy loses after costs. Browser, CLI and MCP. Local-first, places no orders.","url":"https://naimkatiman.github.io/trading/tradingrail/","applicationCategory":"FinanceApplication","operatingSystem":"Windows, macOS, Linux","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Naim Katiman","url":"https://github.com/naimkatiman"},"sameAs":["https://github.com/naimkatiman/tradingrail"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which trading statements does it read?","acceptedAnswer":{"@type":"Answer","text":"An MT5 Positions report, an MT4 Detailed Statement or a trades CSV. Everything is read in your browser and never uploaded."}},{"@type":"Question","name":"Is a positive result proof of an edge?","acceptedAnswer":{"@type":"Answer","text":"No. A strategy with no edge still ends above zero about half the time, so every audit runs a luck test and says PASS, UNPROVEN or LOSES AFTER COSTS."}},{"@type":"Question","name":"Does it place orders or need my broker login?","acceptedAnswer":{"@type":"Answer","text":"No. It reads files and quotes you give it and places no orders."}},{"@type":"Question","name":"Can it stop a bad strategy in CI?","acceptedAnswer":{"@type":"Answer","text":"Yes. Its GitHub Action fails the build when a strategy loses after costs, and the init command sets it up."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#start">Skip to the start command</a>
@@ -47,7 +48,7 @@
 <section class="band" aria-labelledby="get-h">
  <div class="wrap">
   <h2 id="get-h">What you get</h2>
-  <ul class="feats"><li><h3>Checkup for your own trades</h3><p>Bring an MT5 report or a trades CSV and see which hours, sizes and charges cost you money.</p></li><li><h3>Telegram channel check</h3><p>Export the channel, add MT5 bars for the same market, and see whether the calls made money after spread.</p></li><li><h3>CI cost gate</h3><p>A GitHub Action that fails the build when a strategy loses after costs. The init command sets it up for you.</p></li><li><h3>MCP server for AI agents</h3><p>Agents call the same checks over MCP before they act on a signal. It never places orders.</p></li></ul>
+  <ul class="feats"><li><h3>Checkup for your own trades</h3><p>Bring an MT5 report, an MT4 Detailed Statement or a trades CSV and see which hours, sizes and charges cost you money.</p></li><li><h3>Telegram channel check</h3><p>Export the channel, add MT5 bars for the same market, and see whether the calls made money after spread.</p></li><li><h3>CI cost gate</h3><p>A GitHub Action that fails the build when a strategy loses after costs. The init command sets it up for you.</p></li><li><h3>MCP server for AI agents</h3><p>Agents call the same checks over MCP before they act on a signal. It never places orders.</p></li></ul>
   <div class="gallery"><figure><img class="shot" src="checkup.webp" alt="TraderDNA checkup showing net result by entry hour, with the 04:00 to 08:00 UTC window losing money" loading="lazy" width="1440" height="900"><figcaption>Checkup by entry hour</figcaption></figure></div>
  </div>
 </section>
@@ -65,6 +66,13 @@
   Holdout (unseen) +14.78 R over 38 signals
   Luck test        Unlikely to be luck: no-edge signals look
                    this good at most 0.8% of the time</pre></div><figcaption>The example is synthetic, and the output is shortened. Point it at your own price and signal files, or turn a Telegram channel export into a signal file with the telegram command.</figcaption></figure></div></section>
+
+<section class="band faq" aria-labelledby="faq-h">
+ <div class="wrap">
+  <h2 id="faq-h">Questions people ask</h2>
+  <dl><div><dt>Which trading statements does it read?</dt><dd>An MT5 Positions report, an MT4 Detailed Statement or a trades CSV. Everything is read in your browser and never uploaded.</dd></div><div><dt>Is a positive result proof of an edge?</dt><dd>No. A strategy with no edge still ends above zero about half the time, so every audit runs a luck test and says PASS, UNPROVEN or LOSES AFTER COSTS.</dd></div><div><dt>Does it place orders or need my broker login?</dt><dd>No. It reads files and quotes you give it and places no orders.</dd></div><div><dt>Can it stop a bad strategy in CI?</dt><dd>Yes. Its GitHub Action fails the build when a strategy loses after costs, and the init command sets it up.</dd></div></dl>
+ </div>
+</section>
 
 <section class="band limits" aria-labelledby="lim-h">
  <div class="wrap">
