@@ -236,7 +236,7 @@ export const TOOLS = [
       ],
       [
         "What if a price source is down?",
-        "It falls back to CNBC's public quotes for symbols Yahoo misses or has only an old price for. If both fail, it shows clearly labelled demo data and never passes off an old price as live.",
+        "It falls back to CNBC's public quotes for symbols Yahoo misses or has only an old price for. If both fail, you see the last saved prices, marked as saved, or labelled demo data. Neither is passed off as live.",
       ],
       [
         "Can I see my watchlist on my phone?",
@@ -387,7 +387,7 @@ export const TOOLS = [
         "Not for a public channel. Pass its link, such as t.me/channelname, in place of --demo and the audit reads the newest posts. Private channels and invite links need an export.",
       ],
       [
-        "What does as a follower mean?",
+        'What does "as a follower" mean?',
         "Each call is replayed at the price someone copying it 60 seconds later could get, after costs. That is usually where a channel's results fall apart.",
       ],
       [
@@ -396,7 +396,7 @@ export const TOOLS = [
       ],
       [
         "Could a good result be luck?",
-        "It might be. A channel with no skill ends above zero about half the time, so the report says could be luck until luck alone would explain the result less than 5% of the time.",
+        "It might be. A channel with no skill ends above zero about half the time, so the report says \"could be luck\" until luck alone would explain the result less than 5% of the time.",
       ],
     ],
     limits: [
