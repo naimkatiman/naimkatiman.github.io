@@ -5,7 +5,7 @@ Folders that start with `_` are not published by GitHub Pages, so this folder is
 
 ## See it
 
-Any static server works, from the root of the repo:
+Any static server works for looking at it, from the root of the repo:
 
 ```
 npx http-server -p 8080 -c-1
@@ -48,9 +48,19 @@ Red means money taken and nothing else.
 node verify/every.mjs                                             every value of the sums
 node verify/statement.mjs                                         every reachable state
 node trading/_src/build.mjs --check                               pages up to date, no missing file
-node trading/_src/check.mjs http://localhost:8080/trading/        real mouse, touch and keyboard, about two minutes
-node trading/_src/check.mjs http://localhost:8080/trading/ phone  one part: sums hands camera start phone plain tools sizes low
+node trading/_src/check.mjs http://localhost:8080/trading/        real mouse, touch and keyboard, about three minutes
+node trading/_src/check.mjs http://localhost:8080/trading/ phone  one part: sums hands camera start phone plain tools sizes low fit
 node trading/_src/check.mjs http://localhost:8080/trading/ speed  frame time, on a quiet machine
 ```
 
+Run the checks against `npx http-server`. The one-line Python server turns requests away when two browsers load at once, and the checks count that as an error.
+
 The island that was here before is in the tag `trading-v21`.
+
+## Licence
+
+The trading pages (`trading/`) and their checks (`verify/`) are [MIT licensed](../LICENSE). These parts keep the terms of their own authors:
+
+- The Barlow typeface in `assets/fonts/`: SIL Open Font License 1.1, in `assets/fonts/OFL.txt`.
+- three.js, inside `app/app.js` and the Mini Hedge Fund demo: MIT, by the three.js authors.
+- The two copies of tools in `mini-bloomberg/demo/` and `mini-hedge-fund/demo/`: the licence of their own repositories, both MIT. The Inter and JetBrains Mono typefaces inside them are under the SIL Open Font License 1.1.

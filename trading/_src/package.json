@@ -1,6 +1,7 @@
 {
   "name": "trading-pages",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Build and test tools of the trading pages. The pages themselves load nothing from here.",
   "scripts": {
