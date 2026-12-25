@@ -1,0 +1,13 @@
+{
+ "latest": "2026-12-26",
+ "same": [
+  {
+   "prompt": 1,
+   "text": "Asked prompt 1 three times, it named the same six of ten stocks every time: Microsoft, Amazon, JPMorgan, Visa, Johnson & Johnson and Procter & Gamble."
+  },
+  {
+   "prompt": 7,
+   "text": "Asked prompt 7 twice, 12 of its 18 dividend stocks were the same."
+  }
+ ]
+}
