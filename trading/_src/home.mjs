@@ -107,7 +107,7 @@ ${["barlow-500", "barlow-semi-condensed-500", "barlow-semi-condensed-600"].map((
 <ol>${TOOLS.map(item).join("\n")}</ol></section>
 </main>
 <dialog class="booth"><div class="room"><header><button type="button" class="btn" data-leave>${icon('<path d="M12 5l-5 5 5 5"/>')}Back</button><b data-name></b><span><a class="btn icon" data-tab target="_blank" rel="noopener" aria-label="Open in its own tab">${icon('<path d="M8 4H4v12h12v-4M11 3h6v6M17 3l-8 8"/>')}</a><button type="button" class="btn solid" data-how><span>Run it<span class="tail"> yourself</span></span></button></span></header><div class="hall"></div></div></dialog>
-<footer><p>Built by <a href="${GH}">Naim Katiman</a> in Kuala Lumpur.</p><p>Also here: <a href="prompt-vs-market/">Prompt vs Market</a>, nine viral AI stock prompts tested on real prices.</p><p>Research and education software. The instrument runs on example prices. The tools model their results, so they are not broker fills, and nothing here is financial advice.</p></footer>
+<footer><p>Built by <a href="${GH}">Naim Katiman</a> in Kuala Lumpur.</p><p>Also here: <a href="prompt-vs-market/">Prompt vs Market</a>, nine viral AI stock prompts tested on real prices, and <a href="thesis-loop/">Thesis Loop</a>, a paper desk that tests your trading idea before it trades.</p><p>Research and education software. The instrument runs on example prices. The tools model their results, so they are not broker fills, and nothing here is financial advice.</p></footer>
 <script src="assets/tool.js" defer></script>
 </body>
 </html>

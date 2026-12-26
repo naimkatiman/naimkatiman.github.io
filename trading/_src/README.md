@@ -61,11 +61,16 @@ The island that was here before is in the tag `trading-v21`.
 
 `prompt-vs-market/` is a copy of another project's finished page, and `VERSION.txt` in it names the commit. Don't edit it here. In a checkout of `naimkatiman/prompt-vs-market`, run `npm run build`, copy `dist/` over the folder, then run `node trading/_src/build.mjs --check`.
 
+## Thesis Loop
+
+`thesis-loop/` is a built copy of another project's page, replay only, and `VERSION.txt` in it names the commit. Don't edit it here. Run `node trading/_src/thesis-loop.mjs path/to/thesis-loop` with a checkout of `naimkatiman/thesis-loop`, then `node trading/_src/build.mjs --check`.
+
 ## Licence
 
 The trading pages (`trading/`) and their checks (`verify/`) are [MIT licensed](../LICENSE). These parts keep the terms of their own authors:
 
 - The Barlow typeface in `assets/fonts/`: SIL Open Font License 1.1, in `assets/fonts/OFL.txt`.
 - three.js, inside `app/app.js` and the Mini Bloomberg demo: MIT, by the three.js authors.
+- `thesis-loop/`: MIT, except its recorded prices, which are Coin Metrics data under CC BY-NC 4.0 (**no commercial use**), and its typeface. See its `licences.txt`.
 - `prompt-vs-market/`: MIT, with the licences of three.js and its typefaces in `licences.txt`.
 - The two copies of tools in `mini-bloomberg/demo/` and `mini-hedge-fund/demo/`: the licence of their own repositories, both MIT. The typefaces inside them (Inter, JetBrains Mono and Barlow) are under the SIL Open Font License 1.1.

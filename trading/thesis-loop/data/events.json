@@ -1,0 +1,538 @@
+[
+ {
+  "id": "ev-20240110-spot-bitcoin-etps",
+  "day": "2024-01-10",
+  "kind": "rules",
+  "markets": [
+   "BTC"
+  ],
+  "title": "US SEC approves a number of spot bitcoin exchange-traded products for listing",
+  "source": "US Securities and Exchange Commission",
+  "url": "https://www.sec.gov/newsroom/speeches-statements/gensler-statement-spot-bitcoin-011023",
+  "checked": true
+ },
+ {
+  "id": "ev-20240131-fomc-hold",
+  "day": "2024-01-31",
+  "kind": "rates",
+  "markets": [],
+  "title": "Federal Reserve holds its policy rate at 5.25% to 5.50%",
+  "source": "Federal Reserve",
+  "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240131a.htm",
+  "checked": true
+ },
+ {
+  "id": "ev-20240313-dencun",
+  "day": "2024-03-13",
+  "kind": "network",
+  "markets": [
+   "ETH"
+  ],
+  "title": "Ethereum's Dencun upgrade goes live on mainnet",
+  "source": "ethereum.org",
+  "url": "https://ethereum.org/ethereum-forks/",
+  "checked": true
+ },
+ {
+  "id": "ev-20240320-fomc-hold",
+  "day": "2024-03-20",
+  "kind": "rates",
+  "markets": [],
+  "title": "Federal Reserve holds its policy rate at 5.25% to 5.50%",
+  "source": "Federal Reserve",
+  "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240320a.htm",
+  "checked": true
+ },
+ {
+  "id": "ev-20240420-bitcoin-halving",
+  "day": "2024-04-20",
+  "kind": "network",
+  "markets": [
+   "BTC"
+  ],
+  "title": "Bitcoin's fourth halving cuts the block reward to 3.125 BTC at block 840,000",
+  "source": "bitcoin.org",
+  "url": "https://bitcoin.org/en/halving",
+  "checked": true
+ },
+ {
+  "id": "ev-20240501-fomc-hold",
+  "day": "2024-05-01",
+  "kind": "rates",
+  "markets": [],
+  "title": "Federal Reserve holds its policy rate at 5.25% to 5.50%",
+  "source": "Federal Reserve",
+  "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240501a.htm",
+  "checked": true
+ },
+ {
+  "id": "ev-20240523-spot-ether-etps",
+  "day": "2024-05-23",
+  "kind": "rules",
+  "markets": [
+   "ETH"
+  ],
+  "title": "US SEC approves exchange rule changes to list spot ether products",
+  "source": "US Securities and Exchange Commission",
+  "url": "https://www.sec.gov/rule-release/34-100224",
+  "checked": true
+ },
+ {
+  "id": "ev-20240612-fomc-hold",
+  "day": "2024-06-12",
+  "kind": "rates",
+  "markets": [],
+  "title": "Federal Reserve holds its policy rate at 5.25% to 5.50%",
+  "source": "Federal Reserve",
+  "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240612a.htm",
+  "checked": true
+ },
+ {
+  "id": "ev-20240723-ether-etp-trading",
+  "day": "2024-07-23",
+  "kind": "rules",
+  "markets": [
+   "ETH"
+  ],
+  "title": "Shares of a US spot ether fund start trading on NYSE Arca",
+  "source": "US Securities and Exchange Commission (company filing)",
+  "url": "https://www.sec.gov/Archives/edgar/data/2020455/000095017025029407/eth-20241231.htm",
+  "checked": true
+ },
+ {
+  "id": "ev-20240731-fomc-hold",
+  "day": "2024-07-31",
+  "kind": "rates",
+  "markets": [],
+  "title": "Federal Reserve holds its policy rate at 5.25% to 5.50%",
+  "source": "Federal Reserve",
+  "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240731a.htm",
+  "checked": true
+ },
+ {
+  "id": "ev-20240807-ripple-judgment",
+  "day": "2024-08-07",
+  "kind": "rules",
+  "markets": [
+   "XRP"
+  ],
+  "title": "Judge orders Ripple to pay a $125 million penalty and bars future registration violations",
+  "source": "US District Court, SDNY (via Justia)",
+  "url": "https://docs.justia.com/cases/federal/district-courts/new-york/nysdce/1:2020cv10832/551082/973",
+  "checked": true
+ },
+ {
+  "id": "ev-20240918-fomc-cut",
+  "day": "2024-09-18",
+  "kind": "rates",
+  "markets": [],
+  "title": "Federal Reserve cuts its policy rate by half a point to 4.75% to 5.00%",
+  "source": "Federal Reserve",
+  "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240918a.htm",
+  "checked": true
+ },
+ {
+  "id": "ev-20240920-bitcoin-etf-options",
+  "day": "2024-09-20",
+  "kind": "rules",
+  "markets": [
+   "BTC"
+  ],
+  "title": "US SEC approves listing options on the iShares Bitcoin Trust",
+  "source": "US Securities and Exchange Commission",
+  "url": "https://www.sec.gov/rule-release/34-101128",
+  "checked": true
+ },
+ {
+  "id": "ev-20241107-fomc-cut",
+  "day": "2024-11-07",
+  "kind": "rates",
+  "markets": [],
+  "title": "Federal Reserve cuts its policy rate by a quarter point to 4.50% to 4.75%",
+  "source": "Federal Reserve",
+  "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20241107a.htm",
+  "checked": true
+ },
+ {
+  "id": "ev-20241218-fomc-cut",
+  "day": "2024-12-18",
+  "kind": "rates",
+  "markets": [],
+  "title": "Federal Reserve cuts its policy rate by a quarter point to 4.25% to 4.50%",
+  "source": "Federal Reserve",
+  "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20241218a.htm",
+  "checked": true
+ },
+ {
+  "id": "ev-20250123-digital-asset-order",
+  "day": "2025-01-23",
+  "kind": "rules",
+  "markets": [
+   "BTC",
+   "ETH",
+   "XRP",
+   "LTC",
+   "LINK"
+  ],
+  "title": "US executive order sets up a presidential working group on digital asset markets",
+  "source": "Federal Register",
+  "url": "https://www.govinfo.gov/content/pkg/FR-2025-01-31/html/2025-02123.htm",
+  "checked": true
+ },
+ {
+  "id": "ev-20250129-fomc-hold",
+  "day": "2025-01-29",
+  "kind": "rates",
+  "markets": [],
+  "title": "Federal Reserve holds its policy rate at 4.25% to 4.50%",
+  "source": "Federal Reserve",
+  "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250129a.htm",
+  "checked": true
+ },
+ {
+  "id": "ev-20250227-coinbase-dismissal",
+  "day": "2025-02-27",
+  "kind": "rules",
+  "markets": [
+   "BTC",
+   "ETH",
+   "XRP",
+   "LTC",
+   "LINK"
+  ],
+  "title": "US SEC drops its enforcement case against Coinbase",
+  "source": "US Securities and Exchange Commission",
+  "url": "https://www.sec.gov/newsroom/speeches-statements/peirce-statement-coinbase-022725",
+  "checked": true
+ },
+ {
+  "id": "ev-20250306-bitcoin-reserve",
+  "day": "2025-03-06",
+  "kind": "rules",
+  "markets": [
+   "BTC"
+  ],
+  "title": "US executive order creates a Strategic Bitcoin Reserve from forfeited coins",
+  "source": "Federal Register",
+  "url": "https://www.govinfo.gov/content/pkg/FR-2025-03-11/html/2025-03992.htm",
+  "checked": true
+ },
+ {
+  "id": "ev-20250319-fomc-hold",
+  "day": "2025-03-19",
+  "kind": "rates",
+  "markets": [],
+  "title": "Federal Reserve holds its policy rate at 4.25% to 4.50%",
+  "source": "Federal Reserve",
+  "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250319a.htm",
+  "checked": true
+ },
+ {
+  "id": "ev-20250424-fed-bank-guidance",
+  "day": "2025-04-24",
+  "kind": "rules",
+  "markets": [
+   "BTC",
+   "ETH",
+   "XRP",
+   "LTC",
+   "LINK"
+  ],
+  "title": "Federal Reserve withdraws earlier guidance on banks' crypto activities",
+  "source": "Federal Reserve",
+  "url": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20250424a.htm",
+  "checked": true
+ },
+ {
+  "id": "ev-20250507-fomc-hold",
+  "day": "2025-05-07",
+  "kind": "rates",
+  "markets": [],
+  "title": "Federal Reserve holds its policy rate at 4.25% to 4.50%",
+  "source": "Federal Reserve",
+  "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250507a.htm",
+  "checked": true
+ },
+ {
+  "id": "ev-20250507-pectra",
+  "day": "2025-05-07",
+  "kind": "network",
+  "markets": [
+   "ETH"
+  ],
+  "title": "Ethereum's Pectra upgrade goes live on mainnet",
+  "source": "ethereum.org",
+  "url": "https://ethereum.org/ethereum-forks/",
+  "checked": true
+ },
+ {
+  "id": "ev-20250508-ripple-settlement",
+  "day": "2025-05-08",
+  "kind": "rules",
+  "markets": [
+   "XRP"
+  ],
+  "title": "US SEC files a settlement agreement aimed at ending its case against Ripple",
+  "source": "US Securities and Exchange Commission",
+  "url": "https://www.sec.gov/enforcement-litigation/litigation-releases/lr-26306",
+  "checked": true
+ },
+ {
+  "id": "ev-20250618-fomc-hold",
+  "day": "2025-06-18",
+  "kind": "rates",
+  "markets": [],
+  "title": "Federal Reserve holds its policy rate at 4.25% to 4.50%",
+  "source": "Federal Reserve",
+  "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250618a.htm",
+  "checked": true
+ },
+ {
+  "id": "ev-20250717-house-clarity",
+  "day": "2025-07-17",
+  "kind": "rules",
+  "markets": [
+   "BTC",
+   "ETH",
+   "XRP",
+   "LTC",
+   "LINK"
+  ],
+  "title": "US House passes the CLARITY Act on digital asset markets, 294 to 134",
+  "source": "US House, Rep. Dusty Johnson",
+  "url": "https://dustyjohnson.house.gov/media/press-releases/johnsons-landmark-digital-asset-framework-legislation-passes-house",
+  "checked": true
+ },
+ {
+  "id": "ev-20250718-genius-act",
+  "day": "2025-07-18",
+  "kind": "rules",
+  "markets": [
+   "BTC",
+   "ETH",
+   "XRP",
+   "LTC",
+   "LINK"
+  ],
+  "title": "GENIUS Act becomes US law, setting federal rules for payment stablecoins",
+  "source": "US Government Publishing Office",
+  "url": "https://www.govinfo.gov/app/details/PLAW-119publ27",
+  "checked": true
+ },
+ {
+  "id": "ev-20250729-in-kind-etps",
+  "day": "2025-07-29",
+  "kind": "rules",
+  "markets": [
+   "BTC",
+   "ETH",
+   "XRP",
+   "LTC",
+   "LINK"
+  ],
+  "title": "US SEC lets crypto exchange-traded products create and redeem shares in kind",
+  "source": "US Securities and Exchange Commission",
+  "url": "https://www.sec.gov/newsroom/speeches-statements/uyeda-statement-crypto-exchange-traded-products-072925",
+  "checked": true
+ },
+ {
+  "id": "ev-20250730-fomc-hold",
+  "day": "2025-07-30",
+  "kind": "rates",
+  "markets": [],
+  "title": "Federal Reserve holds its policy rate at 4.25% to 4.50%",
+  "source": "Federal Reserve",
+  "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250730a.htm",
+  "checked": true
+ },
+ {
+  "id": "ev-20250807-ripple-appeals-dropped",
+  "day": "2025-08-07",
+  "kind": "rules",
+  "markets": [
+   "XRP"
+  ],
+  "title": "US SEC and Ripple file to dismiss both appeals; the 2024 judgment stays in effect",
+  "source": "US Securities and Exchange Commission",
+  "url": "https://www.sec.gov/enforcement-litigation/litigation-releases/lr-26369",
+  "checked": true
+ },
+ {
+  "id": "ev-20250917-fomc-cut",
+  "day": "2025-09-17",
+  "kind": "rates",
+  "markets": [],
+  "title": "Federal Reserve cuts its policy rate by a quarter point to 4.00% to 4.25%",
+  "source": "Federal Reserve",
+  "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250917a.htm",
+  "checked": true
+ },
+ {
+  "id": "ev-20250917-generic-listing",
+  "day": "2025-09-17",
+  "kind": "rules",
+  "markets": [],
+  "title": "US SEC approves generic listing standards for commodity products, including crypto",
+  "source": "US Securities and Exchange Commission",
+  "url": "https://www.sec.gov/newsroom/speeches-statements/peirce-statement-commodity-based-etps-091725",
+  "checked": true
+ },
+ {
+  "id": "ev-20251028-litecoin-etf",
+  "day": "2025-10-28",
+  "kind": "rules",
+  "markets": [
+   "LTC"
+  ],
+  "title": "Canary's spot litecoin fund starts trading on Nasdaq",
+  "source": "US Securities and Exchange Commission (company filing)",
+  "url": "https://www.sec.gov/Archives/edgar/data/2039461/000199937126007351/ltcc-10k_123125.htm",
+  "checked": true
+ },
+ {
+  "id": "ev-20251029-fomc-cut",
+  "day": "2025-10-29",
+  "kind": "rates",
+  "markets": [],
+  "title": "Federal Reserve cuts its policy rate by a quarter point to 3.75% to 4.00%",
+  "source": "Federal Reserve",
+  "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20251029a.htm",
+  "checked": true
+ },
+ {
+  "id": "ev-20251113-xrp-etf",
+  "day": "2025-11-13",
+  "kind": "rules",
+  "markets": [
+   "XRP"
+  ],
+  "title": "Canary's spot XRP fund starts trading on Nasdaq",
+  "source": "US Securities and Exchange Commission (company filing)",
+  "url": "https://www.sec.gov/Archives/edgar/data/2039505/000199937126007350/xrpc-10k_123125.htm",
+  "checked": true
+ },
+ {
+  "id": "ev-20251202-chainlink-etf",
+  "day": "2025-12-02",
+  "kind": "rules",
+  "markets": [
+   "LINK"
+  ],
+  "title": "Grayscale's Chainlink trust starts trading on NYSE Arca",
+  "source": "US Securities and Exchange Commission (company filing)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1852025/000119312526104216/glnk-20251231.htm",
+  "checked": true
+ },
+ {
+  "id": "ev-20251203-fusaka",
+  "day": "2025-12-03",
+  "kind": "network",
+  "markets": [
+   "ETH"
+  ],
+  "title": "Ethereum's Fusaka upgrade goes live on mainnet",
+  "source": "ethereum.org",
+  "url": "https://ethereum.org/ethereum-forks/",
+  "checked": true
+ },
+ {
+  "id": "ev-20251204-cftc-spot-crypto",
+  "day": "2025-12-04",
+  "kind": "rules",
+  "markets": [
+   "BTC",
+   "ETH",
+   "XRP",
+   "LTC",
+   "LINK"
+  ],
+  "title": "US CFTC says spot crypto products will begin trading on its registered exchanges",
+  "source": "Commodity Futures Trading Commission",
+  "url": "https://www.cftc.gov/PressRoom/PressReleases/9145-25",
+  "checked": true
+ },
+ {
+  "id": "ev-20251210-fomc-cut",
+  "day": "2025-12-10",
+  "kind": "rates",
+  "markets": [],
+  "title": "Federal Reserve cuts its policy rate by a quarter point to 3.50% to 3.75%",
+  "source": "Federal Reserve",
+  "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20251210a.htm",
+  "checked": true
+ },
+ {
+  "id": "ev-20260107-blob-increase",
+  "day": "2026-01-07",
+  "kind": "network",
+  "markets": [
+   "ETH"
+  ],
+  "title": "Ethereum raises its blob target to 14 per block and the maximum to 21",
+  "source": "ethereum.org",
+  "url": "https://ethereum.org/roadmap/fusaka/",
+  "checked": true
+ },
+ {
+  "id": "ev-20260128-fomc-hold",
+  "day": "2026-01-28",
+  "kind": "rates",
+  "markets": [],
+  "title": "Federal Reserve holds its policy rate at 3.50% to 3.75%",
+  "source": "Federal Reserve",
+  "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260128a.htm",
+  "checked": true
+ },
+ {
+  "id": "ev-20260317-sec-token-taxonomy",
+  "day": "2026-03-17",
+  "kind": "rules",
+  "markets": [
+   "BTC",
+   "ETH",
+   "XRP",
+   "LTC",
+   "LINK"
+  ],
+  "title": "US SEC sets out crypto asset categories and says digital commodities are not securities",
+  "source": "US Securities and Exchange Commission",
+  "url": "https://www.sec.gov/newsroom/speeches-statements/atkins-remarks-regulation-crypto-assets-031726",
+  "checked": true
+ },
+ {
+  "id": "ev-20260318-fomc-hold",
+  "day": "2026-03-18",
+  "kind": "rates",
+  "markets": [],
+  "title": "Federal Reserve holds its policy rate at 3.50% to 3.75%",
+  "source": "Federal Reserve",
+  "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260318a.htm",
+  "checked": true
+ },
+ {
+  "id": "ev-20260429-fomc-hold",
+  "day": "2026-04-29",
+  "kind": "rates",
+  "markets": [],
+  "title": "Federal Reserve holds its policy rate at 3.50% to 3.75%",
+  "source": "Federal Reserve",
+  "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260429a.htm",
+  "checked": true
+ },
+ {
+  "id": "ev-20260514-senate-clarity",
+  "day": "2026-05-14",
+  "kind": "rules",
+  "markets": [
+   "BTC",
+   "ETH",
+   "XRP",
+   "LTC",
+   "LINK"
+  ],
+  "title": "US Senate Banking Committee advances the Clarity Act, 15 to 9",
+  "source": "US Senate Banking Committee",
+  "url": "https://www.banking.senate.gov/newsroom/majority/chairman-scott-senate-banking-committee-advance-clarity-act-in-historic-bipartisan-vote/",
+  "checked": true
+ }
+]
