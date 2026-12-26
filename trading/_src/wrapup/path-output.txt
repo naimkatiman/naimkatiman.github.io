@@ -1,0 +1,12 @@
+PASS the page opens
+PASS $12 spread, $7 slippage, $11 fees and 30 minutes late leave $38 of $100  [$38]
+PASS Mini Bloomberg: the tool page opens and shows its start command  [npx github:naimkatiman/mini-bloomberg]
+PASS Mini Bloomberg: the demo runs  [4074 characters shown]
+PASS Mini Hedge Fund: the tool page opens and shows its start command  [git clone https://github.com/naimkatiman/mini-hedge-fund
+cd mini-hedge-fund
+python3 fund.p]
+PASS Mini Hedge Fund: the demo runs  [5471 characters shown]
+FAIL no error on the way  [Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:52831/favicon.ico]
+PASS no file missing on the way
+1 failed
+exit 1
