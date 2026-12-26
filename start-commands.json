@@ -1,0 +1,106 @@
+{
+  "at": "2026-12-26T22:13:08.124Z",
+  "run": "https://github.com/naimkatiman/naimkatiman.github.io/actions/runs/52015909259",
+  "tools": {
+    "tradingrail": {
+      "ok": true,
+      "os": {
+        "macOS": {
+          "ok": true,
+          "reason": "it finished and printed what the page shows",
+          "seconds": 7
+        },
+        "Linux": {
+          "ok": true,
+          "reason": "it finished and printed what the page shows",
+          "seconds": 5
+        },
+        "Windows": {
+          "ok": true,
+          "reason": "it finished and printed what the page shows",
+          "seconds": 21
+        }
+      }
+    },
+    "holygrail": {
+      "ok": true,
+      "os": {
+        "macOS": {
+          "ok": true,
+          "reason": "its page answered on port 4173",
+          "seconds": 3
+        },
+        "Linux": {
+          "ok": true,
+          "reason": "its page answered on port 4173",
+          "seconds": 3
+        },
+        "Windows": {
+          "ok": true,
+          "reason": "its page answered on port 4173",
+          "seconds": 4
+        }
+      }
+    },
+    "mini-bloomberg": {
+      "ok": true,
+      "os": {
+        "macOS": {
+          "ok": true,
+          "reason": "its page answered on port 5173",
+          "seconds": 33
+        },
+        "Linux": {
+          "ok": true,
+          "reason": "its page answered on port 5173",
+          "seconds": 18
+        },
+        "Windows": {
+          "ok": true,
+          "reason": "its page answered on port 5173",
+          "seconds": 229
+        }
+      }
+    },
+    "mini-hedge-fund": {
+      "ok": true,
+      "os": {
+        "macOS": {
+          "ok": true,
+          "reason": "its page answered on port 8765",
+          "seconds": 3
+        },
+        "Linux": {
+          "ok": true,
+          "reason": "its page answered on port 8765",
+          "seconds": 3
+        },
+        "Windows": {
+          "ok": true,
+          "reason": "its page answered on port 8765",
+          "seconds": 7
+        }
+      }
+    },
+    "tradeclaw": {
+      "ok": true,
+      "os": {
+        "macOS": {
+          "ok": true,
+          "reason": "it finished and printed what the page shows",
+          "seconds": 3
+        },
+        "Linux": {
+          "ok": true,
+          "reason": "it finished and printed what the page shows",
+          "seconds": 2
+        },
+        "Windows": {
+          "ok": true,
+          "reason": "it finished and printed what the page shows",
+          "seconds": 9
+        }
+      }
+    }
+  }
+}
