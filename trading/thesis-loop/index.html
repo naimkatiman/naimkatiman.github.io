@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-live="off" data-key="off">
+<head>
+<meta charset="utf-8">
+<title>Thesis Loop: does your trading idea stay above water?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Trading agents that research, build, test, practise and learn, and never trade without your yes. A free replay on recorded crypto prices, with paper money only.">
+<link rel="canonical" href="https://naimkatiman.github.io/trading/thesis-loop/">
+<meta property="og:title" content="Thesis Loop"><meta property="og:description" content="Trading agents that research, build, test, practise and learn, and never trade without your yes. A free replay on recorded crypto prices, with paper money only."><meta property="og:type" content="website"><meta property="og:url" content="https://naimkatiman.github.io/trading/thesis-loop/"><meta property="og:image" content="https://naimkatiman.github.io/trading/thesis-loop/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A 3D survey map of one trading idea, standing in water"><meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="preload" href="./fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header id="bar">
+  <a class="brand" href="#start" aria-label="Thesis Loop, first screen"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c8 0 13 5 13 12 0 8-6 14-14 14C7 29 3 23 3 17 3 9 8 3 16 3z"/><path d="M17 8c5 0 8 3 8 8 0 5-4 8-9 8s-8-3-8-8 4-8 9-8z"/><path d="M17 13c2.5 0 4 1.5 4 3.500S19 20 16.5 20 13 18.5 13 16.5 14.500 13 17 13z"/></svg><span>Thesis Loop</span></a>
+  <div class="clock"><span id="mode"></span><span id="worth"></span><b id="day"></b></div>
+  <div id="steps" class="steps" hidden><button id="d1" type="button">+1 day</button><button id="d7" type="button">+1 week</button><button id="play" type="button">Play</button></div>
+  <b id="money" title="What the paper desk is worth"></b>
+  <button id="stop" type="button" class="btn danger" disabled>Stop all</button>
+  <details id="menu"><summary aria-label="Settings">Settings</summary><div id="menu-items"></div></details>
+</header>
+<nav id="loop" aria-label="The six stages">
+  <a href="#research" data-go="research">Research</a><a href="#build" data-go="build">Build</a><a href="#test" data-go="test">Test</a><a href="#live" data-go="live">Trade</a><a href="#watch" data-go="watch">Watch</a><a href="#review" data-go="review">Review</a>
+</nav>
+<div id="feed" role="status" hidden></div>
+<section id="needs" aria-label="Waiting for your yes" hidden></section>
+<main id="main" tabindex="-1"><header class="top"><h1>Does your trading idea stay above water?</h1><p class="lede">Opening the desk.</p></header></main>
+<footer><p>Thesis Loop trades paper money and has no code that can send a real order. Nothing here is investment advice, and past results say little about future ones.</p><p>Recorded prices: <a href="https://github.com/coinmetrics/data">Coin Metrics</a>, reduced to one a day and used under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>, for non-commercial use only. <a href="licences.txt">All licences</a>. The six-stage loop was inspired by <a href="https://www.openworlds.ai/">OpenWorlds</a>. This project is not connected to it.</p></footer>
+<div id="busy" role="status" hidden><span></span><i></i></div>
+<div id="toast" role="status" hidden></div>
+<noscript><p>Thesis Loop needs JavaScript to run its tests.</p></noscript>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
