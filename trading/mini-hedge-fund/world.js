@@ -19,7 +19,9 @@ const MATS = {
 
 export async function loadRacers() {
   // the shapes come gzipped, because a static host may not compress a binary file itself
-  const unzip = (r) => new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+  // if the host already unzipped it on the way (Content-Encoding: gzip), the bytes no longer start with 1f 8b
+  const unzip = async (r) => { const raw = await r.arrayBuffer(), b = new Uint8Array(raw, 0, 2);
+    return b[0] === 0x1f && b[1] === 0x8b ? new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer() : raw; };
   const [man, bin] = await Promise.all([fetch("racers.json").then((r) => r.json()), fetch("racers.bin.gz").then(unzip)]);
   const mats = {}, mat = (k) => (mats[k] ||= MATS[k]());
   const build = (prefix) => {

@@ -239,6 +239,7 @@ const day = $("#race-day"), bar = $("#race-bar i");
 const money = (v) => "$" + Math.round(v).toLocaleString("en-US");
 const pops = [];
 function popFee(m) { // a "−$14 fee" that floats up from the robot when it pays a fee
+  if (!renderer) return; // no 3D on this device: nothing to float it from
   const el = document.createElement("span"); el.className = "pop"; el.setAttribute("aria-hidden", "true"); el.textContent = `−${money(m.fee)} fee`; stage.appendChild(el); pops.push({ el, t: 0 });
 }
 const ring = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.04, 8, 64), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }));
