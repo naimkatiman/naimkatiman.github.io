@@ -50,7 +50,7 @@ try {
 } catch (e) { stage.classList.add("flat"); }
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 400);
-const W = 40, H = 2.6, ZR = -0.8, ZH = 0.8; // track length, height of a full swing, the two lanes (robot left, holding right, as in the VS bar)
+const W = 40, H = 2.6, ZR = -1.25, ZH = 1.25; // track length, height of a full swing, the two lanes (robot left, holding right, as in the VS bar)
 
 if (renderer) { // soft panels of light baked into a reflection map, so metal looks like metal
   const env = new THREE.Scene(), panel = (c, x, y, z, s) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
@@ -68,18 +68,18 @@ const floor = studio(scene);
 
 // ---------- the ground is money: two tracks of floating blocks, one block for every 5 days ----------
 const PER = 5, NB = Math.ceil(DAYS / PER), BL = W / NB;
-const blockGeo = new THREE.BoxGeometry(BL * 0.9, 0.16, 0.92), ribGeo = new THREE.BoxGeometry(BL * 0.9, 1, 0.92);
-function track(hex, z, glass) { // the robot's blocks are brushed gold, the coin's frosted blue glass you can see the robot through
-  const top = new THREE.InstancedMesh(blockGeo, new THREE.MeshStandardMaterial(glass ? { color: 0xffffff, roughness: 0.22, metalness: 0.0, transparent: true, opacity: 0.8, emissive: 0x0b2a4a, emissiveIntensity: 0.6, envMapIntensity: 0.6 } : { color: 0xffffff, roughness: 0.38, metalness: 0.55, envMapIntensity: 0.9 }), NB);
-  const rib = new THREE.InstancedMesh(ribGeo, new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: 0.09, depthWrite: false }), NB);
-  top.castShadow = top.receiveShadow = true; top.frustumCulled = rib.frustumCulled = false; scene.add(top, rib);
-  return { top, rib, z, up: new THREE.Color(hex), dn: new THREE.Color(hex).lerp(new THREE.Color(0xa0412f), 0.55), y: new Float32Array(NB) };
+const blockGeo = new THREE.BoxGeometry(BL * 0.9, 0.16, 0.92), ribGeo = new THREE.BoxGeometry(0.05, 1, 0.05);
+function track(hex, z, glass) { // solid blocks: the robot's brushed gold, the coin's glossy blue
+  const top = new THREE.InstancedMesh(blockGeo, new THREE.MeshStandardMaterial(glass ? { color: 0xffffff, roughness: 0.25, metalness: 0.1, envMapIntensity: 0.8 } : { color: 0xffffff, roughness: 0.38, metalness: 0.45, envMapIntensity: 0.9 }), NB);
+  const rib = new THREE.InstancedMesh(ribGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(0.45) }), NB); // a thin stem from the $10,000 line up to each block
+  top.castShadow = top.receiveShadow = true; top.frustumCulled = rib.frustumCulled = false; rib.visible = false; scene.add(top, rib); // floating blocks, no stems
+  return { top, rib, z, up: new THREE.Color(hex), dn: new THREE.Color(0xe5483b), y: new Float32Array(NB) };
 }
 const robotTrack = track(ROBOT, ZR, false), holdTrack = track(HOLD, ZH, true);
 // the $10,000 line both started from: one thin bright line, and a faint glass sheet so above and below read at a glance
 const line = new THREE.Mesh(new THREE.BoxGeometry(W + 2, 0.022, 0.022), new THREE.MeshBasicMaterial({ color: 0xdff3ff }));
 line.position.set(W / 2 - 1, 0, 0); scene.add(line);
-const sheet = new THREE.Mesh(new THREE.PlaneGeometry(W + 2, 2.6), new THREE.MeshBasicMaterial({ color: 0x9fd4ff, transparent: true, opacity: 0.035, depthWrite: false, side: THREE.DoubleSide }));
+const sheet = new THREE.Mesh(new THREE.PlaneGeometry(W + 2, 3.6), new THREE.MeshBasicMaterial({ color: 0x9fd4ff, transparent: true, opacity: 0.035, depthWrite: false, side: THREE.DoubleSide }));
 sheet.rotation.x = -Math.PI / 2; sheet.position.set(W / 2 - 1, 0, 0); scene.add(sheet);
 
 let run = null, frame = 0, picked = null, scale = 1, speed = 1, shareText = "", shot = null;
@@ -102,13 +102,13 @@ function shapeLand(upto) {
       tr.y[b] += (y - tr.y[b]) * (still || !on ? 1 : 0.35);
       const yy = tr.y[b], x = (b + 0.5) * BL;
       M.compose(P.set(x, yy, tr.z), Q, S.set(1, on ? 1 : 0.0001, on ? 1 : 0.0001)); tr.top.setMatrixAt(b, M);
-      tr.top.setColorAt(b, yy >= 0 ? tr.up : tr.dn);
+      tr.top.setColorAt(b, yy >= -0.04 * H ? tr.up : tr.dn); // red once a block sits clearly below the $10,000 line
       const hgt = Math.max(0.0001, Math.abs(yy) - 0.08);
-      M.compose(P.set(x, yy / 2 - Math.sign(yy) * 0.04, tr.z), Q, S.set(1, on ? hgt : 0.0001, on ? 1 : 0.0001)); tr.rib.setMatrixAt(b, M);
+      M.compose(P.set(x, yy / 2 - Math.sign(yy) * 0.04, tr.z), Q, S.set(on ? 1 : 0.0001, on ? hgt : 0.0001, on ? 1 : 0.0001)); tr.rib.setMatrixAt(b, M);
     }
     tr.top.instanceMatrix.needsUpdate = tr.rib.instanceMatrix.needsUpdate = true; tr.top.instanceColor.needsUpdate = true;
   }
-  line.visible = sheet.visible = !!run;
+  line.visible = sheet.visible = gateG.visible = !!run; // the start photo is just the two of them
 }
 
 // fee flags: a small amber flag where the robot traded; tap one to see what it cost
@@ -135,8 +135,11 @@ function want() {
     p = narrow ? new THREE.Vector3(-6.6, 1.7, -0.5) : new THREE.Vector3(-4.0, 1.6, -2.2); l = narrow ? new THREE.Vector3(0, 0.85, 0) : new THREE.Vector3(0.8, 0.9, 0);
   } else if (!run.done) { // racing: behind, above and to one side, far enough back to show the gap between them
     const x = xOf(f), yr = robot ? robot.position.y : 0, yh = coin ? coin.position.y : 0, mid = Math.max(-1.2, (yr + yh) / 2), gap = Math.abs(yr - yh);
-    p = narrow ? new THREE.Vector3(x - 9.6, mid + 3.4 + gap * 0.9, 3.8) : new THREE.Vector3(x - 7.6, mid + 2.6 + gap * 0.8, 5.0); // higher when they are far apart, so neither hides the other
-    l = new THREE.Vector3(x + (narrow ? 1.6 : 2.6), mid + 0.3, 0);
+    p = narrow ? new THREE.Vector3(x - 9.6, mid + 3.4, 3.8) : new THREE.Vector3(x - 7.6, mid + 2.6, 5.0);
+    // the line from the camera to the robot's chest must pass above the coin's track: lift the camera until it does
+    const zc = p.z, zEdge = ZH - 0.5, t = (zc - zEdge) / (zc - ZR), need = (yh + 0.35 - t * (yr + 0.7)) / (1 - t);
+    p.y = Math.max(p.y, need);
+    l = new THREE.Vector3(x + (narrow ? 1.6 : 2.6), mid + 0.3, narrow ? -0.5 : 0);
     // key moments move the camera: a side-on look when the lead changes, a quick push in on the robot at a fee
     if (shot) {
       const k = Math.sin(Math.min(1, shot.t / shot.len) * Math.PI);
@@ -154,12 +157,12 @@ function want() {
 function fitDone() {
   const narrow = stage.clientWidth < 720, w2 = stage.clientWidth, h2 = stage.clientHeight;
   const card = $("#race-result").getBoundingClientRect(), st = stage.getBoundingClientRect();
-  const box = narrow ? { x0: 0.06, x1: 0.94, y0: ($(".running").getBoundingClientRect().bottom - st.top + 10) / h2, y1: (card.top - st.top - 8) / h2 } : { x0: (card.right - st.left + 30) / w2, x1: 0.96, y0: 0.24, y1: 0.94 };
+  const box = narrow ? { x0: 0.06, x1: 0.94, y0: Math.max(0.05, ($(".running").getBoundingClientRect().bottom - st.top + 10) / h2), y1: (card.top - st.top - 8) / h2 } : { x0: (card.right - st.left + 30) / w2, x1: 0.96, y0: 0.24, y1: 0.94 };
   const pts = [];
-  for (const m of [robot, coin]) { pts.push(m.position.clone(), m.position.clone().add(new THREE.Vector3(0, 1.7, 0))); }
+  for (const m of [robot, coin]) for (const dz of [-0.9, 0.9]) pts.push(m.position.clone().add(new THREE.Vector3(0, 0, dz)), m.position.clone().add(new THREE.Vector3(0, 1.9, dz))); // with room for arms
   // from in front, looking back through the gate, so its light frames the two of them from behind
   for (const m of [robot, coin]) pts.push(new THREE.Vector3(W - 5, m.position.y, m.position.z));
-  const dir = new THREE.Vector3(0.88, 0.3, 0.36).normalize(), L = robot.position.clone().add(coin.position).multiplyScalar(0.5).add(new THREE.Vector3(0, 0.7, 0));
+  const dir = new THREE.Vector3(0.94, 0.3, 0.16).normalize(), L = robot.position.clone().add(coin.position).multiplyScalar(0.5).add(new THREE.Vector3(0, 0.7, 0));
   let d = 9; camera.aspect = w2 / h2; camera.clearViewOffset(); camera.updateProjectionMatrix();
   for (let i = 0; i < 10; i++) {
     camera.position.copy(L).addScaledVector(dir, d); camera.lookAt(L); camera.updateMatrixWorld();

@@ -255,3 +255,13 @@ main .band.faq,main .band.next{padding-block:clamp(36px,4vw,64px)}
 .how{text-shadow:0 1px 6px #000}
 .pop{font-size:18px}
 .vs small{font-size:12px}
+/* the fixes the coordinator listed */
+#vs-fee{font-size:13px!important;opacity:.9}
+@media (max-width:719px){
+ .race[data-state=done] .running{display:none}
+ .race[data-state=done] .result{padding:14px 16px}
+ .race[data-state=done] #res-head{font-size:24px}
+ .race[data-state=done] .result .acts{flex-wrap:nowrap;gap:8px;margin-top:10px}
+ .race[data-state=done] .result .acts .btn{min-height:44px;font-size:14px;padding:0 8px}
+ .race[data-state=done] .result .acts .btn.solid{flex:1.5 1 0}
+}

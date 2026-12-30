@@ -17,6 +17,8 @@ const MATS = {
   navy: () => new THREE.MeshStandardMaterial({ color: 0x23466e, metalness: 0.3, roughness: 0.45 }),
 };
 
+const XRAY_R = new THREE.MeshBasicMaterial({ color: 0xb07a22, depthFunc: THREE.GreaterDepth, depthWrite: false });
+const XRAY_H = new THREE.MeshBasicMaterial({ color: 0x3f79ad, depthFunc: THREE.GreaterDepth, depthWrite: false });
 export async function loadRacers() {
   // the shapes come gzipped, because a static host may not compress a binary file itself
   const unzip = (r) => new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
@@ -33,7 +35,9 @@ export async function loadRacers() {
         for (let i = 0; i < P.length; i++) { P[i] = pos[i] * man.scale; N[i] = nor[i] / 127; }
         const geo = new THREE.BufferGeometry();
         geo.setAttribute("position", new THREE.BufferAttribute(P, 3)); geo.setAttribute("normal", new THREE.BufferAttribute(N, 3)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
-        const m = new THREE.Mesh(geo, mat(p.mat)); m.name = p.name; m.castShadow = true; node.add(m);
+        const m = new THREE.Mesh(geo, mat(p.mat)); m.name = p.name; m.castShadow = true; m.renderOrder = 2; node.add(m);
+        // a solid silhouette in the racer's colour that shows only where something stands in front of it, so no camera angle can hide a racer
+        const ghost = new THREE.Mesh(geo, prefix === "robot" ? XRAY_R : XRAY_H); ghost.renderOrder = 1; node.add(ghost);
         if (p.name.startsWith("eye") || p.name.startsWith("cwhite") || p.name.startsWith("cpupil")) (root.userData.eyes ||= []).push(m);
       }
     }
@@ -70,22 +74,26 @@ export function studio(scene) {
 }
 
 export function gate(W) {
-  // a tall frame of light that spans both tracks: the brightest thing on the stage, so there is something to run to
+  // a solid arch across both tracks: dark metal pillars and beam, lit strips on their inner faces and a glowing FINISH sign
   const g = new THREE.Group(); g.position.x = W;
-  const lit = new THREE.MeshBasicMaterial({ color: 0xfff4e0 });
-  const TOP = 4.2, Z = 1.75, T = 0.1;
-  for (const z of [-Z, Z]) { const post = new THREE.Mesh(new THREE.BoxGeometry(T, TOP + 3, T), lit); post.position.set(0, (TOP - 3) / 2, z); g.add(post); }
-  const bar = new THREE.Mesh(new THREE.BoxGeometry(T, T, Z * 2 + T), lit); bar.position.y = TOP; g.add(bar);
-  // a soft halo round the frame, drawn as glowing cards that always face the camera
-  const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), r = x.createRadialGradient(64, 64, 0, 64, 64, 64);
-  r.addColorStop(0, "rgba(255,220,170,0.5)"); r.addColorStop(0.3, "rgba(255,200,140,0.14)"); r.addColorStop(1, "rgba(255,190,120,0)"); x.fillStyle = r; x.fillRect(0, 0, 128, 128);
-  const halo = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false });
-  for (const [y, z, s] of [[TOP, 0, 4.2], [TOP, -Z, 2.2], [TOP, Z, 2.2], [0.6, -Z, 1.6], [0.6, Z, 1.6]]) { const h = new THREE.Sprite(halo); h.position.set(0, y, z); h.scale.setScalar(s); g.add(h); }
-  const light = new THREE.PointLight(0xffd9a0, 40, 16, 2); light.position.set(-1.2, 2.2, 0); g.add(light);
+  const metal = new THREE.MeshStandardMaterial({ color: 0x2a2f36, roughness: 0.35, metalness: 0.8 });
+  const lit = new THREE.MeshBasicMaterial({ color: 0xfff1d8 });
+  const TOP = 4.2, Z = 2.7, T = 0.34;
+  for (const s of [-1, 1]) {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(T, TOP + 3.2, T), metal); post.position.set(0, (TOP - 3.2) / 2, s * Z); post.castShadow = true; g.add(post);
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(T * 0.5, TOP + 3.0, 0.03), lit); strip.position.set(0, (TOP - 3.2) / 2, s * (Z - T / 2 - 0.016)); g.add(strip);
+  }
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(T, 0.7, Z * 2 + T), metal); beam.position.y = TOP; g.add(beam);
+  const under = new THREE.Mesh(new THREE.BoxGeometry(T * 0.5, 0.03, Z * 2 - T), lit); under.position.y = TOP - 0.366; g.add(under);
+  const c = document.createElement("canvas"); c.width = 1024; c.height = 160; const x = c.getContext("2d");
+  x.fillStyle = "#14171b"; x.fillRect(0, 0, 1024, 160); x.fillStyle = "#ffe9c4"; x.font = "700 104px Barlow, system-ui, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("FINISH", 512, 84);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  for (const s of [-1, 1]) { const sign = new THREE.Mesh(new THREE.PlaneGeometry(Z * 1.6, Z * 1.6 * 160 / 1024), new THREE.MeshBasicMaterial({ map: tex })); sign.position.set(s * (T / 2 + 0.01), TOP, 0); sign.rotation.y = s * Math.PI / 2; g.add(sign); }
+  const light = new THREE.PointLight(0xffd9a0, 30, 14, 2); light.position.set(-1.0, TOP - 1.0, 0); g.add(light);
   // a chequered finish line across both tracks
   const cv = document.createElement("canvas"); cv.width = 64; cv.height = 512; const k = cv.getContext("2d");
   for (let i = 0; i < 2; i++) for (let j = 0; j < 16; j++) { k.fillStyle = (i + j) % 2 ? "#f1f0ea" : "#15181b"; k.fillRect(i * 32, j * 32, 32, 32); }
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-  const line = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.02, Z * 2), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.9 })); line.position.y = 0.01; g.add(line);
+  const ctex = new THREE.CanvasTexture(cv); ctex.colorSpace = THREE.SRGBColorSpace;
+  const line = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.02, Z * 2), new THREE.MeshBasicMaterial({ map: ctex, transparent: true, opacity: 0.9 })); line.position.y = 0.01; g.add(line);
   return g;
 }
