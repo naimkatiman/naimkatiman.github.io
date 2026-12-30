@@ -244,3 +244,14 @@ main .band.faq,main .band.next{padding-block:clamp(36px,4vw,64px)}
  .result h2{margin-bottom:6px}
  .hint{font-size:12px}
 }
+/* version 3: dark studio stage */
+.pick.hold svg .e{fill:var(--blue,#6cb4f0)}
+.pick svg .m{fill:none;stroke:var(--blue,#6cb4f0);stroke-width:1.5;stroke-linecap:round}
+.race{background:#07090c}
+@media (min-width:720px){.race[data-state=done] h1{font-size:clamp(28px,3vw,40px)}}
+/* version 3 round 2 */
+@media (min-width:720px){.race[data-state=done] h1,.race[data-state=done] .tag{display:none}}
+@media (max-width:719px){.race[data-state=done] #res-trades{display:none}.race[data-state=done] .result .detail{margin:6px 0 0}}
+.how{text-shadow:0 1px 6px #000}
+.pop{font-size:18px}
+.vs small{font-size:12px}

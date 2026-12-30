@@ -74,9 +74,9 @@ C = []
 C.append(cyl("coin", "blue", (0, 0, 0.62), 0.42, 0.16, rot=(0, math.pi / 2, 0), verts=64, bevel=0.03))
 C.append(torus("rimF", "silver", (0.08, 0, 0.62), 0.385, 0.028, rot=(0, math.pi / 2, 0)))
 C.append(torus("rimB", "silver", (-0.08, 0, 0.62), 0.385, 0.028, rot=(0, math.pi / 2, 0)))
-for k in range(36):  # milled edge
-    a = k / 36 * 2 * math.pi
-    C.append(cube(f"mill{k}", "silver", (0, math.cos(a) * 0.425, 0.62 + math.sin(a) * 0.425), (0.075, 0.012, 0.012), bevel=0.004, seg=1))
+# a clean rim: a rounded outer band and a fine inner ring on each face
+C.append(torus("band", "silver", (0, 0, 0.62), 0.425, 0.05, rot=(0, math.pi / 2, 0)))
+for xf in (0.083, -0.083): C.append(torus(f"ring{xf}", "silver", (xf, 0, 0.62), 0.33, 0.01, rot=(0, math.pi / 2, 0)))
 # a $ on the back, which faces the camera during the race
 bpy.ops.object.text_add(location=(-0.09, 0, 0.62), rotation=(math.pi / 2, 0, -math.pi / 2))
 t = bpy.context.object; t.data.body = "$"; t.data.align_x = "CENTER"; t.data.align_y = "CENTER"; t.data.size = 0.5; t.data.extrude = 0.012
