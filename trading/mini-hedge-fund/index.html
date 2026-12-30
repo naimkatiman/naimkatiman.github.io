@@ -21,55 +21,91 @@
 <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/fonts/barlow-500.woff2">
 <link rel="stylesheet" href="../assets/type.css">
 <link rel="stylesheet" href="../assets/tool.css">
+<link rel="stylesheet" href="race.css">
 <script>try{document.documentElement.dataset.studio=localStorage.getItem("lab-studio")==="dark"?"dark":"light"}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mini Hedge Fund","description":"Two simple strategies trade $10,000 of paper money on live prices of Bitcoin, Ether, Solana and a gold token, against buy-and-hold, with fees and slippage charged. Plain Python, no keys, no packages to install.","url":"https://naimkatiman.github.io/trading/mini-hedge-fund/","applicationCategory":"FinanceApplication","operatingSystem":"Windows, macOS, Linux","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Naim Katiman","url":"https://github.com/naimkatiman"},"sameAs":["https://github.com/naimkatiman/mini-hedge-fund"]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I need to use a terminal?","acceptedAnswer":{"@type":"Answer","text":"No. Download the ZIP from GitHub, unzip it and double-click start.bat on Windows or start.command on a Mac."}},{"@type":"Question","name":"Is any real money involved?","acceptedAnswer":{"@type":"Answer","text":"No. The fund trades $10,000 of paper money and never connects to a broker or exchange account."}},{"@type":"Question","name":"Something didn't start. What now?","acceptedAnswer":{"@type":"Answer","text":"Run python3 fund.py --doctor. It checks Python, the folder, the port, the clock and each price source, and changes nothing."}},{"@type":"Question","name":"Can I try my own settings?","acceptedAnswer":{"@type":"Answer","text":"Yes. Under the replay table, Try your own settings replays a daily robot with your rules beside its usual ones and holding, and splits the replay in half to show settings fitted to one stretch of prices."}}]}</script>
 </head>
 <body>
-<a class="skip" href="#start">Skip to the start command</a>
-<div class="hero">
+<a class="skip" href="#get">Skip to how to run it</a>
+<div class="hero race-hero">
 <header class="bar"><a class="mark" href="../">Open source trading lab</a><div class="right"><button type="button" class="lamp" data-studio-switch aria-label="Switch to the dark studio" aria-pressed="false"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div>
  <nav aria-label="The five tools" class="tabs"><ol class="dock"><li><a href="../tradingrail/" aria-label="TradingRail">TradingRail</a></li><li><a href="../holygrail/" aria-label="Holy Grail">Holy Grail</a></li><li><a href="../mini-bloomberg/" aria-label="Mini Bloomberg">Mini Bloomberg</a></li><li><a href="../mini-hedge-fund/" aria-current="page" aria-label="Mini Hedge Fund">Mini Hedge Fund</a></li><li><a href="../tradeclaw/" aria-label="TradeClaw">TradeClaw</a></li></ol></nav></header>
-<div class="wrap grid">
- <div class="say">
-  <p class="tag"><b>Mini Hedge Fund</b><span class="sep" aria-hidden="true">·</span>Paper-trading fund</p>
-  <h1>Find out if a simple strategy beats buy-and-hold.</h1>
-  <p class="lede">Two simple strategies trade $10,000 of paper money on live prices of Bitcoin, Ether, Solana and a gold token, side by side with just buying and holding. No account, no API key, no packages to install.</p>
-  <div id="start"><div class="cmd"><pre tabindex="0" aria-label="Mini Hedge Fund start command"><code>git clone https://github.com/naimkatiman/mini-hedge-fund
-cd mini-hedge-fund
-python3 fund.py</code></pre><button type="button" data-copy="git clone https://github.com/naimkatiman/mini-hedge-fund
-cd mini-hedge-fund
-python3 fund.py" aria-label="Copy the Mini Hedge Fund start command">Copy</button></div><p class="note">Needs git and Python 3.10 or newer. On Windows type py instead of python3. No internet? Add --demo. Free and MIT licensed.</p><p class="tested" data-tested="mini-hedge-fund" hidden></p></div>
-  <div class="actions"><a class="btn solid" href="demo/">Try the demo in your browser</a><a class="btn" href="https://github.com/naimkatiman/mini-hedge-fund">View the code on GitHub</a></div>
+<section id="race" class="race" data-state="ask" aria-labelledby="race-h">
+ <canvas id="race-canvas" aria-hidden="true"></canvas>
+ <div class="race-ui">
+  <p class="tag"><b>Mini Hedge Fund</b><span class="sep" aria-hidden="true">·</span>free<span class="sep" aria-hidden="true">·</span><a href="https://github.com/naimkatiman/mini-hedge-fund">Code on GitHub</a></p>
+  <h1 id="race-h">Can a simple robot beat just&nbsp;holding?</h1>
+  <p class="q">Who has more after 250 days? Make your call.</p>
+  <div class="ask">
+   <div class="picks"><button type="button" class="pick robot" data-call="robot"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="5"/><rect x="5" y="11" width="10" height="7" rx="3.5"/><circle cx="8" cy="7" r="1.1" class="e"/><circle cx="12" cy="7" r="1.1" class="e"/></svg>The robot</button><button type="button" class="pick hold" data-call="hold"><svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="15" rx="7" ry="2.6"/><ellipse cx="10" cy="11" rx="7" ry="2.6"/><ellipse cx="10" cy="7" rx="7" ry="2.6"/></svg>Just holding</button></div>
+   <p class="how">Paper money · Made-up prices · Fees included</p>
+  </div>
+  <div class="running"><span id="your-pick" class="chip"></span><span id="race-day" class="day"></span><span class="made">Made-up prices</span></div>
+  <div id="race-bar" class="progress" aria-hidden="true"><i></i></div>
+  <div id="race-result" class="result" role="status" hidden>
+   <p id="res-you" class="you"></p>
+   <h2 id="res-head"></h2>
+   <dl class="pair"><div class="r"><dt>Robot</dt><dd id="res-robot"></dd></div><div class="h"><dt>Holding</dt><dd id="res-hold"></dd></div></dl>
+   <p class="detail"><span id="res-trades"></span> <span id="res-tally"></span></p>
+   <p class="link">On real Kraken prices the robot beat holding in 3 of 4 tests, mostly by falling less.</p>
+   <div class="acts"><a class="btn solid" href="#get">Try real prices</a><button type="button" class="btn" id="res-again">Race again</button><button type="button" class="btn" id="res-share">Share</button></div>
+  </div>
  </div>
- <div class="module" data-only="test" data-name="Mini Hedge Fund"><a href="../#test"><img class="light" src="../assets/test-light.webp" alt="" width="1040" height="960" fetchpriority="high"><img class="dark" src="../assets/test-dark.webp" alt="" width="1040" height="960" loading="lazy"><span>See it on the instrument</span></a><p>Call the winner, then run 250 days of random example prices.</p></div>
-</div>
+ <div id="tag-robot" class="flag robot" aria-hidden="true"><span>Robot</span><b>$10,000</b></div>
+ <div id="tag-hold" class="flag hold" aria-hidden="true"><span>Holding</span><b>$10,000</b></div>
+ <div id="tag-fee" class="flag fee" aria-hidden="true"><span>Robot&#39;s fees</span><b>$0</b></div>
+ <div id="even-tag" class="even" aria-hidden="true">$10,000 start</div>
+</section>
 </div>
 
 <main>
-<section class="band" aria-labelledby="see-h"><div class="wrap"><h2 id="see-h">Mini Hedge Fund at work</h2><figure><img class="shot" src="dashboard.webp" width="1440" height="900" alt="Mini Hedge Fund dashboard on made-up demo prices: an 18-month replay ends 18.09 percent behind buy-and-hold, with a line chart of the fund, holding and the gap between them"><figcaption>The dashboard leads with one number: how far ahead of or behind buy-and-hold the fund is. Here it is behind, and it says so. The picture and the browser demo use made-up prices.</figcaption></figure></div></section>
-
-<section class="band" aria-labelledby="get-h">
- <div class="wrap">
-  <h2 id="get-h">What you get</h2>
-  <ul class="feats"><li><h3>An answer in 10 seconds</h3><p>A replay of about 1.5 years on real daily prices straight away, so you see a result before the live fund has made a trade.</p></li><li><h3>Does it hold up?</h3><p>The same code on 15-minute, hourly and 4-hour candles too, each against buy-and-hold, with a plain verdict.</p></li><li><h3>A live forward test</h3><p>The paper fund trades once a day on prices it has never seen and survives restarts. That is the real test of any backtest.</p></li><li><h3>Costs always charged</h3><p>Fees and slippage on every trade. A feed outage shows as an outage, never as made-up prices.</p></li></ul>
-  
+<section class="band get" id="get" aria-labelledby="get-h">
+ <div class="wrap two">
+  <div class="lead"><h2 id="get-h">Run it on real prices</h2>
+  <p class="sub">Bitcoin, Ether, Solana and a gold token. Free, no account, no key.</p></div>
+  <div class="ways" data-tabs>
+   <div class="tabs-row" role="tablist" aria-label="How to run it">
+    <button type="button" role="tab" id="t-web" aria-controls="p-web" aria-selected="true">Browser</button>
+    <button type="button" role="tab" id="t-zip" aria-controls="p-zip" aria-selected="false" tabindex="-1">Download ZIP</button>
+    <button type="button" role="tab" id="t-cli" aria-controls="p-cli" aria-selected="false" tabindex="-1">Terminal</button>
+   </div>
+   <div class="panel" role="tabpanel" id="p-web" aria-labelledby="t-web"><p>A saved fund you can click through. Nothing to install.</p><a class="btn solid big" href="demo/">Open the live demo</a></div>
+   <div class="panel" role="tabpanel" id="p-zip" aria-labelledby="t-zip" hidden><p>Unzip it, then open start.bat on Windows or start.command on a Mac. It needs Python 3.10.</p><a class="btn solid big" href="https://github.com/naimkatiman/mini-hedge-fund/archive/refs/heads/main.zip">Download the ZIP</a></div>
+   <div class="panel" role="tabpanel" id="p-cli" aria-labelledby="t-cli" hidden><div class="cmd"><pre tabindex="0" aria-label="Mini Hedge Fund start command"><code>git clone https://github.com/naimkatiman/mini-hedge-fund
+cd mini-hedge-fund
+python3 fund.py</code></pre><button type="button" data-copy="git clone https://github.com/naimkatiman/mini-hedge-fund
+cd mini-hedge-fund
+python3 fund.py" aria-label="Copy the Mini Hedge Fund start command">Copy</button></div><p class="tested" data-tested="mini-hedge-fund" hidden></p></div>
+  </div>
+  <div class="proof" aria-labelledby="proof-h">
+   <h3 id="proof-h">On real prices, the robot beat holding in 3 of 4 tests</h3>
+   <p class="sub">The same rule, fees and slippage on real Kraken prices, 22 Dec 2026. It mostly won by falling less.</p>
+   <ol class="tests">
+   <li><span class="per">6 days<small>Holding ahead</small></span><span class="bars"><span class="b r neg" style="--w:1.4%"><i></i><em>−1.2%</em></span><span class="b h pos" style="--w:4.7%"><i></i><em>+4.0%</em></span></span></li>
+   <li><span class="per">3 weeks<small>Robot ahead</small></span><span class="bars"><span class="b r neg" style="--w:8.8%"><i></i><em>−7.5%</em></span><span class="b h neg" style="--w:17.2%"><i></i><em>−14.7%</em></span></span></li>
+   <li><span class="per">3 months<small>Robot ahead</small></span><span class="bars"><span class="b r neg" style="--w:9.4%"><i></i><em>−8.0%</em></span><span class="b h neg" style="--w:47.9%"><i></i><em>−40.9%</em></span></span></li>
+   <li><span class="per">1.5 years<small>Robot ahead</small></span><span class="bars"><span class="b r pos" style="--w:0.8%"><i></i><em>+0.7%</em></span><span class="b h neg" style="--w:44.8%"><i></i><em>−38.3%</em></span></span></li>
+   </ol>
+   <p class="key"><span class="r">Robot</span><span class="h">Holding</span>The white line is 0%.</p>
+   <p class="more"><a href="long-replay.svg">See the full table</a>, or run it yourself for today&#39;s prices.</p>
+  </div>
  </div>
 </section>
 
-<section class="band proof" aria-labelledby="proof-h"><div class="wrap"><h2 id="proof-h">One short test tells you almost nothing</h2><figure><img class="shot" src="long-replay.svg" width="1200" height="630" alt="Both strategies against buy-and-hold over 6 days, 3 weeks, 3 months and 1.5 years on real Kraken prices" loading="lazy"><figcaption>The same rules replayed over four periods on real Kraken prices, 22 Dec 2026. A green bar beat holding. Holding fell in three of the four, so a green bar can still be a loss. In rising markets the two robots have made less than holding. Run python3 fund.py --long-replay for today&#39;s table.</figcaption></figure></div></section>
+
+<section class="band facts" aria-label="What it is and is not">
+ <div class="wrap"><ul class="chips"><li>Paper money only</li><li>No account or key</li><li>Fees on every trade</li><li>Never a real order</li><li>Free, MIT licence</li><li>Runs on your computer</li></ul></div>
+</section>
 
 <section class="band faq" aria-labelledby="faq-h">
  <div class="wrap">
-  <h2 id="faq-h">Questions people ask</h2>
-  <dl><div><dt>Do I need to use a terminal?</dt><dd>No. Download the ZIP from GitHub, unzip it and double-click start.bat on Windows or start.command on a Mac.</dd></div><div><dt>Is any real money involved?</dt><dd>No. The fund trades $10,000 of paper money and never connects to a broker or exchange account.</dd></div><div><dt>Something didn&#39;t start. What now?</dt><dd>Run python3 fund.py --doctor. It checks Python, the folder, the port, the clock and each price source, and changes nothing.</dd></div><div><dt>Can I try my own settings?</dt><dd>Yes. Under the replay table, Try your own settings replays a daily robot with your rules beside its usual ones and holding, and splits the replay in half to show settings fitted to one stretch of prices.</dd></div></dl>
- </div>
-</section>
-
-<section class="band limits" aria-labelledby="lim-h">
- <div class="wrap">
-  <h2 id="lim-h">What it does not do</h2>
-  <ul><li>Paper money only. It never connects to a broker or exchange account.</li><li>Results use public prices with modeled fees and slippage, not real fills.</li><li>Gold is the PAXG token, which is not the spot gold price.</li><li>Two simple strategies, not a recommendation to trade them.</li></ul>
+  <h2 id="faq-h">Questions</h2>
+  <details><summary>Do I need to use a terminal?</summary><p>No. Download the ZIP, unzip it and double-click start.bat on Windows or start.command on a Mac.</p></details>
+  <details><summary>Is any real money involved?</summary><p>No. The fund trades $10,000 of paper money and never connects to a broker or exchange account.</p></details>
+  <details><summary>Something didn&#39;t start. What now?</summary><p>Run python3 fund.py --doctor. It checks Python, the folder, the port, the clock and each price source, and changes nothing.</p></details>
+  <details><summary>Can I try my own settings?</summary><p>Yes. Try your own settings replays a daily robot with your rules beside its usual ones and holding, and splits the replay in half to show settings fitted to one stretch of prices.</p></details>
+  <details><summary>Is the race the real robot?</summary><p>It is a plain version of Daily Trend: buy when the 20-day average rises above the 50-day one, sell when it drops back, 0.26% fee and 0.05% slippage per trade. The real one also sizes each trade to the market's swings and has a stop. The prices are made up, so the race shows how often a rule loses to holding, not what it will do next.</p></details>
  </div>
 </section>
 
@@ -89,5 +125,7 @@ python3 fund.py" aria-label="Copy the Mini Hedge Fund start command">Copy</butto
  </div>
 </footer>
 <script src="../assets/tool.js" defer></script>
+<script type="module" src="race.js"></script>
+<script src="tabs.js" defer></script>
 </body>
 </html>
