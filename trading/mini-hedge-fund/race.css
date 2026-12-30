@@ -266,3 +266,6 @@ main .band.faq,main .band.next{padding-block:clamp(36px,4vw,64px)}
  .race[data-state=done] .result .acts .btn.solid{flex:1.5 1 0}
 }
 .pop{background:#ffa51f;color:#111;padding:5px 10px;border-radius:999px;text-shadow:none;font:700 15px/1 Barlow,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+/* a device without 3D still sees the two racers: a still picture of the start in place of the race */
+.race.flat{background:#07090c url(race-still-wide.webp) 78% 60%/cover no-repeat}
+@media (max-width:719px){.race.flat{background:#07090c url(race-still-tall.webp) center bottom 70px/100% auto no-repeat}}
