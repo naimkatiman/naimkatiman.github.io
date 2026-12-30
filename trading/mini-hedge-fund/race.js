@@ -1,10 +1,12 @@
-// The race on Mini Hedge Fund's page: call the winner, then watch 250 days of made-up prices play out
-// on a lit 3D track. The robot is a plain version of the fund's Daily Trend rule (20-day and 50-day
-// averages), charged 0.26% fee and 0.05% slippage per trade, against simply buying and holding.
+// The race on Mini Hedge Fund's page: call the winner, then watch 250 days of made-up prices play out.
+// Money shapes the land: each racer runs on a path that climbs when it gains and sinks below the
+// water line, which is the $10,000 it started with, when it loses. The robot is a plain version of
+// the fund's Daily Trend rule (20-day and 50-day averages), charged 0.26% fee and 0.05% slippage per
+// trade, against simply buying and holding.
 import * as THREE from "./three.module.min.js";
+import { ROBOT, HOLD, loadRacers, pose, sky, hills, gate } from "./world.js";
 
 const DAYS = 250, WARM = 60, FEE = 0.0026, SLIP = 0.0005, START = 10000;
-const ROBOT = 0xffb547, HOLD = 0x6fb2ec;
 const $ = (s) => document.querySelector(s);
 const stage = $("#race"), canvas = $("#race-canvas");
 const params = new URLSearchParams(location.search);
@@ -27,8 +29,8 @@ function raceOnce(seed) {
   const robot = [], hold = [], buy = px[WARM], marks = [], fees = [];
   for (let i = WARM; i < n; i++) {
     const up = fast[i] > slow[i];
-    if (up && !units) { paid += cash * (FEE + SLIP); units = cash * (1 - FEE) / (px[i] * (1 + SLIP)); cash = 0; trades++; marks.push(i - WARM); }
-    else if (!up && units) { paid += units * px[i] * (FEE + SLIP); cash = units * px[i] * (1 - SLIP) * (1 - FEE); units = 0; trades++; marks.push(i - WARM); }
+    if (up && !units) { const fee = cash * (FEE + SLIP); paid += fee; units = cash * (1 - FEE) / (px[i] * (1 + SLIP)); cash = 0; trades++; marks.push({ day: i - WARM, fee, side: "bought" }); }
+    else if (!up && units) { const fee = units * px[i] * (FEE + SLIP); paid += fee; cash = units * px[i] * (1 - SLIP) * (1 - FEE); units = 0; trades++; marks.push({ day: i - WARM, fee, side: "sold" }); }
     robot.push(cash + units * px[i]); fees.push(paid);
     hold.push(START * (1 - FEE) * px[i] / buy);
   }
@@ -39,237 +41,241 @@ function race(seed) { // keep races believable: holding ends between -45% and +9
   return raceOnce(seed);
 }
 
-// ---------- renderer, light and a soft studio for reflections ----------
+// ---------- renderer and light ----------
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.15; renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.2; renderer.outputColorSpace = THREE.SRGBColorSpace;
 } catch (e) { stage.classList.add("flat"); }
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x0d0f11, 0.045);
-const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 120);
-const W = 10, H = 3.0, Z = 0.62, D = 0.17; // track length, height of a full swing, lane offset, half a ridge's depth
+scene.fog = new THREE.Fog(0x141a26, 30, 95);
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 400);
+const W = 40, H = 2.6, ZR = -0.8, ZH = 0.8; // track length, height of a full swing, the two lanes (robot left, holding right, as in the VS bar)
 
-if (renderer) { // a few soft panels of light, baked into a reflection map so metal looks like metal
+if (renderer) { // soft panels of light baked into a reflection map, so metal looks like metal
   const env = new THREE.Scene(), panel = (c, x, y, z, s) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
-  panel(0xffffff, 0, 8, 2, 8); panel(0xffe2b0, -8, 3, 4, 5); panel(0x9cc8f0, 8, 2, -5, 6); panel(0x333333, 0, -6, 0, 12);
+  panel(0xffffff, 0, 8, 2, 8); panel(0xffd9a0, -8, 3, 4, 6); panel(0x9cc8f0, 8, 2, -5, 6); panel(0x222222, 0, -6, 0, 12);
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(env, 0.04).texture;
 }
-scene.add(new THREE.HemisphereLight(0xcfd8e0, 0x0b0c0e, 0.35));
-const key = new THREE.DirectionalLight(0xffffff, 1.8);
-key.position.set(-5, 9, 7); key.castShadow = true; key.shadow.mapSize.set(2048, 1024);
-Object.assign(key.shadow.camera, { left: -8, right: 8, top: 6, bottom: -6, near: 1, far: 30 }); key.shadow.radius = 5;
-scene.add(key);
-const rim = new THREE.DirectionalLight(0xcfe3ff, 0.6); rim.position.set(6, 4, -8); scene.add(rim);
+scene.add(new THREE.HemisphereLight(0x9fb6d8, 0x1a120c, 0.6));
+const sun = new THREE.DirectionalLight(0xffe0b8, 2.2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 40 }); sun.shadow.bias = -0.0005;
+scene.add(sun, sun.target);
+const rim = new THREE.DirectionalLight(0xffc89a, 2.4); rim.position.set(-20, 8, -14); scene.add(rim);
+sky(scene); hills(scene, W / 2);
 
-const world = new THREE.Group(); scene.add(world);
-// a floor that fades out into the page's dark, so there is no horizon line
-const fade = (() => { const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d"); const r = g.createRadialGradient(128, 128, 20, 128, 128, 128); r.addColorStop(0, "#fff"); r.addColorStop(0.45, "#777"); r.addColorStop(1, "#000"); g.fillStyle = r; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); })();
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(70, 70), new THREE.MeshStandardMaterial({ color: 0x0f1215, roughness: 0.42, metalness: 0.25, envMapIntensity: 0.08, alphaMap: fade, transparent: true, depthWrite: false }));
-floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; world.add(floor);
-scene.fog = null;
+// ---------- the land: a height field shaped by both racers' money ----------
+const NX = 260, NZ = 56, Z0 = -7, Z1 = 7, X0 = -6, X1 = W + 8;
+const land = new THREE.PlaneGeometry(X1 - X0, Z1 - Z0, NX - 1, NZ - 1); land.rotateX(-Math.PI / 2); land.translate((X0 + X1) / 2, 0, (Z0 + Z1) / 2);
+const landCol = new Float32Array(NX * NZ * 3); land.setAttribute("color", new THREE.BufferAttribute(landCol, 3));
+const ground = new THREE.Mesh(land, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.0 }));
+ground.receiveShadow = true; scene.add(ground);
+const noise = (x, z) => Math.sin(x * 0.37 + z * 0.9) * 0.18 + Math.sin(x * 0.11 - z * 0.47) * 0.28 + Math.sin(z * 1.7 + x * 0.05) * 0.08;
+const water = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: 0x1d5a8a, metalness: 0.2, roughness: 0.12, transparent: true, opacity: 0.62, emissive: 0x0a2a44, emissiveIntensity: 0.5 }));
+water.rotation.x = -Math.PI / 2; water.position.y = -0.02; scene.add(water);
 
-// lane beds, day marks, a start line and a finish gate
-const bedMat = new THREE.MeshStandardMaterial({ color: 0x262b31, roughness: 0.35, metalness: 0.5, envMapIntensity: 0.9 });
-for (const z of [Z, -Z]) { const bed = new THREE.Mesh(new THREE.BoxGeometry(W + 0.6, 0.04, 0.62), bedMat); bed.position.set(0, 0.02, z); bed.receiveShadow = true; world.add(bed); }
-const markMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.07 });
-for (let i = 1; i < 10; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.002, 2.1), markMat); m.position.set(-W / 2 + (i * W) / 10, 0.045, 0); world.add(m); }
-const postMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xcfe3f5, emissiveIntensity: 1.2 });
-for (let dday = 0; dday <= 250; dday += 50) for (const z of [-1.12, 1.12]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.34, 10), postMat); m.position.set(-W / 2 + (dday / 250) * W, 0.17, z); world.add(m); }
-const lineMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.6 });
-const startLine = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.01, 2.1), lineMat); startLine.position.set(-W / 2, 0.05, 0); world.add(startLine);
-const dome = new THREE.Mesh(new THREE.SphereGeometry(60, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
-  vertexShader: "varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-  fragmentShader: "varying vec3 p; void main(){ float h = normalize(p).y; vec3 dark = vec3(0.035,0.04,0.046); vec3 glow = vec3(0.09,0.12,0.16); float g = exp(-pow((h - 0.02) * 9.0, 2.0)); gl_FragColor = vec4(mix(dark, glow, g), 1.0); }" }));
-scene.add(dome);
-const gate = new THREE.Group(); world.add(gate); gate.position.x = W / 2;
-const gateMat = new THREE.MeshStandardMaterial({ color: 0xdfe3e6, metalness: 0.9, roughness: 0.25 });
-const archMat = new THREE.MeshStandardMaterial({ color: 0xfff1d6, emissive: 0xffc46b, emissiveIntensity: 1.6, roughness: 0.3 });
-const arch = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.06, 16, 80, Math.PI), archMat); arch.rotation.y = Math.PI / 2; arch.position.y = 0.02; gate.add(arch);
-const archLight = new THREE.PointLight(0xffc46b, 3, 5, 2); archLight.position.set(-0.3, 1.2, 0); gate.add(archLight);
-const finishGlow = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.012, 2.1), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1 })); finishGlow.position.y = 0.05; gate.add(finishGlow);
-
-// ---------- the two racers ----------
-function robotModel() {
-  const g = new THREE.Group();
-  const gold = new THREE.MeshStandardMaterial({ color: 0xffc05a, metalness: 0.6, roughness: 0.3, emissive: 0x6a3a00, emissiveIntensity: 0.3 });
-  const shell = new THREE.MeshStandardMaterial({ color: 0xf3efe6, metalness: 0.2, roughness: 0.25 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x101214, metalness: 0.4, roughness: 0.25 });
-  const glow = new THREE.MeshStandardMaterial({ color: ROBOT, emissive: ROBOT, emissiveIntensity: 3 });
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.12, 8, 24), gold); body.position.y = 0.26;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 32, 20), shell); head.position.y = 0.55; head.scale.set(1, 0.9, 1);
-  const visor = new THREE.Mesh(new THREE.SphereGeometry(0.154, 32, 16, Math.PI - 0.8, 1.6, 1.2, 0.66), dark); visor.position.y = 0.55; visor.scale.set(1, 0.9, 1);
-  g.userData.eyes = [];
-  for (const z of [-0.048, 0.048]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.02, 16, 10), glow); e.position.set(0.15, 0.56, z); g.add(e); g.userData.eyes.push(e); }
-  const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.12, 8), dark); stalk.position.y = 0.73;
-  const tip = new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 10), glow); tip.position.y = 0.8;
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.06, 32), dark); base.position.y = 0.04;
-  g.add(body, head, visor, stalk, tip, base);
-  g.traverse((m) => { if (m.isMesh) m.castShadow = true; });
-  return g;
+// the path each racer runs on: a lit strip along the top of its ridge, laid as it runs
+function path(hex) {
+  const N = DAYS * 4, geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+  const idx = [];
+  for (let i = 0; i < DAYS - 1; i++) for (const [u, v] of [[1, 2], [0, 1], [2, 3]]) { const a = i * 4 + u, b = i * 4 + v, c = a + 4, d = b + 4; idx.push(a, c, b, b, c, d); }
+  geo.setIndex(idx);
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 1.1, roughness: 0.35, metalness: 0.2, side: THREE.DoubleSide }));
+  m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; scene.add(m); return m;
 }
-function coinModel() {
-  const g = new THREE.Group();
-  const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d");
-  x.fillStyle = "#7cc0f5"; x.fillRect(0, 0, 256, 256); x.strokeStyle = "#e6f3fd"; x.lineWidth = 14; x.beginPath(); x.arc(128, 128, 104, 0, 7); x.stroke();
-  x.fillStyle = "#e6f3fd"; x.font = "700 150px Barlow, system-ui, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("$", 128, 138);
-  const face = new THREE.CanvasTexture(c); face.colorSpace = THREE.SRGBColorSpace;
-  const side = new THREE.MeshStandardMaterial({ color: 0x7cc0f5, metalness: 0.6, roughness: 0.3, emissive: 0x0b3a66, emissiveIntensity: 0.35 });
-  const edge = new THREE.MeshStandardMaterial({ color: 0xd8ecfb, metalness: 0.85, roughness: 0.22 });
-  const top = new THREE.MeshStandardMaterial({ map: face, metalness: 0.4, roughness: 0.35, emissive: 0x0b3a66, emissiveIntensity: 0.25 });
-  for (let i = 0; i < 6; i++) {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.06, 40), i === 5 ? [edge, top, side] : [i % 2 ? edge : side, side, side]);
-    m.position.set(Math.sin(i * 1.7) * 0.012, 0.035 + i * 0.065, Math.cos(i * 2.3) * 0.012); m.castShadow = true; g.add(m);
+const robotPath = path(ROBOT), holdPath = path(HOLD);
+
+let run = null, frame = 0, picked = null, scale = 1, speed = 1, shareText = "";
+const xOf = (i) => (i / (DAYS - 1)) * W;
+const hOf = (v) => ((v / START - 1) / scale) * H; // $10,000 is the water line
+function laneH(series, upto, x) {
+  if (!series) return 0.12;
+  const i = (x / W) * (DAYS - 1); if (i < 0) return 0.12; if (i > upto) return 0.12;
+  const a = Math.floor(i), b = Math.min(a + 1, upto), t = i - a;
+  return hOf(series[a]) * (1 - t) + hOf(series[b]) * t;
+}
+const sand = new THREE.Color(0x8a6a44), grass = new THREE.Color(0x3f6a4a), high = new THREE.Color(0x9c8a5a), deep = new THREE.Color(0x0f3a4a), gold = new THREE.Color(0xc58a2a), blue = new THREE.Color(0x2f6fa8);
+function shapeLand(upto) {
+  const pos = land.attributes.position.array, rs = run && run.r.robotS, hs = run && run.r.holdS, c = new THREE.Color();
+  for (let k = 0, n = pos.length / 3; k < n; k++) {
+    const x = pos[k * 3], z = pos[k * 3 + 2];
+    const base = 0.32 + noise(x, z) * (Math.abs(z) > 2.0 ? 1.6 : 0.35) + Math.max(0, Math.abs(z) - 3.4) * 0.7;
+    const wr = Math.exp(-((z - ZR) ** 2) / 0.22), wh = Math.exp(-((z - ZH) ** 2) / 0.22);
+    const hr = laneH(rs, upto, x), hh = laneH(hs, upto, x);
+    let y = base * (1 - Math.max(wr, wh)) + hr * wr + hh * wh;
+    if (x < 0 || x > W) y = Math.max(y, base);
+    pos[k * 3 + 1] = y;
+    c.copy(y < 0 ? deep : y < 0.22 ? sand : grass); if (y > 1.2) c.lerp(high, Math.min(1, (y - 1.2) / 1.5));
+    c.lerp(gold, wr * 0.35); c.lerp(blue, wh * 0.35);
+    landCol.set([c.r, c.g, c.b], k * 3);
   }
-  return g;
-}
-function strip(mat) {
-  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(DAYS * 2 * 3), 3));
-  const idx = []; for (let i = 0; i < DAYS - 1; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
-  geo.setIndex(idx); const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; return m;
-}
-function lane(z, hex, model) {
-  const side = new THREE.MeshStandardMaterial({ color: hex, metalness: 0.2, roughness: 0.45, transparent: true, opacity: 0.92, side: THREE.DoubleSide, envMapIntensity: 0.6 });
-  const front = strip(side), back = strip(side);
-  const top = strip(new THREE.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.55, metalness: 0.3, roughness: 0.3, side: THREE.DoubleSide }));
-  const racer = model(); racer.scale.setScalar(1.45); const light = new THREE.PointLight(hex, 1.2, 2.2, 2);
-  const g = new THREE.Group(); g.add(front, back, top, racer, light); g.position.z = z; world.add(g);
-  return { front, back, top, racer, light };
-}
-const robotLane = lane(Z, ROBOT, robotModel), holdLane = lane(-Z, HOLD, coinModel);
-
-// a glass sheet at $10,000: above it a racer is ahead of where it started, below it behind
-const even = new THREE.Mesh(new THREE.PlaneGeometry(W, 2.0), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false }));
-even.rotation.x = -Math.PI / 2; world.add(even);
-const evenEdge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(W, 2.0)), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 }));
-evenEdge.rotation.x = -Math.PI / 2; world.add(evenEdge);
-// a small amber pin wherever the robot traded and paid a fee
-const pinGeo = new THREE.CylinderGeometry(0.045, 0.045, 0.32, 16), pinMat = new THREE.MeshStandardMaterial({ color: ROBOT, emissive: ROBOT, emissiveIntensity: 2.2 });
-const pins = new THREE.Group(); world.add(pins);
-// a ring that pulses out from the winner at the finish
-const ring = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.025, 8, 64), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }));
-ring.rotation.x = Math.PI / 2; world.add(ring);
-let ringT = -1;
-
-// ---------- state ----------
-let speed = 1;
-let run = null, frame = 0, picked = null, scale = 1, shareText = "";
-const cam = { y: 0.4, d: 9, x: -W / 2 + 0.6 };
-const score = { calls: 0, right: 0 };
-try { Object.assign(score, JSON.parse(localStorage.getItem("mhf-race") || "{}")); } catch (e) {}
-const BASE = 0.05;
-const yOf = (v) => Math.max(((v / START - 1) / scale) * H * 0.5 + H * 0.5, 0) * 0.9 + BASE; // $10,000 sits at mid height
-const xOf = (i) => -W / 2 + (i / (DAYS - 1)) * W;
-
-function placeEven() { const y = yOf(START); even.position.set(0, y, 0); evenEdge.position.set(0, y, 0); even.visible = evenEdge.visible = !!run; }
-function draw(l, series, upto) {
-  const f = l.front.geometry.attributes.position.array, b = l.back.geometry.attributes.position.array, t = l.top.geometry.attributes.position.array;
-  for (let i = 0; i < DAYS; i++) {
-    const k = Math.min(i, upto), x = xOf(k), y = series ? yOf(series[k]) : yOf(START) * Math.min(1, 0.02 + k * 0);
-    f.set([x, BASE, D, x, y, D], i * 6); b.set([x, BASE, -D, x, y, -D], i * 6); t.set([x, y, D, x, y, -D], i * 6);
+  land.attributes.position.needsUpdate = true; land.attributes.color.needsUpdate = true; land.computeVertexNormals();
+  for (const [m, series, z] of [[robotPath, rs, ZR], [holdPath, hs, ZH]]) {
+    const a = m.geometry.attributes.position.array;
+    for (let i = 0; i < DAYS; i++) { const k = Math.min(i, upto), x = xOf(k), y = series ? laneH(series, upto, x) + 0.09 : 0.15; a.set([x, y - 0.5, z + 0.2, x, y, z + 0.2, x, y, z - 0.2, x, y - 0.5, z - 0.2], i * 12); }
+    m.geometry.attributes.position.needsUpdate = true; m.geometry.computeVertexNormals(); m.visible = !!run;
   }
-  for (const m of [l.front, l.back, l.top]) { m.geometry.attributes.position.needsUpdate = true; m.geometry.computeVertexNormals(); }
-  const x = xOf(upto), y = series ? yOf(series[upto]) : BASE;
-  l.racer.position.set(x, y + 0.01, 0); l.light.position.set(x + 0.3, y + 0.6, 0);
-  const prev = series && upto > 2 ? yOf(series[upto - 3]) : y;
-  l.racer.rotation.z = 0; // racers stay upright on the ridge
 }
 
-// ---------- framing: the shot always fits a box on screen, clear of the words and the verdict ----------
-function box() {
-  const w = stage.clientWidth, h = stage.clientHeight, narrow = w < 720, s = stage.getBoundingClientRect();
-  const r = (el) => el.getBoundingClientRect(), state = stage.dataset.state;
-  if (narrow) {
-    const top = (state === "ask" ? r($("#race-h")).bottom : state === "running" ? r($("#vs")).bottom + 22 : r($(".running")).bottom) - s.top + 4;
-    const card = $("#race-result");
-    const bottom = state === "ask" ? r($(".ask")).top - s.top + 30 : state === "done" && !card.hidden ? r(card).top - s.top - 4 : r($(".ctl")).top - s.top - 4;
-    return { x: 0, y: top, w, h: Math.max(bottom - top, 160) };
-  }
-  const left = state === "running" ? Math.max(w * 0.3, 380) : Math.max(w * 0.42, 500);
-  return { x: left, y: h * (state === "running" ? 0.3 : 0.18), w: w - left - 8, h: h * (state === "running" ? 0.68 : 0.8) };
+// fee flags: a small amber flag where the robot traded; tap one to see what it cost
+const posts = new THREE.Group(); scene.add(posts);
+const postMat = new THREE.MeshStandardMaterial({ color: ROBOT, emissive: ROBOT, emissiveIntensity: 1.8 });
+const poleMat = new THREE.MeshStandardMaterial({ color: 0xdedede, metalness: 0.6, roughness: 0.3 });
+function makePost(m) {
+  const g = new THREE.Group(), pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.5, 8), poleMat), flag = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.36, 0.04), postMat);
+  pole.position.y = 0.75; flag.position.set(0.31, 1.3, 0); g.add(pole, flag); g.userData = m; g.traverse((o) => (o.castShadow = true));
+  const x = xOf(m.day); g.position.set(x, Math.max(0, laneH(run.r.robotS, DAYS - 1, x)), ZR + 0.55); g.visible = false; posts.add(g);
 }
-function frameCamera(t) {
-  const w = stage.clientWidth, h = stage.clientHeight, b = box(), aspect = b.w / b.h;
-  const f = Math.floor(frame), racing = run && !run.done;
-  // before the start: close on the racers; during the race: follow the leaders; after: the whole track
-  let x0 = -W / 2 - 0.4, x1 = W / 2 + 0.4, lo = START, hi = START, look;
-  if (!run) { x0 = -W / 2 - 0.35; x1 = -W / 2 + 0.9; look = -W / 2 + 0.3; }
-  else {
-    // during the race the camera rides just ahead of the racers, looking back at them, so they stay
-    // big and the days behind them run away into the dark; after it, the whole track from the side
-    const from = racing ? Math.max(0, f - 45) : DAYS - 110, to = racing ? f : DAYS - 1;
-    x0 = xOf(from) - 0.2; x1 = racing ? xOf(to) + 0.55 : W / 2 + 0.5;
-    for (let i = from; i <= to; i++) { lo = Math.min(lo, run.r.robot[i], run.r.hold[i]); hi = Math.max(hi, run.r.robot[i], run.r.hold[i]); }
-    look = racing ? xOf(to) - 0.35 : (x0 + x1) / 2;
+const gateG = gate(W); scene.add(gateG);
+
+// ---------- racers ----------
+let robot = null, coin = null;
+const ready = renderer ? loadRacers().then((r) => { robot = r.robot; coin = r.coin; scene.add(robot, coin); for (const m of [robot, coin]) m.scale.setScalar(1.25); stage.dataset.ready = "1"; window.__raceReadyAt = performance.now(); }) : Promise.resolve();
+
+// ---------- camera: close at the start, behind and above the racers during the race, from the finish after ----------
+const cam = { p: new THREE.Vector3(-6, 2, -1), l: new THREE.Vector3(0, 0.6, 0), yaw: 0 };
+function want() {
+  const narrow = stage.clientWidth < 720, f = Math.floor(frame);
+  let p, l;
+  if (!run) { // before the start: the two racers side by side at the line, turned to you
+    p = narrow ? new THREE.Vector3(-5.8, 1.6, -0.5) : new THREE.Vector3(-4.0, 1.6, -2.2); l = narrow ? new THREE.Vector3(0, 0.85, 0) : new THREE.Vector3(0.8, 0.9, 0);
+  } else if (!run.done) { // racing: a chase camera behind and above, looking down the track to the gate
+    const x = xOf(f), y = Math.max(0, (laneH(run.r.robotS, f, x) + laneH(run.r.holdS, f, x)) / 2);
+    p = narrow ? new THREE.Vector3(x - 7.6, y + 3.8, 0.35) : new THREE.Vector3(x - 5.4, y + 2.8, 2.0); l = new THREE.Vector3(x + (narrow ? 1.2 : 2.2), y + 0.4, 0);
+  } else { // after: from beyond the gate, looking back at the racers and the land the race made
+    const y = Math.max(0, (hOf(run.r.robotS[DAYS - 1]) + hOf(run.r.holdS[DAYS - 1])) / 2);
+    p = narrow ? new THREE.Vector3(W + 1.5, y + 4.2, 10.5) : new THREE.Vector3(W + 1.2, y + 3.4, 8.8); l = new THREE.Vector3(W - (narrow ? 1.8 : 3.2), y + 0.5, 0);
   }
-  const yLo = 0, yHi = (run ? yOf(hi) : BASE) + 1.25, k = still ? 1 : run && !racing ? 0.035 : 0.06;
-  cam.x += (look - cam.x) * k; cam.y += ((yLo + yHi) * 0.42 - cam.y) * k;
-  const ang = (!run ? -1.0 : racing ? 1.12 : -0.8) + (reduce || still ? 0 : Math.sin(t / 9000) * 0.06);
-  const pitch = !run ? 0.2 : racing ? 0.24 : 0.3;
-  const corners = [];
-  for (const x of [x0, x1]) for (const y of [yLo, yHi]) for (const z of (run ? [-1.0, 1.0] : [-0.95, 0.95])) corners.push(new THREE.Vector3(x, y, z));
-  camera.aspect = aspect; camera.clearViewOffset(); camera.updateProjectionMatrix();
-  const place = (d) => { camera.position.set(cam.x + Math.sin(ang) * d, cam.y + d * pitch, Math.cos(ang) * d); camera.lookAt(cam.x, cam.y, 0); camera.updateMatrixWorld(); };
-  let d = cam.d;
-  for (let i = 0; i < 6; i++) {
-    place(d); let m = 0;
-    for (const c of corners) { const v = c.clone().project(camera); if (v.z < 1) m = Math.max(m, Math.abs(v.x), Math.abs(v.y)); }
-    d *= Math.min(Math.max(m / 0.9, 0.6), 1.6);
+  // drag to look around: swing the camera round the point it looks at
+  const d = p.clone().sub(l); d.applyAxisAngle(new THREE.Vector3(0, 1, 0), cam.yaw); p = l.clone().add(d);
+  return { p, l };
+}
+// after the race: fit both racers into the part of the screen the verdict card leaves free
+function fitDone() {
+  const narrow = stage.clientWidth < 720, w2 = stage.clientWidth, h2 = stage.clientHeight;
+  const card = $("#race-result").getBoundingClientRect(), st = stage.getBoundingClientRect();
+  const box = narrow ? { x0: 0.06, x1: 0.94, y0: ($(".running").getBoundingClientRect().bottom - st.top + 10) / h2, y1: (card.top - st.top - 8) / h2 } : { x0: (card.right - st.left + 30) / w2, x1: 0.96, y0: 0.24, y1: 0.94 };
+  const pts = [];
+  for (const m of [robot, coin]) { pts.push(m.position.clone(), m.position.clone().add(new THREE.Vector3(0, 1.7, 0))); }
+  pts.push(new THREE.Vector3(W, 0, 2.4), new THREE.Vector3(W - 3, 0, -1.5));
+  const dir = new THREE.Vector3(0.55, 0.42, 0.72).normalize(), L = robot.position.clone().add(coin.position).multiplyScalar(0.5).add(new THREE.Vector3(0, 0.7, 0));
+  let d = 9; camera.aspect = w2 / h2; camera.clearViewOffset(); camera.updateProjectionMatrix();
+  for (let i = 0; i < 10; i++) {
+    camera.position.copy(L).addScaledVector(dir, d); camera.lookAt(L); camera.updateMatrixWorld();
+    let x0 = 1, x1 = -1, y0 = 1, y1 = -1;
+    for (const q of pts) { const v = q.clone().project(camera); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
+    const tx0 = box.x0 * 2 - 1, tx1 = box.x1 * 2 - 1, ty0 = 1 - box.y1 * 2, ty1 = 1 - box.y0 * 2;
+    const k = Math.max((x1 - x0) / (tx1 - tx0), (y1 - y0) / (ty1 - ty0));
+    // move the look point so the racers' centre lands on the box's centre, then size the shot
+    const half = Math.tan((camera.fov * Math.PI) / 360) * d, right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+    L.addScaledVector(right, (((x0 + x1) / 2 - (tx0 + tx1) / 2) * half * camera.aspect)).addScaledVector(up, (((y0 + y1) / 2 - (ty0 + ty1) / 2) * half));
+    d *= Math.min(Math.max(k / 0.9, 0.6), 1.6);
   }
-  cam.d += (Math.max(d, 2.2) - cam.d) * k;
-  place(cam.d);
-  camera.setViewOffset(b.w, b.h, -b.x, -b.y, w, h);
+  return { p: L.clone().addScaledVector(dir, d), l: L };
+}
+function frameCamera() {
+  const done = run && run.done && robot, w = done ? fitDone() : want(), k = still ? 1 : done ? 0.05 : 0.07;
+  if (done && cam.yaw) { const dd = w.p.clone().sub(w.l); dd.applyAxisAngle(new THREE.Vector3(0, 1, 0), cam.yaw); w.p.copy(w.l).add(dd); }
+  cam.p.lerp(w.p, k); cam.l.lerp(w.l, k);
+  camera.position.copy(cam.p); camera.lookAt(cam.l);
+  sun.position.set(cam.l.x - 6, 12, cam.l.z + 7); sun.target.position.copy(cam.l); rim.position.set(cam.l.x + 14, 7, cam.l.z - 3);
+  const narrow = stage.clientWidth < 720, state = stage.dataset.state, w2 = stage.clientWidth, h2 = stage.clientHeight;
+  camera.aspect = w2 / h2;
+  // on a wide screen the words sit on the left, so the scene's centre moves right
+  if (done) camera.clearViewOffset();
+  else if (!narrow) camera.setViewOffset(w2, h2, -w2 * (state === "running" ? 0.1 : 0.2), 0, w2, h2);
+  else camera.setViewOffset(w2, h2, 0, state === "ask" ? -h2 * 0.08 : -h2 * 0.04, w2, h2);
   camera.updateProjectionMatrix();
 }
 function resize() { if (!renderer) return; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(stage.clientWidth, stage.clientHeight, false); }
 addEventListener("resize", resize);
 
+// drag to look around, tap a fee flag to see what it cost
+let down = null;
+canvas.addEventListener("pointerdown", (e) => { down = { x: e.clientX, yaw: cam.yaw, moved: false }; });
+addEventListener("pointermove", (e) => { if (!down) return; const dx = e.clientX - down.x; if (Math.abs(dx) > 6) down.moved = true; cam.yaw = Math.max(-1.1, Math.min(1.1, down.yaw - dx * 0.006)); });
+addEventListener("pointerup", (e) => {
+  if (down && !down.moved && run) {
+    const r = canvas.getBoundingClientRect(), v = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    const ray = new THREE.Raycaster(); ray.setFromCamera(v, camera);
+    const hit = ray.intersectObjects(posts.children.filter((p) => p.visible), true)[0];
+    if (hit) { let g = hit.object; while (g.parent !== posts) g = g.parent; showTip(g, e.clientX - r.left, e.clientY - r.top); }
+  }
+  down = null;
+});
+const tip = $("#fee-tip");
+function showTip(g, x, y) {
+  const m = g.userData; tip.textContent = `Day ${m.day + 1}: the robot ${m.side}, and paid ${money(m.fee)} in fees`;
+  tip.style.transform = `translate(${Math.max(8, Math.min(x - 110, stage.clientWidth - 240))}px,${y - 56}px)`; tip.hidden = false; clearTimeout(tip.t); tip.t = setTimeout(() => (tip.hidden = true), 2600);
+}
+
 // ---------- labels over the scene ----------
 const day = $("#race-day"), bar = $("#race-bar i");
 const money = (v) => "$" + Math.round(v).toLocaleString("en-US");
-function screenOf(l) { const p = l.racer.getWorldPosition(new THREE.Vector3()); p.y += 0.85; const v = p.project(camera); return { x: (v.x * 0.5 + 0.5) * stage.clientWidth, y: (-v.y * 0.5 + 0.5) * stage.clientHeight }; }
-function placeTags() { // the $10,000 label rides the glass sheet's near corner
-  const e = even.getWorldPosition(new THREE.Vector3()); e.x = -W / 2; e.z = 1.0; const v = e.project(camera);
-  $("#even-tag").style.transform = `translate(${Math.max(8, (v.x * 0.5 + 0.5) * stage.clientWidth - 70)}px,${(-v.y * 0.5 + 0.5) * stage.clientHeight - 10}px)`;
+const pops = [];
+function popFee(m) { // a "−$14 fee" that floats up from the robot when it pays a fee
+  const el = document.createElement("span"); el.className = "pop"; el.setAttribute("aria-hidden", "true"); el.textContent = `−${money(m.fee)} fee`; stage.appendChild(el); pops.push({ el, t: 0 });
 }
+const ring = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.04, 8, 64), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }));
+ring.rotation.x = Math.PI / 2; scene.add(ring);
 
-function tick(t) {
+let lastT = 0, stumble = 0, nextMark = 0, ringT = -1;
+function tick(tms) {
   requestAnimationFrame(tick);
   if (!renderer) return;
-  if (run && !run.stop && frame < DAYS - 1) frame = Math.min(DAYS - 1, frame + (reduce ? DAYS : 1.4 * speed));
+  const t = tms / 1000, dt = Math.min(0.05, t - lastT || 0.016); lastT = t;
+  if (run && !run.stop && frame < DAYS - 1) frame = Math.min(DAYS - 1, frame + (reduce ? DAYS : 60 * dt * 1.25 * speed));
   const f = Math.floor(frame);
-  draw(robotLane, run && run.r.robot, run ? f : 0); draw(holdLane, run && run.r.hold, run ? f : 0);
-  const blink = still ? 1 : (t % 3200) < 120 ? 0.15 : 1; robotLane.racer.userData.eyes.forEach((e) => (e.scale.y = blink));
-  if (!run) { const bob = reduce || still ? 0 : Math.sin(t / 380) * 0.03; robotLane.racer.position.y += Math.max(bob, 0); holdLane.racer.rotation.y = still ? 0.4 : t / 1800; }
-  else holdLane.racer.rotation.y = still ? 0.4 : t / 900;
-  placeEven(); gate.visible = !!run && (run.done || frame < DAYS * 0.55);
-  if (run) pins.children.forEach((m) => (m.visible = m.userData.day <= f));
-  if (ringT >= 0) { ringT += 0.016; const k = Math.min(ringT / 1.2, 1); ring.scale.setScalar(1 + k * 4); ring.material.opacity = 0.95 * (1 - k); if (k >= 1) ringT = -1; }
+  if (!down) cam.yaw *= still ? 0 : 0.96; // let go and the view swings back
+  shapeLand(run ? f : 0);
   if (run) {
+    while (nextMark < run.r.marks.length && run.r.marks[nextMark].day <= f) { const m = run.r.marks[nextMark]; posts.children[nextMark].visible = true; nextMark++; if (!still && !run.done && f < DAYS - 1) { stumble = 0.45; popFee(m); } }
     $("#vs-robot").textContent = money(run.r.robot[f]); $("#vs-hold").textContent = money(run.r.hold[f]);
     $("#vs-fee").textContent = `${money(run.r.fees[f])} fees`;
-    const lead = run.r.robot[f] - run.r.hold[f]; $("#vs").dataset.lead = lead > 0 ? "robot" : "hold";
+    $("#vs").dataset.lead = run.r.robot[f] > run.r.hold[f] ? "robot" : "hold";
     day.textContent = `Day ${f + 1} of ${DAYS}`; bar.style.width = `${((f + 1) / DAYS) * 100}%`;
-    if (f === DAYS - 1 && !run.done) finish();
+    if (f === DAYS - 1 && !run.done && !run.stop) finish();
   }
-  frameCamera(t);
-  robotLane.racer.rotation.y += ((run ? 0 : Math.atan2(-(camera.position.z - Z), camera.position.x - robotLane.racer.position.x)) - robotLane.racer.rotation.y) * (still ? 1 : 0.08);
+  if (robot) {
+    const x = run ? xOf(f) : -0.2;
+    const spread = run ? Math.min(1, frame / 12) : 0, zr = -0.55 + (ZR + 0.55) * spread, zh = 0.55 + (ZH - 0.55) * spread; // side by side for the start photo, then into their lanes
+    robot.position.set(x, run ? laneH(run.r.robotS, f, x) : 0.12, zr); coin.position.set(x, run ? laneH(run.r.holdS, f, x) : 0.12, zh);
+    const faceCam = !run || run.done;
+    for (const m of [robot, coin]) { const toCam = Math.atan2(-(camera.position.z - m.position.z), camera.position.x - m.position.x); m.rotation.y += ((faceCam ? toCam : 0) - m.rotation.y) * (still ? 1 : 0.1); }
+    stumble = Math.max(0, stumble - dt);
+    const won = run && run.done ? run.robotWon : null;
+    pose(robot, still ? 0.3 : t, !run ? "idle" : run.done ? (won ? "win" : "lose") : stumble > 0 ? "stumble" : "run", stumble / 0.45);
+    pose(coin, still ? 0.6 : t + 0.4, !run ? "idle" : run.done ? (won ? "lose" : "win") : "run");
+  }
+  if (ringT >= 0) { ringT += dt; const k = Math.min(ringT / 1.4, 1); ring.scale.setScalar(1 + k * 5); ring.material.opacity = 0.9 * (1 - k); if (k >= 1) ringT = -1; }
+  for (let i = pops.length - 1; i >= 0; i--) {
+    const p = pops[i]; p.t += dt; const v = robot.position.clone(); v.y += 2.1 + p.t * 0.8; v.project(camera);
+    p.el.style.transform = `translate(${(v.x * 0.5 + 0.5) * stage.clientWidth - 40}px,${(-v.y * 0.5 + 0.5) * stage.clientHeight}px)`; p.el.style.opacity = String(Math.max(0, 1 - p.t / 1.2));
+    if (p.t > 1.2) { p.el.remove(); pops.splice(i, 1); }
+  }
+  frameCamera();
+  if (run && !run.done && robot) {
+    const v = new THREE.Vector3(Math.max(0.5, xOf(f) - 1.2), 0, -2.0).project(camera), el = $("#water-tag");
+    el.style.transform = `translate(${Math.min(Math.max(8, (v.x * 0.5 + 0.5) * stage.clientWidth - 60), stage.clientWidth - 290)}px,${(-v.y * 0.5 + 0.5) * stage.clientHeight}px)`; el.dataset.on = f < 90 ? "1" : "0";
+  } else $("#water-tag").dataset.on = "0";
   renderer.render(scene, camera);
-  placeTags();
 }
 
-function start(choice) {
+async function start(choice) {
+  await ready;
   picked = choice; speed = 1; $("#ctl-fast").textContent = "Faster"; $("#ctl-fast").setAttribute("aria-pressed", false);
   const seed = still ? +(params.get("seed") || 7) : (Math.random() * 2 ** 31) | 0;
   const r = race(seed), all = r.robot.concat(r.hold);
+  const smooth = (a) => { let e = a[0]; return a.map((v) => (e += (v - e) * 0.35)); };
+  r.robotS = smooth(r.robot); r.holdS = smooth(r.hold);
   scale = Math.max(...all.map((v) => Math.abs(v / START - 1)), 0.3);
-  run = { r, done: false }; frame = 0;
-  pins.clear();
-  for (const d of r.marks) { const m = new THREE.Mesh(pinGeo, pinMat); m.position.set(xOf(d), 0.2, Z + 0.36); m.userData.day = d; pins.add(m); }
+  run = { r, done: false }; frame = 0; nextMark = 0;
+  posts.clear(); r.marks.forEach(makePost);
   if (still) { const d = +(params.get("day") || DAYS); frame = Math.min(DAYS, d) - 1; if (d < DAYS) run.stop = true; }
   stage.dataset.state = "running"; $("#race-result").hidden = true;
   $("#your-pick").textContent = `Your pick: ${choice === "robot" ? "the robot" : "just holding"}`;
+  if (stage.clientWidth < 720 && !still) stage.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   if (!renderer) { frame = DAYS - 1; finish(); } // no 3D on this device: go straight to the verdict
 }
 function countUp(el, to, text) {
@@ -278,9 +284,12 @@ function countUp(el, to, text) {
   const step = (t) => { const k = Math.min(1, (t - t0) / 700), e = 1 - (1 - k) ** 3; el.textContent = text(to * e); if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
+const score = { calls: 0, right: 0 };
+try { Object.assign(score, JSON.parse(localStorage.getItem("mhf-race") || "{}")); } catch (e) {}
 function finish() {
   run.done = true;
   const a = Math.round(run.r.robot[DAYS - 1]), b = Math.round(run.r.hold[DAYS - 1]), robotWon = a > b;
+  run.robotWon = robotWon;
   const right = picked === (robotWon ? "robot" : "hold");
   if (!still) { score.calls++; score.right += right; try { localStorage.setItem("mhf-race", JSON.stringify(score)); } catch (e) {} }
   const you = $("#res-you"); you.textContent = right ? "You called it" : "Not this time"; you.dataset.right = right;
@@ -290,13 +299,12 @@ function finish() {
   $("#res-trades").textContent = `${run.r.trades} trades · ${money(run.r.fees[DAYS - 1])} fees`;
   $("#res-tally").textContent = score.calls ? `You've called ${score.right} of ${score.calls} right.` : "";
   $("#race-result").hidden = false; stage.dataset.state = "done";
-  const wl = robotWon ? robotLane : holdLane; ring.position.set(wl.racer.position.x, wl.racer.position.y + 0.05, robotWon ? Z : -Z); ringT = still ? 0.35 : 0;
+  ring.position.set(W, Math.max(0, hOf((robotWon ? run.r.robotS : run.r.holdS)[DAYS - 1])) + 0.05, robotWon ? ZR : ZH); ringT = still ? 0.4 : 0;
   shareText = `${right ? "I called it" : "I got it wrong"}: ${who.toLowerCase()} won by ${money(Math.abs(a - b))} in Mini Hedge Fund's 250-day race. Your turn:`;
 }
 
 document.querySelectorAll("[data-call]").forEach((b) => b.addEventListener("click", () => start(b.dataset.call)));
-$("#res-again").addEventListener("click", () => { run = null; frame = 0; stage.dataset.state = "ask"; $("#race-result").hidden = true; });
-
+$("#res-again").addEventListener("click", () => { run = null; frame = 0; posts.clear(); stage.dataset.state = "ask"; $("#race-result").hidden = true; });
 $("#ctl-fast").addEventListener("click", () => { speed = speed === 1 ? 3 : 1; $("#ctl-fast").setAttribute("aria-pressed", speed > 1); $("#ctl-fast").textContent = speed > 1 ? "Normal speed" : "Faster"; });
 $("#ctl-skip").addEventListener("click", () => { if (run && !run.done) frame = DAYS - 1; });
 $("#res-share").addEventListener("click", async () => {
@@ -305,5 +313,5 @@ $("#res-share").addEventListener("click", async () => {
 });
 
 resize();
-if (still && params.get("pick")) start(params.get("pick"));
+ready.then(() => { if (still && params.get("pick")) start(params.get("pick")); });
 requestAnimationFrame(tick);
