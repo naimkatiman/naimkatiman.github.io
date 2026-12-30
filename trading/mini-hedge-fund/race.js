@@ -79,10 +79,15 @@ const postMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xcf
 for (let dday = 0; dday <= 250; dday += 50) for (const z of [-1.12, 1.12]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.34, 10), postMat); m.position.set(-W / 2 + (dday / 250) * W, 0.17, z); world.add(m); }
 const lineMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.6 });
 const startLine = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.01, 2.1), lineMat); startLine.position.set(-W / 2, 0.05, 0); world.add(startLine);
+const dome = new THREE.Mesh(new THREE.SphereGeometry(60, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
+  vertexShader: "varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+  fragmentShader: "varying vec3 p; void main(){ float h = normalize(p).y; vec3 dark = vec3(0.035,0.04,0.046); vec3 glow = vec3(0.09,0.12,0.16); float g = exp(-pow((h - 0.02) * 9.0, 2.0)); gl_FragColor = vec4(mix(dark, glow, g), 1.0); }" }));
+scene.add(dome);
 const gate = new THREE.Group(); world.add(gate); gate.position.x = W / 2;
 const gateMat = new THREE.MeshStandardMaterial({ color: 0xdfe3e6, metalness: 0.9, roughness: 0.25 });
-for (const z of [-1.08, 1.08]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.2, 16), gateMat); p.position.set(0, 1.1, z); p.castShadow = true; gate.add(p); }
-const beam = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 2.24), gateMat); beam.position.y = 2.2; gate.add(beam);
+const archMat = new THREE.MeshStandardMaterial({ color: 0xfff1d6, emissive: 0xffc46b, emissiveIntensity: 1.6, roughness: 0.3 });
+const arch = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.06, 16, 80, Math.PI), archMat); arch.rotation.y = Math.PI / 2; arch.position.y = 0.02; gate.add(arch);
+const archLight = new THREE.PointLight(0xffc46b, 3, 5, 2); archLight.position.set(-0.3, 1.2, 0); gate.add(archLight);
 const finishGlow = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.012, 2.1), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1 })); finishGlow.position.y = 0.05; gate.add(finishGlow);
 
 // ---------- the two racers ----------
@@ -125,7 +130,7 @@ function strip(mat) {
   geo.setIndex(idx); const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; return m;
 }
 function lane(z, hex, model) {
-  const side = new THREE.MeshStandardMaterial({ color: hex, metalness: 0.2, roughness: 0.45, transparent: true, opacity: 0.55, side: THREE.DoubleSide, envMapIntensity: 0.6 });
+  const side = new THREE.MeshStandardMaterial({ color: hex, metalness: 0.2, roughness: 0.45, transparent: true, opacity: 0.92, side: THREE.DoubleSide, envMapIntensity: 0.6 });
   const front = strip(side), back = strip(side);
   const top = strip(new THREE.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.55, metalness: 0.3, roughness: 0.3, side: THREE.DoubleSide }));
   const racer = model(); racer.scale.setScalar(1.45); const light = new THREE.PointLight(hex, 1.2, 2.2, 2);
@@ -148,6 +153,7 @@ ring.rotation.x = Math.PI / 2; world.add(ring);
 let ringT = -1;
 
 // ---------- state ----------
+let speed = 1;
 let run = null, frame = 0, picked = null, scale = 1, shareText = "";
 const cam = { y: 0.4, d: 9, x: -W / 2 + 0.6 };
 const score = { calls: 0, right: 0 };
@@ -165,9 +171,9 @@ function draw(l, series, upto) {
   }
   for (const m of [l.front, l.back, l.top]) { m.geometry.attributes.position.needsUpdate = true; m.geometry.computeVertexNormals(); }
   const x = xOf(upto), y = series ? yOf(series[upto]) : BASE;
-  l.racer.position.set(x, y, 0); l.light.position.set(x + 0.3, y + 0.6, 0);
+  l.racer.position.set(x, y + 0.01, 0); l.light.position.set(x + 0.3, y + 0.6, 0);
   const prev = series && upto > 2 ? yOf(series[upto - 3]) : y;
-  l.racer.rotation.z = Math.max(-0.5, Math.min(0.5, Math.atan2(y - prev, (3 * W) / DAYS) * 0.6));
+  l.racer.rotation.z = 0; // racers stay upright on the ridge
 }
 
 // ---------- framing: the shot always fits a box on screen, clear of the words and the verdict ----------
@@ -175,13 +181,13 @@ function box() {
   const w = stage.clientWidth, h = stage.clientHeight, narrow = w < 720, s = stage.getBoundingClientRect();
   const r = (el) => el.getBoundingClientRect(), state = stage.dataset.state;
   if (narrow) {
-    const top = (state === "ask" ? r($("#race-h")).bottom : r($(".running")).bottom + 56) - s.top + 4;
+    const top = (state === "ask" ? r($("#race-h")).bottom : state === "running" ? r($("#vs")).bottom + 22 : r($(".running")).bottom) - s.top + 4;
     const card = $("#race-result");
-    const bottom = state === "ask" ? r($(".ask")).top - s.top + 30 : state === "done" && !card.hidden ? r(card).top - s.top - 4 : h - 8;
+    const bottom = state === "ask" ? r($(".ask")).top - s.top + 30 : state === "done" && !card.hidden ? r(card).top - s.top - 4 : r($(".ctl")).top - s.top - 4;
     return { x: 0, y: top, w, h: Math.max(bottom - top, 160) };
   }
-  const left = Math.max(w * 0.42, 500);
-  return { x: left, y: h * 0.18, w: w - left - 8, h: h * 0.8 };
+  const left = state === "running" ? Math.max(w * 0.3, 380) : Math.max(w * 0.42, 500);
+  return { x: left, y: h * (state === "running" ? 0.3 : 0.18), w: w - left - 8, h: h * (state === "running" ? 0.68 : 0.8) };
 }
 function frameCamera(t) {
   const w = stage.clientWidth, h = stage.clientHeight, b = box(), aspect = b.w / b.h;
@@ -190,15 +196,17 @@ function frameCamera(t) {
   let x0 = -W / 2 - 0.4, x1 = W / 2 + 0.4, lo = START, hi = START, look;
   if (!run) { x0 = -W / 2 - 0.35; x1 = -W / 2 + 0.9; look = -W / 2 + 0.3; }
   else {
-    const from = 0, to = racing ? f : DAYS - 1;
-    x0 = xOf(from) - 0.3; x1 = racing ? (f > 185 ? W / 2 + 0.3 : xOf(to) + 0.9) : W / 2 + 0.3;
+    // during the race the camera rides just ahead of the racers, looking back at them, so they stay
+    // big and the days behind them run away into the dark; after it, the whole track from the side
+    const from = racing ? Math.max(0, f - 45) : DAYS - 110, to = racing ? f : DAYS - 1;
+    x0 = xOf(from) - 0.2; x1 = racing ? xOf(to) + 0.55 : W / 2 + 0.5;
     for (let i = from; i <= to; i++) { lo = Math.min(lo, run.r.robot[i], run.r.hold[i]); hi = Math.max(hi, run.r.robot[i], run.r.hold[i]); }
-    look = (x0 + x1) / 2;
+    look = racing ? xOf(to) - 0.35 : (x0 + x1) / 2;
   }
   const yLo = 0, yHi = (run ? yOf(hi) : BASE) + 1.25, k = still ? 1 : run && !racing ? 0.035 : 0.06;
   cam.x += (look - cam.x) * k; cam.y += ((yLo + yHi) * 0.42 - cam.y) * k;
-  const ang = (!run ? -1.0 : racing ? -0.75 : -0.55) + (reduce || still ? 0 : Math.sin(t / 9000) * 0.06);
-  const pitch = !run ? 0.2 : 0.3;
+  const ang = (!run ? -1.0 : racing ? 1.12 : -0.8) + (reduce || still ? 0 : Math.sin(t / 9000) * 0.06);
+  const pitch = !run ? 0.2 : racing ? 0.24 : 0.3;
   const corners = [];
   for (const x of [x0, x1]) for (const y of [yLo, yHi]) for (const z of (run ? [-1.0, 1.0] : [-0.95, 0.95])) corners.push(new THREE.Vector3(x, y, z));
   camera.aspect = aspect; camera.clearViewOffset(); camera.updateProjectionMatrix();
@@ -218,34 +226,30 @@ function resize() { if (!renderer) return; renderer.setPixelRatio(Math.min(devic
 addEventListener("resize", resize);
 
 // ---------- labels over the scene ----------
-const tagRobot = $("#tag-robot"), tagHold = $("#tag-hold"), day = $("#race-day"), bar = $("#race-bar i");
+const day = $("#race-day"), bar = $("#race-bar i");
 const money = (v) => "$" + Math.round(v).toLocaleString("en-US");
 function screenOf(l) { const p = l.racer.getWorldPosition(new THREE.Vector3()); p.y += 0.85; const v = p.project(camera); return { x: (v.x * 0.5 + 0.5) * stage.clientWidth, y: (-v.y * 0.5 + 0.5) * stage.clientHeight }; }
-function placeTags() { // a fixed scoreboard at the top left of the track's box, so the values never collide
-  const b = box(), narrow = stage.clientWidth < 720, step = narrow ? Math.min(124, (stage.clientWidth - 32 + 8) / 3) : 128;
-  const x = narrow ? 16 : b.x + b.w - 3 * step - 8, y = narrow ? b.y - 2 : b.y - 2;
-  tagRobot.style.transform = `translate(${x}px,${y}px)`; tagHold.style.transform = `translate(${x + step}px,${y}px)`;
-  $("#tag-fee").style.transform = `translate(${x + 2 * step}px,${y}px)`;
+function placeTags() { // the $10,000 label rides the glass sheet's near corner
   const e = even.getWorldPosition(new THREE.Vector3()); e.x = -W / 2; e.z = 1.0; const v = e.project(camera);
-  $("#even-tag").style.transform = `translate(${(v.x * 0.5 + 0.5) * stage.clientWidth - 70}px,${(-v.y * 0.5 + 0.5) * stage.clientHeight - 10}px)`;
+  $("#even-tag").style.transform = `translate(${Math.max(8, (v.x * 0.5 + 0.5) * stage.clientWidth - 70)}px,${(-v.y * 0.5 + 0.5) * stage.clientHeight - 10}px)`;
 }
 
 function tick(t) {
   requestAnimationFrame(tick);
   if (!renderer) return;
-  if (run && !run.stop && frame < DAYS - 1) frame = Math.min(DAYS - 1, frame + (reduce ? DAYS : 1.4));
+  if (run && !run.stop && frame < DAYS - 1) frame = Math.min(DAYS - 1, frame + (reduce ? DAYS : 1.4 * speed));
   const f = Math.floor(frame);
   draw(robotLane, run && run.r.robot, run ? f : 0); draw(holdLane, run && run.r.hold, run ? f : 0);
   const blink = still ? 1 : (t % 3200) < 120 ? 0.15 : 1; robotLane.racer.userData.eyes.forEach((e) => (e.scale.y = blink));
   if (!run) { const bob = reduce || still ? 0 : Math.sin(t / 380) * 0.03; robotLane.racer.position.y += Math.max(bob, 0); holdLane.racer.rotation.y = still ? 0.4 : t / 1800; }
   else holdLane.racer.rotation.y = still ? 0.4 : t / 900;
-  placeEven(); gate.visible = !!run;
+  placeEven(); gate.visible = !!run && (run.done || frame < DAYS * 0.55);
   if (run) pins.children.forEach((m) => (m.visible = m.userData.day <= f));
-  if (ringT >= 0) { ringT += 0.016; const k = Math.min(ringT / 1.2, 1); ring.scale.setScalar(1 + k * 3); ring.material.opacity = 0.8 * (1 - k); if (k >= 1) ringT = -1; }
+  if (ringT >= 0) { ringT += 0.016; const k = Math.min(ringT / 1.2, 1); ring.scale.setScalar(1 + k * 4); ring.material.opacity = 0.95 * (1 - k); if (k >= 1) ringT = -1; }
   if (run) {
-    tagRobot.querySelector("b").textContent = money(run.r.robot[f]);
-    tagHold.querySelector("b").textContent = money(run.r.hold[f]);
-    $("#tag-fee b").textContent = money(run.r.fees[f]);
+    $("#vs-robot").textContent = money(run.r.robot[f]); $("#vs-hold").textContent = money(run.r.hold[f]);
+    $("#vs-fee").textContent = `${money(run.r.fees[f])} fees`;
+    const lead = run.r.robot[f] - run.r.hold[f]; $("#vs").dataset.lead = lead > 0 ? "robot" : "hold";
     day.textContent = `Day ${f + 1} of ${DAYS}`; bar.style.width = `${((f + 1) / DAYS) * 100}%`;
     if (f === DAYS - 1 && !run.done) finish();
   }
@@ -256,7 +260,7 @@ function tick(t) {
 }
 
 function start(choice) {
-  picked = choice;
+  picked = choice; speed = 1; $("#ctl-fast").textContent = "Faster"; $("#ctl-fast").setAttribute("aria-pressed", false);
   const seed = still ? +(params.get("seed") || 7) : (Math.random() * 2 ** 31) | 0;
   const r = race(seed), all = r.robot.concat(r.hold);
   scale = Math.max(...all.map((v) => Math.abs(v / START - 1)), 0.3);
@@ -283,16 +287,18 @@ function finish() {
   const who = robotWon ? "The robot" : "Holding";
   countUp($("#res-head"), Math.abs(a - b), (v) => `${who} wins by ${money(v)}`);
   $("#res-robot").textContent = money(a); $("#res-hold").textContent = money(b);
-  $("#res-trades").textContent = `The robot made ${run.r.trades} trades and paid ${money(run.r.fees[DAYS - 1])} in fees.`;
+  $("#res-trades").textContent = `${run.r.trades} trades · ${money(run.r.fees[DAYS - 1])} fees`;
   $("#res-tally").textContent = score.calls ? `You've called ${score.right} of ${score.calls} right.` : "";
   $("#race-result").hidden = false; stage.dataset.state = "done";
-  const wl = robotWon ? robotLane : holdLane; ring.position.set(wl.racer.position.x, wl.racer.position.y + 0.05, robotWon ? Z : -Z); ringT = still ? 0.45 : 0;
+  const wl = robotWon ? robotLane : holdLane; ring.position.set(wl.racer.position.x, wl.racer.position.y + 0.05, robotWon ? Z : -Z); ringT = still ? 0.35 : 0;
   shareText = `${right ? "I called it" : "I got it wrong"}: ${who.toLowerCase()} won by ${money(Math.abs(a - b))} in Mini Hedge Fund's 250-day race. Your turn:`;
 }
 
 document.querySelectorAll("[data-call]").forEach((b) => b.addEventListener("click", () => start(b.dataset.call)));
 $("#res-again").addEventListener("click", () => { run = null; frame = 0; stage.dataset.state = "ask"; $("#race-result").hidden = true; });
 
+$("#ctl-fast").addEventListener("click", () => { speed = speed === 1 ? 3 : 1; $("#ctl-fast").setAttribute("aria-pressed", speed > 1); $("#ctl-fast").textContent = speed > 1 ? "Normal speed" : "Faster"; });
+$("#ctl-skip").addEventListener("click", () => { if (run && !run.done) frame = DAYS - 1; });
 $("#res-share").addEventListener("click", async () => {
   const url = location.origin + location.pathname, btn = $("#res-share");
   try { if (navigator.share) await navigator.share({ text: shareText, url }); else { await navigator.clipboard.writeText(`${shareText} ${url}`); btn.textContent = "Copied"; setTimeout(() => (btn.textContent = "Share"), 1600); } } catch (e) {}

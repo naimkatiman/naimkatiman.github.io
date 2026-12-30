@@ -177,3 +177,38 @@ main .band.faq,main .band.next{padding-block:clamp(36px,4vw,64px)}
  #tag-fee{display:flex}
  .flag{width:auto;min-width:0}
 }
+
+/* round 7 */
+.race-ui{z-index:2}.even{z-index:1}.flag{z-index:3}
+.race[data-state=done] .even{opacity:0}
+@media (max-width:719px){
+ .race[data-state=running] h1,.race[data-state=done] h1{font-size:26px;line-height:1.1}
+ .race[data-state=running] .tag,.race[data-state=done] .tag{display:none}
+ .race[data-state=running] .race-ui,.race[data-state=done] .race-ui{padding-top:14px}
+}
+
+/* round 8: a VS bar on top, controls at thumb reach, a shorter verdict */
+.vs{display:none;align-items:center;gap:10px;margin-top:12px;max-width:520px}
+.race[data-state=running] .vs,.race[data-state=done] .vs{display:flex}
+.vs .side{flex:1;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:#0b0c0ecc;backdrop-filter:blur(6px);box-shadow:0 0 0 1px #ffffff1f;position:relative}
+.vs .side.h{justify-content:flex-end}
+.vs i{flex:none;width:12px;height:12px;border-radius:50%}.vs .r i{background:var(--amber)}.vs .h i{background:var(--ice)}
+.vs b{font:600 clamp(22px,2.2vw,28px)/1 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}.vs .r b{color:var(--amber)}.vs .h b{color:var(--ice)}
+.vs small{position:absolute;left:36px;bottom:-18px;font-size:13px;color:#c9cdcf}
+.vs .mid{font-weight:700;font-size:14px;color:#c9cdcf;text-transform:none}
+.vs[data-lead=robot] .r,.vs[data-lead=hold] .h{box-shadow:0 0 0 2px currentColor}.vs .r{color:var(--amber)}.vs .h{color:var(--ice)}
+.ctl{display:none;gap:10px;margin-top:auto;margin-bottom:24px}
+.race[data-state=running] .ctl{display:flex}
+.ctl .btn{min-height:48px;border-radius:999px;background:#0b0c0ecc;color:var(--txt);border-color:#ffffff33;backdrop-filter:blur(6px)}
+.result .detail{align-items:center}.result .chip{font-size:13px;padding:6px 12px;color:var(--txt)}
+.made.chip{font-size:13px;color:var(--txt)}
+.race[data-state=done] .vs{display:none}
+.facts .chips{grid-template-columns:repeat(6,minmax(0,1fr));max-width:none}
+.faq .wrap{grid-template-columns:1fr;max-width:820px}.faq details:nth-last-child(2){border-bottom:0}
+@media (max-width:719px){
+ .vs{max-width:none}.vs .side{padding:8px 10px}.vs b{font-size:21px}
+ .ctl .btn{flex:1;font-size:15px}
+ .facts .chips{grid-template-columns:1fr 1fr}
+ .race[data-state=done] .pair{display:grid}
+}
+@media (min-width:720px) and (max-width:1100px){.facts .chips{grid-template-columns:repeat(3,minmax(0,1fr))}}

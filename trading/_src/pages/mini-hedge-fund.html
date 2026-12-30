@@ -41,20 +41,19 @@
    <div class="picks"><button type="button" class="pick robot" data-call="robot"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="5"/><rect x="5" y="11" width="10" height="7" rx="3.5"/><circle cx="8" cy="7" r="1.1" class="e"/><circle cx="12" cy="7" r="1.1" class="e"/></svg>The robot</button><button type="button" class="pick hold" data-call="hold"><svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="15" rx="7" ry="2.6"/><ellipse cx="10" cy="11" rx="7" ry="2.6"/><ellipse cx="10" cy="7" rx="7" ry="2.6"/></svg>Just holding</button></div>
    <p class="how">Paper money · Made-up prices · Fees included</p>
   </div>
-  <div class="running"><span id="your-pick" class="chip"></span><span id="race-day" class="day"></span><span class="made">Made-up prices</span></div>
+  <div class="running"><span id="your-pick" class="chip"></span><span id="race-day" class="day"></span><span class="made chip">Made-up prices</span></div>
+  <div id="vs" class="vs" aria-hidden="true"><span class="side r"><i></i><b id="vs-robot">$10,000</b><small id="vs-fee">$0 fees</small></span><span class="mid">vs</span><span class="side h"><b id="vs-hold">$10,000</b><i></i></span></div>
+  <div class="ctl"><button type="button" class="btn" id="ctl-fast" aria-pressed="false">Faster</button><button type="button" class="btn" id="ctl-skip">Skip to the finish</button></div>
   <div id="race-bar" class="progress" aria-hidden="true"><i></i></div>
   <div id="race-result" class="result" role="status" hidden>
    <p id="res-you" class="you"></p>
    <h2 id="res-head"></h2>
    <dl class="pair"><div class="r"><dt>Robot</dt><dd id="res-robot"></dd></div><div class="h"><dt>Holding</dt><dd id="res-hold"></dd></div></dl>
-   <p class="detail"><span id="res-trades"></span> <span id="res-tally"></span></p>
-   <p class="link">On real Kraken prices the robot beat holding in 3 of 4 tests, mostly by falling less.</p>
+   <p class="detail"><span id="res-trades" class="chip"></span><span id="res-tally"></span></p>
+   <p class="link">One race on made-up prices is luck. On real prices the robot won 3 of 4 tests.</p>
    <div class="acts"><a class="btn solid" href="#get">Try real prices</a><button type="button" class="btn" id="res-again">Race again</button><button type="button" class="btn" id="res-share">Share</button></div>
   </div>
  </div>
- <div id="tag-robot" class="flag robot" aria-hidden="true"><span>Robot</span><b>$10,000</b></div>
- <div id="tag-hold" class="flag hold" aria-hidden="true"><span>Holding</span><b>$10,000</b></div>
- <div id="tag-fee" class="flag fee" aria-hidden="true"><span>Robot&#39;s fees</span><b>$0</b></div>
  <div id="even-tag" class="even" aria-hidden="true">$10,000 start</div>
 </section>
 </div>
@@ -95,7 +94,7 @@ python3 fund.py" aria-label="Copy the Mini Hedge Fund start command">Copy</butto
 
 
 <section class="band facts" aria-label="What it is and is not">
- <div class="wrap"><ul class="chips"><li>Paper money only</li><li>No account or key</li><li>Fees on every trade</li><li>Never a real order</li><li>Free, MIT licence</li><li>Runs on your computer</li></ul></div>
+ <div class="wrap"><ul class="chips"><li>Paper money only</li><li>No account or key</li><li>Fees on every trade</li><li>Never a real order</li><li>Free, MIT licence</li><li>Runs on your PC</li></ul></div>
 </section>
 
 <section class="band faq" aria-labelledby="faq-h">
