@@ -84,7 +84,7 @@ export function studio(scene, W) {
 export function gate(W) {
   // a solid arch across both tracks: dark metal pillars and beam, lit strips on their inner faces and a glowing FINISH sign
   const g = new THREE.Group(); g.position.x = W;
-  const metal = new THREE.MeshStandardMaterial({ color: 0x2a2f36, roughness: 0.35, metalness: 0.8 });
+  const metal = new THREE.MeshStandardMaterial({ color: 0x3d444d, roughness: 0.3, metalness: 0.75, emissive: 0x1a1308, emissiveIntensity: 0.6 });
   const lit = new THREE.MeshBasicMaterial({ color: 0xfff1d8 });
   const TOP = 4.2, Z = 2.7, T = 0.34;
   for (const s of [-1, 1]) {
@@ -99,7 +99,7 @@ export function gate(W) {
   const signMat = new THREE.MeshBasicMaterial({ map: tex });
   for (const s of [-1, 1]) { const sign = new THREE.Mesh(new THREE.PlaneGeometry(Z * 1.6, Z * 1.6 * 160 / 1024), signMat); sign.position.set(s * (T / 2 + 0.01), TOP, 0); sign.rotation.y = s * Math.PI / 2; g.add(sign); }
   // the sign and strips start dim and light up as the racers come near: k from 0 to 1
-  g.userData.glow = (k) => { signMat.color.setScalar(0.28 + 0.72 * k); lit.color.setRGB(0.35 + 0.65 * k, 0.33 + 0.62 * k, 0.3 + 0.55 * k); light.intensity = 30 * k; };
+  g.userData.glow = (k) => { signMat.color.setScalar(0.5 + 0.5 * k); lit.color.setRGB(0.55 + 0.45 * k, 0.5 + 0.45 * k, 0.42 + 0.43 * k); light.intensity = 6 + 24 * k; }; // lit a little from the start, so it reads as a place
   const light = new THREE.PointLight(0xffd9a0, 30, 14, 2); light.position.set(-1.0, TOP - 1.0, 0); g.add(light);
   // a chequered finish line across both tracks
   const cv = document.createElement("canvas"); cv.width = 64; cv.height = 512; const k = cv.getContext("2d");

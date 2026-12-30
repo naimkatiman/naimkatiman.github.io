@@ -68,7 +68,13 @@ const floor = studio(scene, W);
 
 // ---------- the ground is money: two tracks of floating blocks, one block for every 5 days ----------
 const PER = 5, NB = Math.ceil(DAYS / PER), BL = W / NB;
-const blockGeo = new THREE.BoxGeometry(BL * 0.9, 0.16, 0.92), ribGeo = new THREE.BoxGeometry(0.05, 1, 0.05);
+const blockGeo = (() => { // a block with softly rounded corners and edges, so the light runs along them
+  const w = BL * 0.9, d = 0.92, r = 0.07, b = 0.035, sh = new THREE.Shape();
+  sh.moveTo(-w / 2 + r, -d / 2); sh.lineTo(w / 2 - r, -d / 2); sh.quadraticCurveTo(w / 2, -d / 2, w / 2, -d / 2 + r); sh.lineTo(w / 2, d / 2 - r); sh.quadraticCurveTo(w / 2, d / 2, w / 2 - r, d / 2);
+  sh.lineTo(-w / 2 + r, d / 2); sh.quadraticCurveTo(-w / 2, d / 2, -w / 2, d / 2 - r); sh.lineTo(-w / 2, -d / 2 + r); sh.quadraticCurveTo(-w / 2, -d / 2, -w / 2 + r, -d / 2);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: 0.16 - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b * 0.8, bevelSegments: 3, curveSegments: 3 });
+  g.rotateX(-Math.PI / 2); g.translate(0, -(0.16 - 2 * b) / 2, 0); g.computeVertexNormals(); return g;
+})(), ribGeo = new THREE.BoxGeometry(0.05, 1, 0.05);
 function track(hex, z, glass) { // solid blocks: the robot's brushed gold, the coin's glossy blue
   const top = new THREE.InstancedMesh(blockGeo, new THREE.MeshStandardMaterial(glass ? { color: 0xffffff, roughness: 0.25, metalness: 0.1, envMapIntensity: 0.8 } : { color: 0xffffff, roughness: 0.38, metalness: 0.45, envMapIntensity: 0.9 }), NB);
   const rib = new THREE.InstancedMesh(ribGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(0.45) }), NB); // a thin stem from the $10,000 line up to each block
@@ -86,7 +92,7 @@ const startTag = (() => { // "$10,000 start" on the line itself, just ahead of t
   x.fillStyle = "rgba(223,243,255,0.95)"; x.beginPath(); x.roundRect(8, 20, 496, 88, 44); x.fill();
   x.fillStyle = "#0b0f18"; x.font = "700 56px Barlow, system-ui, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("$10,000 start", 256, 66);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, fog: false, sizeAttenuation: false })); s.scale.set(0.15, 0.0375, 1); /* the same size on screen however near */ s.renderOrder = 5; scene.add(s); return s;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, fog: false, sizeAttenuation: false })); s.scale.set(0.12, 0.03, 1); /* the same size on screen however near */ s.renderOrder = 5; scene.add(s); return s;
 })();
 
 let run = null, frame = 0, picked = null, scale = 1, speed = 1, shareText = "", shot = null;
@@ -94,11 +100,12 @@ const xOf = (i) => (i / (DAYS - 1)) * W;
 const hOf = (v) => ((v / START - 1) / scale) * H; // $10,000 is the bright line at height 0
 const bOf = (x) => Math.max(0, Math.min(NB - 1, Math.floor(x / BL)));
 // the height of the block under x: the average of the days in that block that have been raced so far
-function blockH(series, upto, b) {
-  if (!series) return 0;
-  const a = b * PER, e = Math.min(upto, a + PER - 1); if (e < a) return 0;
-  let t = 0; for (let i = a; i <= e; i++) t += series[i]; return hOf(t / (e - a + 1));
+function blockV(series, upto, b) { // the average money over the days in that block raced so far
+  if (!series) return START;
+  const a = b * PER, e = Math.min(upto, a + PER - 1); if (e < a) return START;
+  let t = 0; for (let i = a; i <= e; i++) t += series[i]; return t / (e - a + 1);
 }
+const blockH = (series, upto, b) => hOf(blockV(series, upto, b));
 const laneH = (series, upto, x) => (x < 0 ? 0 : blockH(series, upto, bOf(x)) + 0.08);
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3();
 function shapeLand(upto) {
@@ -109,14 +116,14 @@ function shapeLand(upto) {
       tr.y[b] += (y - tr.y[b]) * (still || !on ? 1 : 0.35);
       const yy = tr.y[b], x = (b + 0.5) * BL;
       M.compose(P.set(x, yy, tr.z), Q, S.set(1, on ? 1 : 0.0001, on ? 1 : 0.0001)); tr.top.setMatrixAt(b, M);
-      tr.top.setColorAt(b, yy >= -0.015 * H ? tr.up : tr.dn); // red once a block sits clearly below the $10,000 line
+      tr.top.setColorAt(b, !on || !series || series[Math.min(upto, b * PER + PER - 1)] >= START * 0.998 ? tr.up : tr.dn); // red while the block's latest money is below $10,000, so the block under a racer matches its score
       const hgt = Math.max(0.0001, Math.abs(yy) - 0.08);
       M.compose(P.set(x, yy / 2 - Math.sign(yy) * 0.04, tr.z), Q, S.set(on ? 1 : 0.0001, on ? hgt : 0.0001, on ? 1 : 0.0001)); tr.rib.setMatrixAt(b, M);
     }
     tr.top.instanceMatrix.needsUpdate = tr.rib.instanceMatrix.needsUpdate = true; tr.top.instanceColor.needsUpdate = true;
   }
   line.visible = sheet.visible = gateG.visible = !!run; // the start photo is just the two of them
-  startTag.visible = !!run && !run.done;
+  startTag.visible = !!run && !run.done && upto < 45; // only while the start is still in view
   if (run) { startTag.position.set(Math.min(W - 2, xOf(upto) + 6), 0.12, 0); gateG.userData.glow(run.done ? 1 : Math.min(1, Math.max(0, (upto / (DAYS - 1) - 0.75) / 0.2))); }
 }
 
@@ -145,7 +152,7 @@ function want() {
   } else if (!run.done) { // racing: behind, above and to one side, far enough back to show the gap between them
     const x = xOf(f), yr = robot ? robot.position.y : 0, yh = coin ? coin.position.y : 0, mid = Math.max(-1.2, (yr + yh) / 2), gap = Math.abs(yr - yh);
     p = narrow ? new THREE.Vector3(x - 9.8, mid + 3.4, 2.2) : new THREE.Vector3(x - 8.0, mid + 2.6, 0.8); // on desktop, centred between the lanes
-    l = new THREE.Vector3(x + (narrow ? 1.6 : 2.6), mid + 0.3, 0); // aim between the lanes so both racers stay in frame
+    l = new THREE.Vector3(x + (narrow ? 1.6 : 2.6), mid + 0.3, narrow ? -0.4 : -0.2); // aim so the two racers sit the same distance either side of the centre
     // key moments move the camera: a side-on look when the lead changes, a quick push in on the robot at a fee
     if (shot) {
       const k = Math.sin(Math.min(1, shot.t / shot.len) * Math.PI);
