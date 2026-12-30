@@ -64,7 +64,7 @@ const sun = new THREE.SpotLight(0xffe2bf, 240, 40, 0.62, 0.55, 1.6); sun.castSha
 scene.add(sun, sun.target);
 const rim = new THREE.DirectionalLight(0x9cc8ff, 1.8); scene.add(rim, rim.target); // cool light from the coin's side
 const warm = new THREE.DirectionalLight(0xffb45e, 2.2); scene.add(warm, warm.target); // warm light from the robot's side
-const floor = studio(scene);
+const floor = studio(scene, W);
 
 // ---------- the ground is money: two tracks of floating blocks, one block for every 5 days ----------
 const PER = 5, NB = Math.ceil(DAYS / PER), BL = W / NB;
@@ -81,6 +81,13 @@ const line = new THREE.Mesh(new THREE.BoxGeometry(W + 2, 0.022, 0.022), new THRE
 line.position.set(W / 2 - 1, 0, 0); scene.add(line);
 const sheet = new THREE.Mesh(new THREE.PlaneGeometry(W + 2, 3.6), new THREE.MeshBasicMaterial({ color: 0x9fd4ff, transparent: true, opacity: 0.035, depthWrite: false, side: THREE.DoubleSide }));
 sheet.rotation.x = -Math.PI / 2; sheet.position.set(W / 2 - 1, 0, 0); scene.add(sheet);
+const startTag = (() => { // "$10,000 start" on the line itself, just ahead of the racers
+  const c = document.createElement("canvas"); c.width = 512; c.height = 128; const x = c.getContext("2d");
+  x.fillStyle = "rgba(223,243,255,0.95)"; x.beginPath(); x.roundRect(8, 20, 496, 88, 44); x.fill();
+  x.fillStyle = "#0b0f18"; x.font = "700 56px Barlow, system-ui, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("$10,000 start", 256, 66);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, fog: false, sizeAttenuation: false })); s.scale.set(0.15, 0.0375, 1); /* the same size on screen however near */ s.renderOrder = 5; scene.add(s); return s;
+})();
 
 let run = null, frame = 0, picked = null, scale = 1, speed = 1, shareText = "", shot = null;
 const xOf = (i) => (i / (DAYS - 1)) * W;
@@ -102,18 +109,20 @@ function shapeLand(upto) {
       tr.y[b] += (y - tr.y[b]) * (still || !on ? 1 : 0.35);
       const yy = tr.y[b], x = (b + 0.5) * BL;
       M.compose(P.set(x, yy, tr.z), Q, S.set(1, on ? 1 : 0.0001, on ? 1 : 0.0001)); tr.top.setMatrixAt(b, M);
-      tr.top.setColorAt(b, yy >= -0.04 * H ? tr.up : tr.dn); // red once a block sits clearly below the $10,000 line
+      tr.top.setColorAt(b, yy >= -0.015 * H ? tr.up : tr.dn); // red once a block sits clearly below the $10,000 line
       const hgt = Math.max(0.0001, Math.abs(yy) - 0.08);
       M.compose(P.set(x, yy / 2 - Math.sign(yy) * 0.04, tr.z), Q, S.set(on ? 1 : 0.0001, on ? hgt : 0.0001, on ? 1 : 0.0001)); tr.rib.setMatrixAt(b, M);
     }
     tr.top.instanceMatrix.needsUpdate = tr.rib.instanceMatrix.needsUpdate = true; tr.top.instanceColor.needsUpdate = true;
   }
   line.visible = sheet.visible = gateG.visible = !!run; // the start photo is just the two of them
+  startTag.visible = !!run && !run.done;
+  if (run) { startTag.position.set(Math.min(W - 2, xOf(upto) + 6), 0.12, 0); gateG.userData.glow(run.done ? 1 : Math.min(1, Math.max(0, (upto / (DAYS - 1) - 0.75) / 0.2))); }
 }
 
 // fee flags: a small amber flag where the robot traded; tap one to see what it cost
 const posts = new THREE.Group(); scene.add(posts);
-const postMat = new THREE.MeshStandardMaterial({ color: ROBOT, emissive: ROBOT, emissiveIntensity: 1.8 });
+const postMat = new THREE.MeshBasicMaterial({ color: 0xffa51f }); // bright amber, whatever the light
 const poleMat = new THREE.MeshStandardMaterial({ color: 0xdedede, metalness: 0.6, roughness: 0.3 });
 function makePost(m) {
   const g = new THREE.Group(), pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.1, 8), poleMat), flag = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.28, 0.03), postMat);
@@ -124,7 +133,7 @@ const gateG = gate(W); scene.add(gateG);
 
 // ---------- racers ----------
 let robot = null, coin = null;
-const ready = renderer ? loadRacers().then((r) => { robot = r.robot; coin = r.coin; scene.add(robot, coin); for (const m of [robot, coin]) m.scale.setScalar(1.25); stage.dataset.ready = "1"; window.__raceReadyAt = performance.now(); }) : Promise.resolve();
+const ready = renderer ? loadRacers().then((r) => { robot = r.robot; coin = r.coin; scene.add(robot, coin); robot.scale.setScalar(1.5); coin.scale.setScalar(1.25); /* the robot model is smaller, so it gets more scale to match the coin */ stage.dataset.ready = "1"; window.__raceReadyAt = performance.now(); }) : Promise.resolve();
 
 // ---------- camera: close at the start, behind and above the racers during the race, from the finish after ----------
 const cam = { p: new THREE.Vector3(-6, 2, -1), l: new THREE.Vector3(0, 0.6, 0), yaw: 0 };
@@ -135,23 +144,35 @@ function want() {
     p = narrow ? new THREE.Vector3(-6.6, 1.7, -0.5) : new THREE.Vector3(-4.0, 1.6, -2.2); l = narrow ? new THREE.Vector3(0, 0.85, 0) : new THREE.Vector3(0.8, 0.9, 0);
   } else if (!run.done) { // racing: behind, above and to one side, far enough back to show the gap between them
     const x = xOf(f), yr = robot ? robot.position.y : 0, yh = coin ? coin.position.y : 0, mid = Math.max(-1.2, (yr + yh) / 2), gap = Math.abs(yr - yh);
-    p = narrow ? new THREE.Vector3(x - 9.6, mid + 3.4, 3.8) : new THREE.Vector3(x - 7.6, mid + 2.6, 5.0);
-    // the line from the camera to the robot's chest must pass above the coin's track: lift the camera until it does
-    const zc = p.z, zEdge = ZH - 0.5, t = (zc - zEdge) / (zc - ZR), need = (yh + 0.35 - t * (yr + 0.7)) / (1 - t);
-    p.y = Math.max(p.y, need);
-    l = new THREE.Vector3(x + (narrow ? 1.6 : 2.6), mid + 0.3, narrow ? -0.5 : 0);
+    p = narrow ? new THREE.Vector3(x - 9.8, mid + 3.4, 2.2) : new THREE.Vector3(x - 8.0, mid + 2.6, 0.8); // on desktop, centred between the lanes
+    l = new THREE.Vector3(x + (narrow ? 1.6 : 2.6), mid + 0.3, 0); // aim between the lanes so both racers stay in frame
     // key moments move the camera: a side-on look when the lead changes, a quick push in on the robot at a fee
     if (shot) {
       const k = Math.sin(Math.min(1, shot.t / shot.len) * Math.PI);
       if (shot.k === "lead") { p.lerp(new THREE.Vector3(x + 0.6, mid + 1.0, narrow ? 7.6 : 8.4), k * 0.85); l.lerp(new THREE.Vector3(x, mid + 0.5, 0), k * 0.85); }
       else { p.lerp(robot.position.clone().add(new THREE.Vector3(-3.0, 1.6, 2.4)), k * 0.45); l.lerp(robot.position.clone().add(new THREE.Vector3(0.6, 0.8, 0)), k * 0.45); }
     }
+    clearLift(p, mid);
   } else {
     p = new THREE.Vector3(W + 1.2, 3.4, 8.8); l = new THREE.Vector3(W - 3.2, 0.5, 0);
   }
   // drag to look around: swing the camera round the point it looks at
   const d = p.clone().sub(l); d.applyAxisAngle(new THREE.Vector3(0, 1, 0), cam.yaw); p = l.clone().add(d);
   return { p, l };
+}
+// lift the camera until no block stands between it and either racer: every block the line of sight passes over sits below it
+function clearLift(p, mid) {
+  if (!robot) return;
+  let cy = p.y;
+  for (const r of [robot, coin]) {
+    const ty = r.position.y + 0.55, dx = r.position.x - p.x; if (dx < 1) continue;
+    for (const tr of [robotTrack, holdTrack]) for (let b = 0; b < NB; b++) {
+      const xb = (b + 0.5) * BL, t = (xb - p.x) / dx; if (t <= 0 || t >= 1 || Math.abs(xb - r.position.x) < BL * 1.2) continue;
+      const zr = p.z + t * (r.position.z - p.z); if (Math.abs(zr - tr.z) > 0.6) continue;
+      cy = Math.max(cy, (tr.y[b] + 0.25 - t * ty) / (1 - t));
+    }
+  }
+  p.y = Math.min(cy, mid + 9);
 }
 // after the race: fit both racers into the part of the screen the verdict card leaves free
 function fitDone() {
@@ -184,7 +205,7 @@ function frameCamera() {
   camera.position.copy(cam.p); camera.lookAt(cam.l);
   floor.position.x = cam.l.x; sun.position.set(cam.l.x - 4, cam.l.y + 11, cam.l.z + 5); sun.target.position.copy(cam.l); rim.position.set(cam.l.x + 10, cam.l.y + 5, cam.l.z + 9); warm.position.set(cam.l.x + 6, cam.l.y + 4, cam.l.z - 10); warm.target.position.copy(cam.l); rim.target.position.copy(cam.l);
   const narrow = stage.clientWidth < 720, state = stage.dataset.state, w2 = stage.clientWidth, h2 = stage.clientHeight;
-  camera.aspect = w2 / h2;
+  camera.aspect = w2 / h2; camera.fov = narrow && state === "running" ? 54 : 40; // a wider lens on a phone during the race, so both lanes fit
   // on a wide screen the words sit on the left, so the scene's centre moves right
   if (done) camera.clearViewOffset();
   else if (!narrow) camera.setViewOffset(w2, h2, -w2 * (state === "running" ? 0.1 : 0.2), 0, w2, h2);

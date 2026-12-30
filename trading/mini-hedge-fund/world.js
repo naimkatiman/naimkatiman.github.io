@@ -6,7 +6,7 @@ export const ROBOT = 0xffb547, HOLD = 0x6fb2ec;
 
 // ---------- the racers, read from the small binary Blender wrote ----------
 const MATS = {
-  gold: () => new THREE.MeshStandardMaterial({ color: 0xffb547, metalness: 0.75, roughness: 0.28, emissive: 0x3a2000, emissiveIntensity: 0.25 }),
+  gold: () => new THREE.MeshStandardMaterial({ color: 0xffc552, metalness: 0.9, roughness: 0.22, emissive: 0x5a3300, emissiveIntensity: 0.45, envMapIntensity: 1.5 }),
   shell: () => new THREE.MeshStandardMaterial({ color: 0xf3f0e8, metalness: 0.05, roughness: 0.32 }),
   glass: () => new THREE.MeshStandardMaterial({ color: 0x0c1014, metalness: 0.3, roughness: 0.08 }),
   eye: () => new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffe2a8, emissiveIntensity: 3 }),
@@ -17,8 +17,6 @@ const MATS = {
   navy: () => new THREE.MeshStandardMaterial({ color: 0x23466e, metalness: 0.3, roughness: 0.45 }),
 };
 
-const XRAY_R = new THREE.MeshBasicMaterial({ color: 0xb07a22, depthFunc: THREE.GreaterDepth, depthWrite: false });
-const XRAY_H = new THREE.MeshBasicMaterial({ color: 0x3f79ad, depthFunc: THREE.GreaterDepth, depthWrite: false });
 export async function loadRacers() {
   // the shapes come gzipped, because a static host may not compress a binary file itself
   const unzip = (r) => new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
@@ -35,9 +33,8 @@ export async function loadRacers() {
         for (let i = 0; i < P.length; i++) { P[i] = pos[i] * man.scale; N[i] = nor[i] / 127; }
         const geo = new THREE.BufferGeometry();
         geo.setAttribute("position", new THREE.BufferAttribute(P, 3)); geo.setAttribute("normal", new THREE.BufferAttribute(N, 3)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
-        const m = new THREE.Mesh(geo, mat(p.mat)); m.name = p.name; m.castShadow = true; m.renderOrder = 2; node.add(m);
-        // a solid silhouette in the racer's colour that shows only where something stands in front of it, so no camera angle can hide a racer
-        const ghost = new THREE.Mesh(geo, prefix === "robot" ? XRAY_R : XRAY_H); ghost.renderOrder = 1; node.add(ghost);
+        const m = new THREE.Mesh(geo, mat(p.mat)); m.name = p.name; m.castShadow = true; node.add(m);
+
         if (p.name.startsWith("eye") || p.name.startsWith("cwhite") || p.name.startsWith("cpupil")) (root.userData.eyes ||= []).push(m);
       }
     }
@@ -66,10 +63,19 @@ export function pose(racer, t, state, k = 1) {
 }
 
 // ---------- a dark studio: a glossy floor, a pool of light and a bright finish gate ----------
-export function studio(scene) {
+export function studio(scene, W) {
   const fade = (() => { const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d"); const r = g.createRadialGradient(128, 128, 10, 128, 128, 128); r.addColorStop(0, "#fff"); r.addColorStop(0.5, "#999"); r.addColorStop(1, "#000"); g.fillStyle = r; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); })();
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ color: 0x0d0f12, roughness: 0.55, metalness: 0.2, envMapIntensity: 0.15, alphaMap: fade, transparent: true, depthWrite: false }));
   floor.rotation.x = -Math.PI / 2; floor.position.y = -3.0; floor.receiveShadow = true; floor.renderOrder = -1; scene.add(floor);
+  // a lit backdrop far behind the finish: a warm glow low on a dark wall, so the stage reads as a place
+  const c = document.createElement("canvas"); c.width = 512; c.height = 256; const x = c.getContext("2d");
+  x.fillStyle = "#07090c"; x.fillRect(0, 0, 512, 256);
+  let r = x.createRadialGradient(256, 210, 6, 256, 210, 260); r.addColorStop(0, "rgba(255,170,90,0.85)"); r.addColorStop(0.35, "rgba(200,110,70,0.35)"); r.addColorStop(1, "rgba(7,9,12,0)"); x.fillStyle = r; x.fillRect(0, 0, 512, 256);
+  for (const cx of [60, 452]) { r = x.createRadialGradient(cx, 200, 4, cx, 200, 170); r.addColorStop(0, "rgba(90,160,230,0.35)"); r.addColorStop(1, "rgba(7,9,12,0)"); x.fillStyle = r; x.fillRect(0, 0, 512, 256); }
+  x.fillStyle = "rgba(255,220,180,0.55)"; x.fillRect(0, 214, 512, 2);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(110, 55), new THREE.MeshBasicMaterial({ map: tex, fog: false }));
+  wall.rotation.y = -Math.PI / 2; wall.position.set(W + 22, 13 - 3, 0); scene.add(wall);
   return floor;
 }
 
@@ -88,7 +94,10 @@ export function gate(W) {
   const c = document.createElement("canvas"); c.width = 1024; c.height = 160; const x = c.getContext("2d");
   x.fillStyle = "#14171b"; x.fillRect(0, 0, 1024, 160); x.fillStyle = "#ffe9c4"; x.font = "700 104px Barlow, system-ui, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("FINISH", 512, 84);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-  for (const s of [-1, 1]) { const sign = new THREE.Mesh(new THREE.PlaneGeometry(Z * 1.6, Z * 1.6 * 160 / 1024), new THREE.MeshBasicMaterial({ map: tex })); sign.position.set(s * (T / 2 + 0.01), TOP, 0); sign.rotation.y = s * Math.PI / 2; g.add(sign); }
+  const signMat = new THREE.MeshBasicMaterial({ map: tex });
+  for (const s of [-1, 1]) { const sign = new THREE.Mesh(new THREE.PlaneGeometry(Z * 1.6, Z * 1.6 * 160 / 1024), signMat); sign.position.set(s * (T / 2 + 0.01), TOP, 0); sign.rotation.y = s * Math.PI / 2; g.add(sign); }
+  // the sign and strips start dim and light up as the racers come near: k from 0 to 1
+  g.userData.glow = (k) => { signMat.color.setScalar(0.28 + 0.72 * k); lit.color.setRGB(0.35 + 0.65 * k, 0.33 + 0.62 * k, 0.3 + 0.55 * k); light.intensity = 30 * k; };
   const light = new THREE.PointLight(0xffd9a0, 30, 14, 2); light.position.set(-1.0, TOP - 1.0, 0); g.add(light);
   // a chequered finish line across both tracks
   const cv = document.createElement("canvas"); cv.width = 64; cv.height = 512; const k = cv.getContext("2d");
