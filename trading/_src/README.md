@@ -20,6 +20,7 @@ Then open `http://localhost:8080/trading/`. Opening the file directly does not w
 | Words, commands and links of the tools | `tools.mjs` | `node trading/_src/build.mjs` |
 | The landing page around the instrument | `home.mjs`, `app/app.css` | `node trading/_src/bundle.mjs && node trading/_src/build.mjs` |
 | The tool pages | `build.mjs`, `../assets/tool.css` | `node trading/_src/build.mjs` |
+| A hand-drawn tool page (Mini Hedge Fund) | `pages/<slug>.html`, plus the page's own CSS and JS beside its index.html | `node trading/_src/build.mjs` |
 | The instrument | `app/` | `node trading/_src/bundle.mjs` |
 | Colours and typeface of every page | `../assets/type.css` | nothing |
 

@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { TOOLS, SITE, GH } from "./tools.mjs";
 import { home, MODULE } from "./home.mjs";
+import { custom } from "./custom.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const check = process.argv.includes("--check");
@@ -227,7 +228,7 @@ for (const [name, body] of [
 }
 for (const t of TOOLS) {
   const out = join(ROOT, t.slug, "index.html");
-  const html = page(t);
+  const html = custom(t, TOOLS, esc) ?? page(t);
   const refs = [
     t.media.img,
     t.media.video,
