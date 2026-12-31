@@ -301,7 +301,13 @@ function tick(tms) {
       for (const tg of [robotTag, coinTag]) { const v = tg.position.clone().project(camera); if (v.x > Math.min(a.x, b.x) - 0.08 && v.x < Math.max(a.x, b.x) + 0.08 && v.y > Math.min(a.y, b.y) - 0.05 && v.y < Math.max(a.y, b.y) + 0.05) tg.visible = false; }
     }
     const faceCam = !run || run.done;
-    for (const m of [robot, coin]) { const toCam = Math.atan2(-(camera.position.z - m.position.z), camera.position.x - m.position.x); m.rotation.y += ((faceCam ? toCam : m === robot ? -0.85 : 0) - m.rotation.y) * (still ? 1 : 0.1); }
+    for (const m of [robot, coin]) {
+      const toCam = Math.atan2(-(camera.position.z - m.position.z), camera.position.x - m.position.x), ahead = m === robot ? -0.85 : 0;
+      let d = toCam - ahead; d = Math.atan2(Math.sin(d), Math.cos(d)); // the shorter way round
+      const want = faceCam ? toCam : ahead + (m === robot ? d * 0.42 : 0); // while running, the robot turns part way to you so its face and chart show (a flat coin seen part-turned would look edge-on)
+      let r = want - m.rotation.y; r = Math.atan2(Math.sin(r), Math.cos(r));
+      m.rotation.y += r * (still ? 1 : 0.1);
+    }
     stumble = Math.max(0, stumble - dt);
     const won = run && run.done ? run.robotWon : null;
     pose(robot, still ? 0.3 : t, !run ? "idle" : run.done ? (won ? "win" : "lose") : stumble > 0 ? "stumble" : "run", stumble / 0.45);
