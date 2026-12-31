@@ -181,9 +181,10 @@ function renderBanners() {
   const out = [];
   const add = (cls, title, body) => out.push('<div class="banner ' + cls + '">' + '<svg viewBox="0 0 20 20" aria-hidden="true">' + BANNER_SVG[cls] + '</svg>' + "<div><strong>" + esc(title) + "</strong> " + esc(body) + "</div></div>");
   if (STATIC && d && d.account) {
-    add("info", "An example on made-up prices.", "This copy was saved on " +
-      new Date(toMs(d.account.inception)).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) +
-      " and does not update. Paper money only: nothing here is advice. Run your own copy with one command.");
+    const since = new Date(toMs(d.account.inception)).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+    if (d.mode === "demo") add("info", "A saved demo.", "Made-up prices, saved on " + since + ", and nothing here updates. Paper money only: nothing here is advice. Run your own copy on real prices with one command.");
+    else add("info", "A public track record.", "This paper fund has traded on its own since " + since +
+      ", updated every hour. Paper money only: nothing here is advice. Run your own copy with one command.");
   }
   if (ui.conn === "offline") add("err", STATIC ? "Can't load the track record." : "Can't reach the fund.", STATIC ? "Retrying in 5 minutes." : "Retrying every 10 seconds.");
   if (d && d.status && d.status.state === "error") {
@@ -620,9 +621,37 @@ function renderLive() {
     fact("Buy & hold", delta(a.benchmark_return_pct, signedPct(a.benchmark_return_pct))),
     fact("In the market", isNum(a.exposure_pct) ? esc(fmtNum(a.exposure_pct, 0, 0)) + "%" : "\u2013", "The rest is in cash"),
     fact("Fees paid", esc(money(a.fees_paid))),
+    a.split ? fact("Came from", delta(a.split.price_moves, money(a.split.price_moves, { sign: true })) + " prices, " + esc(money(a.split.fees + a.split.slippage, { sign: true })) + " costs",
+      "Price moves, then fees plus slippage. Slippage is how much worse each fill was than the quoted price.") : "",
+    spreadFact(a.spread),
     fact("Worst fall", esc(signedPct(a.max_drawdown_pct)), "The biggest drop from a high to a later low"),
+    vsReplayFact(d.strategies || []),
     fact("Started", esc(a.inception ? fullTime(a.inception) : "\u2013")),
   ].join(""));
+}
+
+/** The bid-ask gap measured on each price check, against the slippage charged on every fill. */
+const sigPct = (v) => new Intl.NumberFormat("en-US", { maximumSignificantDigits: 2 }).format(v) + "%";
+function spreadFact(sp) {
+  if (!sp || !sp.markets || !sp.markets.length) return "";
+  const worst = sp.markets.find((m) => m.symbol === sp.worst);
+  const title = "Half the gap between the best bid and ask on Kraken, which a trade crossing it pays. The median of the newest price checks (up to " + (sp.keep || 500) + "), for the market where it is widest, against the slippage charged on every fill. It is the quoted gap at check times only, not how deep the market is.";
+  const wrap = (value) => "<div title=\"" + esc(title) + "\"><dt>Bid-ask gap</dt><dd>" + value + "</dd></div>";
+  if (sp.verdict === "too_early" || !worst) {
+    const fewest = Math.min(...sp.markets.map((m) => m.checks));
+    return wrap("Measuring (" + esc(String(fewest)) + " of " + esc(String(sp.min_checks || 3)) + " checks)");
+  }
+  const text = esc(sigPct(worst.median_pct)) + (sp.verdict === "covered" ? " vs " : " vs only ") + esc(sigPct(sp.charged_pct)) + " charged";
+  return wrap(sp.verdict === "covered" ? text : '<span class="warn">' + text + "</span>");
+}
+
+/** One line on whether each robot trades live the way its replay said it would. */
+function vsReplayFact(list) {
+  const WORDS = { as_expected: "as expected", worse: "worse than expected", better: "better than expected" };
+  const rows = list.filter((s) => s.vs_replay && WORDS[s.vs_replay.verdict]);
+  if (!list.some((s) => s.vs_replay)) return "";
+  const value = rows.length ? rows.map((s) => esc(s.name) + " " + esc(WORDS[s.vs_replay.verdict])).join(", ") : "Too early: after one day";
+  return "<div title=\"Each robot's live return against the range its replay expected over the same time, about 19 times in 20\"><dt>Against the replay</dt><dd>" + value + "</dd></div>";
 }
 
 // ---------- strategies: the same question for each robot, in one table ----------
@@ -777,6 +806,33 @@ function renderWatch() {
         '<td role="cell" class="l rl"><small>' + esc(STRAT_NAMES[r.strategy] || r.name) + "</small>" + esc(ruleWords(r)) + '</td><td role="cell" class="l tr">' + watchTrack(r.distance_pct, lo, hi, r.side === "sell" ? "sell" : "buy") + "</td>" +
         '<td role="cell" class="aw">' + (known ? "<b>" + esc(fmtNum(Math.abs(r.distance_pct), 1, 1)) + "%</b> away" : "no level yet") + "</td></tr>";
     }).join("") + "</tbody></table>");
+}
+
+// ---------- the strategy hunter (python fund.py --hunt, its own process) ----------
+const HUNT_STATUS = { paper: "Paper trading", ready: "Ready for your approval", approved: "Approved by you (paper only)", dropped: "Dropped after paper trading", "too fast": "Better than its tests: check for a price error", replaced: "Replaced by a better version" };
+function renderHunt() {
+  const h = ui.data && ui.data.hunt;
+  $("hunt").hidden = !h;
+  if (!h) return;
+  const n = (v) => Number(v || 0).toLocaleString("en-US");
+  const living = (h.survivors || []).filter((s) => s.status !== "dropped" && s.status !== "replaced");
+  setText($("hunt-h"), living.length ? "Strategy hunter: " + n(living.length) + " of " + n(h.tried) + " ideas still standing"
+    : "Strategy hunter: " + n(h.tried) + " ideas tried, none survived");
+  setText($("hunt-lede"), "Each idea is replayed with fees on " + h.search_prices + ". The few that do well, and survive a skeptic's attempts to break them, get one look at prices the hunter never chose from (" + h.held_back_prices +
+    ") and must reach a Sharpe ratio of " + h.bar + " there, with the chance of luck adjusted for every look. Survivors then paper trade with their own $10,000 for " + h.paper_days + " days before you can approve them.");
+  const reasons = Object.entries(h.kill_reasons || {}).map(([k, v]) => n(v) + " " + k).join(", ");
+  setHtml($("hunt-facts"), [["Tried", n(h.tried)], ["Killed", n(h.killed)], ["Survived", n(h.survived)], ["Judged on unseen prices", n(h.looks)]]
+    .map(([k, v]) => "<div><dt>" + esc(k) + "</dt><dd>" + esc(v) + "</dd></div>").join(""));
+  const rows = h.survivors || [];
+  setHtml($("hunt-list"), rows.length ? '<table class="t num" aria-labelledby="hunt-h"><thead><tr><th scope="col">Rule</th><th scope="col">Unseen Sharpe</th><th scope="col">Ideas tried by then</th><th scope="col">Paper since</th><th scope="col">Paper result</th><th scope="col" class="l">Status</th></tr></thead><tbody>' +
+    rows.map((r) => {
+      const p = r.paper || {};
+      return '<tr><th scope="row" class="l"><b>' + esc(r.id.slice(0, 6)) + "</b><small>" + esc(r.rule) + "</small></th><td>" + esc(fmtNum(r.held_back_sharpe, 2, 2)) + "</td><td>" + esc(n(r.tries)) + "</td><td>" + esc(r.paper_since) +
+        "</td><td>" + (p.days > 1 ? (p.return_pct >= 0 ? "+" : "") + esc(fmtNum(p.return_pct, 1, 1)) + "%<small>" + esc(n(p.days)) + " days" + (isNum(p.sharpe) ? ", Sharpe " + esc(fmtNum(p.sharpe, 2, 2)) : "") + "</small>" : "starts tomorrow") +
+        '</td><td class="l">' + esc(HUNT_STATUS[r.status] || r.status) + "</td></tr>";
+    }).join("") + "</tbody></table>" : "");
+  setText($("hunt-foot"), (reasons ? "Why ideas were killed: " + reasons + ". " : "") + "Every idea is in hunt/ideas.jsonl, killed ones included. Paper money only: approving a rule records your decision and places no order." +
+    (h.updated ? " Updated " + fullTime(h.updated) + "." : ""));
 }
 
 // ---------- does it hold up? (the long replays) ----------
@@ -1378,7 +1434,7 @@ function onState(d) {
   if (!d || typeof d !== "object") return;
   ui.data = d;
   chooseDefaultView();
-  const sections = [renderHeader, renderBanners, renderHero, renderLive, renderStrategies, renderWatch, renderHoldsUp, renderMarkets, renderActivity, renderFooter];
+  const sections = [renderHeader, renderBanners, renderHero, renderLive, renderStrategies, renderWatch, renderHunt, renderHoldsUp, renderMarkets, renderActivity, renderFooter];
   sections.forEach((fn) => { try { fn(); } catch (err) { console.error(fn.name, err); } });
 }
 function setConn(conn) {
