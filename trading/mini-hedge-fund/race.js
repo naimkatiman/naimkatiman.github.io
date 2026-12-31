@@ -95,6 +95,21 @@ const startTag = (() => { // "$10,000 start" on the line itself, just ahead of t
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, fog: false, sizeAttenuation: false })); s.scale.set(0.12, 0.03, 1); /* the same size on screen however near */ s.renderOrder = 5; scene.add(s); return s;
 })();
 
+// a money tag over each racer's head while they run, the same size on screen however near
+function moneyTag(hex) {
+  const c = document.createElement("canvas"); c.width = 320; c.height = 96; const x = c.getContext("2d");
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, fog: false, sizeAttenuation: false }));
+  s.scale.set(0.1, 0.03, 1); s.renderOrder = 6; s.visible = false; scene.add(s);
+  let shown = "";
+  s.userData.set = (text, below) => {
+    const key = text + (below ? "-" : "+"); if (key === shown) return; shown = key;
+    x.clearRect(0, 0, 320, 96); x.fillStyle = "rgba(11,13,16,0.85)"; x.beginPath(); x.roundRect(6, 10, 308, 76, 38); x.fill();
+    x.fillStyle = below ? "#ff8b7d" : hex; x.font = "700 52px Barlow, system-ui, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text, 160, 50); tex.needsUpdate = true;
+  };
+  return s;
+}
+const robotTag = moneyTag("#ffc552"), coinTag = moneyTag("#b9defb"); // red text while under $10,000, like the blocks
 let run = null, frame = 0, picked = null, scale = 1, speed = 1, shareText = "", shot = null;
 const xOf = (i) => (i / (DAYS - 1)) * W;
 const hOf = (v) => ((v / START - 1) / scale) * H; // $10,000 is the bright line at height 0
@@ -124,7 +139,7 @@ function shapeLand(upto) {
   }
   line.visible = sheet.visible = gateG.visible = !!run; // the start photo is just the two of them
   startTag.visible = !!run && !run.done && upto < 45; // only while the start is still in view
-  if (run) { startTag.position.set(Math.min(W - 2, xOf(upto) + 6), 0.12, 0); gateG.userData.glow(run.done ? 1 : Math.min(1, Math.max(0, (upto / (DAYS - 1) - 0.75) / 0.2))); }
+  if (run) { startTag.position.set(Math.min(W - 2, xOf(upto) + 11), 0.12, 0); gateG.userData.glow(run.done ? 1 : Math.min(1, Math.max(0, (upto / (DAYS - 1) - 0.75) / 0.2))); }
 }
 
 // fee flags: a small amber flag where the robot traded; tap one to see what it cost
@@ -148,7 +163,7 @@ function want() {
   const narrow = stage.clientWidth < 720, f = Math.floor(frame);
   let p, l;
   if (!run) { // before the start: the two racers side by side at the line, turned to you
-    p = narrow ? new THREE.Vector3(-6.6, 1.7, -0.5) : new THREE.Vector3(-4.0, 1.6, -2.2); l = narrow ? new THREE.Vector3(0, 0.85, 0) : new THREE.Vector3(0.8, 0.9, 0);
+    p = narrow ? new THREE.Vector3(-6.6, 1.7, -0.5) : new THREE.Vector3(-4.0, 1.6, -2.2); l = narrow ? new THREE.Vector3(0, 0.85, 0.07) : new THREE.Vector3(0.8, 0.9, 0); // on a phone, aimed a little toward the coin so neither racer is cut at the edge
   } else if (!run.done) { // racing: behind, above and to one side, far enough back to show the gap between them
     const x = xOf(f), yr = robot ? robot.position.y : 0, yh = coin ? coin.position.y : 0, mid = Math.max(-1.2, (yr + yh) / 2), gap = Math.abs(yr - yh);
     p = narrow ? new THREE.Vector3(x - 9.8, mid + 3.4, 2.2) : new THREE.Vector3(x - 8.0, mid + 2.6, 0.8); // on desktop, centred between the lanes
@@ -265,6 +280,7 @@ function tick(tms) {
     while (nextMark < run.r.marks.length && run.r.marks[nextMark].day <= f) { const m = run.r.marks[nextMark]; posts.children[nextMark].visible = true; nextMark++; if (!still && !run.done && f < DAYS - 1) { stumble = 0.45; popFee(m); if (!shot && speed === 1) shot = { k: "fee", t: 0, len: 1.1 }; } }
     $("#vs-robot").textContent = money(run.r.robot[f]); $("#vs-hold").textContent = money(run.r.hold[f]);
     $("#vs-fee").textContent = `${money(run.r.fees[f])} fees`;
+    robotTag.userData.set(money(run.r.robot[f]), run.r.robot[f] < START * 0.998); coinTag.userData.set(money(run.r.hold[f]), run.r.hold[f] < START * 0.998);
     const lead = run.r.robot[f] > run.r.hold[f] ? "robot" : "hold";
     if (run.lead && lead !== run.lead && f > 10 && f < DAYS - 12 && !still && !(shot && shot.k === "lead")) shot = { k: "lead", t: 0, len: 2.2 };
     run.lead = lead; $("#vs").dataset.lead = lead;
@@ -276,6 +292,14 @@ function tick(tms) {
     const spread = run ? Math.min(1, frame / 12) : 0, zr = -0.55 + (ZR + 0.55) * spread, zh = 0.55 + (ZH - 0.55) * spread; // side by side for the start photo, then into their lanes
     const ky = still ? 1 : 0.22; // ease up and down the steps
     robot.position.set(x, robot.position.y + ((run ? laneH(run.r.robot, f, x) : 0.08) - robot.position.y) * ky, zr); coin.position.set(x, coin.position.y + ((run ? laneH(run.r.hold, f, x) : 0.08) - coin.position.y) * ky, zh);
+    const tags = !!run && !run.done && f > 2 && f < DAYS - 28; // money over their heads while they run, gone before the FINISH sign comes close
+    robotTag.visible = coinTag.visible = tags;
+    if (tags) {
+      robotTag.position.set(x, robot.position.y + 2.35, zr); coinTag.position.set(x, coin.position.y + 1.8, zh);
+      // a tag that would land on the finish arch's beam and sign on screen is left out, so it never reads as part of the sign
+      const a = new THREE.Vector3(W, 4.2 + 0.55, -2.9).project(camera), b = new THREE.Vector3(W, 4.2 - 0.5, 2.9).project(camera);
+      for (const tg of [robotTag, coinTag]) { const v = tg.position.clone().project(camera); if (v.x > Math.min(a.x, b.x) - 0.08 && v.x < Math.max(a.x, b.x) + 0.08 && v.y > Math.min(a.y, b.y) - 0.05 && v.y < Math.max(a.y, b.y) + 0.05) tg.visible = false; }
+    }
     const faceCam = !run || run.done;
     for (const m of [robot, coin]) { const toCam = Math.atan2(-(camera.position.z - m.position.z), camera.position.x - m.position.x); m.rotation.y += ((faceCam ? toCam : m === robot ? -0.85 : 0) - m.rotation.y) * (still ? 1 : 0.1); }
     stumble = Math.max(0, stumble - dt);
@@ -331,6 +355,7 @@ function finish() {
   countUp($("#res-head"), Math.abs(a - b), (v) => `${who} wins by ${money(v)}`);
   $("#res-robot").textContent = money(a); $("#res-hold").textContent = money(b);
   $("#res-trades").textContent = `${run.r.trades} trades · ${money(run.r.fees[DAYS - 1])} fees`;
+  $("#res-sum").innerHTML = `<b class="r">${money(a)}</b> robot · <b class="h">${money(b)}</b> holding · ${run.r.trades} trades, ${money(run.r.fees[DAYS - 1])} fees`; // numbers only, no outside text
   $("#res-tally").textContent = score.calls ? `You've called ${score.right} of ${score.calls} right.` : "";
   $("#race-result").hidden = false; stage.dataset.state = "done";
   ring.position.set(W - BL / 2, laneH(robotWon ? run.r.robot : run.r.hold, DAYS - 1, W - 0.01), robotWon ? ZR : ZH); ringT = still ? 0.4 : 0;
