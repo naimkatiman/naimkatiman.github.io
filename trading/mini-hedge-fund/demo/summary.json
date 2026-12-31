@@ -1,11 +1,11 @@
 {
   "days": 0.0,
   "fund_return_pct": -0.06,
-  "benchmark_return_pct": -0.38,
-  "gap_points": 0.32,
-  "equity": 9993.87,
-  "trades": 2,
-  "updated": "2026-12-24T05:31:54Z",
+  "benchmark_return_pct": -0.31,
+  "gap_points": 0.25,
+  "equity": 9993.85,
+  "trades": 3,
+  "updated": "2026-12-31T00:14:02Z",
   "mode": "demo",
   "long_replay_verdict": "Neither strategy beat buy-and-hold in any period tested, up to 1.5 years. That is a common, honest result: simple rules rarely beat holding after fees."
 }
